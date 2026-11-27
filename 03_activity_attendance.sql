@@ -102,7 +102,7 @@ as $$
     end
     + case
         when coalesce(p_attended_liturgy, false)
-         and p_status in ('present', 'late') then 10
+         and p_status = 'present' then 10
         else 0
       end;
 $$;
