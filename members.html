@@ -59,16 +59,19 @@ async function init(){
  const{data:p,error}=await supabase.from("profiles").select("id,role,approval_status,full_name").eq("id",u.id).maybeSingle();
  if(error||!p||p.approval_status!=="approved"||!["servant","admin"].includes(p.role)){location.replace("account.html");return}
  profile=p;
- const{data:assignments,error:ae}=await supabase.from("servant_group_assignments").select("group_id").eq("servant_id",u.id);
- if(ae){msg("تعذر تحميل المجموعات: "+ae.message);return}
- const ids=[...new Set((assignments||[]).map(x=>x.group_id))];
+ let ids=[];
  if(p.role==="admin"){
   const{data:g,error}=await supabase.from("ministry_groups").select("id,name").order("name");
-  if(error){msg(error.message);return}groups=g||[];
+  if(error){msg("تعذر تحميل المجموعات: "+error.message);return}
+  groups=g||[];
  }else{
+  const{data:assignments,error:ae}=await supabase.from("servant_group_assignments").select("group_id").eq("servant_id",u.id);
+  if(ae){msg("تعذر تحميل المجموعات: "+ae.message);return}
+  ids=[...new Set((assignments||[]).map(x=>x.group_id))];
   if(!ids.length){msg("لم يتم تعيين أي مجموعة لحسابك.");return}
   const{data:g,error}=await supabase.from("ministry_groups").select("id,name").in("id",ids).order("name");
-  if(error){msg(error.message);return}groups=g||[];
+  if(error){msg("تعذر تحميل المجموعات: "+error.message);return}
+  groups=g||[];
  }
  $("groupSelect").replaceChildren(new Option("كل المجموعات",""));
  groups.forEach(g=>$("groupSelect").add(new Option(g.name,g.id)));
