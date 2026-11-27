@@ -70,6 +70,7 @@ async function init(){
   const p=prof.data;
   if(!p||!["servant","admin"].includes(p.role)){location.replace("account.html");return}
   if(p.role!=="admin"&&p.approval_status!=="approved"){location.replace("account.html");return}
+  if(p.role==="admin"){location.replace("./admin-members.html?view=members-20261127");return}
   profile=p;
   let ids=[];
   groupStatus("جاري تحميل المجموعات...");
