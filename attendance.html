@@ -100,19 +100,19 @@ async function loadAttendance(){
  const box=$("attendanceList");box.replaceChildren();
  if(!sessionId||!gid)return;
  const {data:members,error:me}=await supabase.from("profiles")
-  .select("id,full_name").eq("role","member").eq("approval_status","approved")
+  .select("id,full_name,role,approval_status").in("role",["member","servant"])
   .eq("group_id",gid).order("full_name");
  if(me){say("تعذر تحميل الأعضاء: "+me.message);return;}
  const {data:records,error:re}=await supabase.from("attendance_records")
   .select("member_id,status,attended_liturgy").eq("session_id",sessionId);
  if(re){say("تعذر تحميل الحضور: "+re.message);return;}
  const recordMap=new Map((records||[]).map(r=>[r.member_id,r]));
- if(!members?.length){box.textContent="لا يوجد مخدومون معتمدون في المجموعة.";return;}
+ if(!members?.length){box.textContent="لا يوجد أعضاء أو خدام في هذه المجموعة.";return;}
  members.forEach(member=>{
   const record=recordMap.get(member.id);
   const row=document.createElement("div");row.className="person";
   const info=document.createElement("div");
-  const name=document.createElement("strong");name.textContent=member.full_name||"بدون اسم";
+  const name=document.createElement("strong");name.textContent=(member.full_name||"بدون اسم")+(member.role==="servant"?" • خادم":"");
   const current=document.createElement("small");
   current.textContent="الحالة الحالية: "+(record?statusLabels[record.status]||record.status:"لم يتم التسجيل")+
    (record?.attended_liturgy?" • حضر القداس (+10)":"");
