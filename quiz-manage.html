@@ -34,7 +34,9 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <hr style="border-color:#ffffff18;margin:18px 0">
 <h2>إضافة سؤال</h2>
 <label>نوع السؤال<select id="questionType"><option value="mcq">اختيار من متعدد</option><option value="essay">مقالي</option></select></label>
-<label>نص السؤال<textarea id="questionText" required></textarea></label>
+<label>نص السؤال (يمكن تركه فارغًا إذا أرفقت صورة)<textarea id="questionText"></textarea></label>
+<label>صورة السؤال (اختياري)<input id="questionImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<p class="muted">الصورة بحد أقصى 5 ميجابايت، وتظهر للمخدوم أثناء الامتحان.</p>
 <div id="mcqFields">
 <label>الاختيارات (كل اختيار في سطر مستقل)<textarea id="optionsText" placeholder="الاختيار الأول&#10;الاختيار الثاني&#10;الاختيار الثالث&#10;الاختيار الرابع"></textarea></label>
 <label>رقم الإجابة الصحيحة<select id="correctOption"><option value="0">الاختيار الأول</option><option value="1">الاختيار الثاني</option><option value="2">الاختيار الثالث</option><option value="3">الاختيار الرابع</option></select></label>
@@ -77,7 +79,8 @@ function renderQuestions(){
  if(!questions.length){box.textContent="لم تضف أسئلة بعد.";return;}
  questions.forEach((q,i)=>{
   const item=document.createElement("div");item.className="qitem";
-  const title=document.createElement("strong");title.textContent=`${i+1}. ${q.question_text}`;
+  const title=document.createElement("strong");title.textContent=`${i+1}. ${q.question_text||"سؤال بالصورة"}`;
+  if(q.image_url){const img=document.createElement("img");img.src=q.image_url;img.alt="صورة السؤال";img.style.cssText="display:block;max-width:100%;max-height:220px;object-fit:contain;margin:10px 0;border-radius:10px";item.append(img);}
   const type=document.createElement("p");type.className="muted";type.textContent=(q.type==="essay"?"سؤال مقالي":"اختيار من متعدد")+" • "+q.max_points+" درجة";
   const remove=document.createElement("button");remove.className="remove";remove.textContent="حذف";remove.addEventListener("click",()=>{questions.splice(i,1);renderQuestions();});
   item.append(title,type,remove);box.append(item);
@@ -87,11 +90,11 @@ $("questionType").addEventListener("change",()=>{
  const essay=$("questionType").value==="essay";
  $("mcqFields").style.display=essay?"none":"block";$("essayFields").style.display=essay?"block":"none";
 });
-$("addQuestion").addEventListener("click",()=>{
+$("addQuestion").addEventListener("click",async()=>{
  const type=$("questionType").value,text=$("questionText").value.trim(),points=Number($("maxPoints").value);
  if(!text){say("اكتب نص السؤال.");return;}
  if(!Number.isInteger(points)||points<1||points>100){say("درجة السؤال من 1 إلى 100.");return;}
- const q={type,question_text:text,max_points:points,options:[],correct_option:0,expected_answer:""};
+ const q={question_type:type,question_text:text,max_points:points,options:[],correct_option:0,expected_answer:"",image_url:null};\n if(file){\n  say("جاري رفع صورة السؤال...");\n  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();\n  const path=`${user.id}/${crypto.randomUUID()}.${ext}`;\n  const {error:uploadError}=await supabase.storage.from("quiz-images").upload(path,file,{contentType:file.type,upsert:false});\n  if(uploadError){say("تعذر رفع الصورة: "+uploadError.message);return;}\n  q.image_url=supabase.storage.from("quiz-images").getPublicUrl(path).data.publicUrl;\n }
  if(type==="mcq"){
   q.options=$("optionsText").value.split("\n").map(x=>x.trim()).filter(Boolean);
   q.correct_option=Number($("correctOption").value);
@@ -100,7 +103,7 @@ $("addQuestion").addEventListener("click",()=>{
   q.expected_answer=$("expectedAnswer").value.trim();
   if(!q.expected_answer){say("اكتب الإجابة النموذجية للسؤال المقالي.");return;}
  }
- questions.push(q);$("questionText").value="";$("optionsText").value="";$("expectedAnswer").value="";
+ questions.push(q);$("questionText").value="";$("optionsText").value="";$("expectedAnswer").value="";$("questionImage").value="";
  renderQuestions();say("تمت إضافة السؤال.");
 });
 $("saveQuiz").addEventListener("click",async()=>{
@@ -109,7 +112,7 @@ $("saveQuiz").addEventListener("click",async()=>{
  if(!questions.length){say("أضف سؤالًا واحدًا على الأقل.");return;}
  if(profile.role==="servant"&&!$("groupId").value){say("اختار المجموعة.");return;}
  const btn=$("saveQuiz");btn.disabled=true;say("جاري حفظ الامتحان...");
- const{data,error}=await supabase.rpc("create_quiz_with_questions",{
+ const{data,error}=await supabase.rpc("create_quiz_with_questions_v2",{
   p_title:$("quizTitle").value.trim(),
   p_description:$("quizDescription").value.trim(),
   p_group_id:$("groupId").value||null,
