@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v2";
+const CACHE_NAME = "shababna-app-v3";
 
 const APP_FILES = [
   "./",
@@ -13,11 +13,80 @@ const APP_FILES = [
   "./shababna-icon-180.png"
 ];
 
+const BIBLE_FILES = [
+  "./bible-data/Gen.json",
+  "./bible-data/Exod.json",
+  "./bible-data/Lev.json",
+  "./bible-data/Num.json",
+  "./bible-data/Deut.json",
+  "./bible-data/Josh.json",
+  "./bible-data/Judg.json",
+  "./bible-data/Ruth.json",
+  "./bible-data/1Sam.json",
+  "./bible-data/2Sam.json",
+  "./bible-data/1Kgs.json",
+  "./bible-data/2Kgs.json",
+  "./bible-data/1Chr.json",
+  "./bible-data/2Chr.json",
+  "./bible-data/Ezra.json",
+  "./bible-data/Neh.json",
+  "./bible-data/Esth.json",
+  "./bible-data/Job.json",
+  "./bible-data/Ps.json",
+  "./bible-data/Prov.json",
+  "./bible-data/Eccl.json",
+  "./bible-data/Song.json",
+  "./bible-data/Isa.json",
+  "./bible-data/Jer.json",
+  "./bible-data/Lam.json",
+  "./bible-data/Ezek.json",
+  "./bible-data/Dan.json",
+  "./bible-data/Hos.json",
+  "./bible-data/Joel.json",
+  "./bible-data/Amos.json",
+  "./bible-data/Obad.json",
+  "./bible-data/Jonah.json",
+  "./bible-data/Mic.json",
+  "./bible-data/Nah.json",
+  "./bible-data/Hab.json",
+  "./bible-data/Zeph.json",
+  "./bible-data/Hag.json",
+  "./bible-data/Zech.json",
+  "./bible-data/Mal.json",
+  "./bible-data/Matt.json",
+  "./bible-data/Mark.json",
+  "./bible-data/Luke.json",
+  "./bible-data/John.json",
+  "./bible-data/Acts.json",
+  "./bible-data/Rom.json",
+  "./bible-data/1Cor.json",
+  "./bible-data/2Cor.json",
+  "./bible-data/Gal.json",
+  "./bible-data/Eph.json",
+  "./bible-data/Phil.json",
+  "./bible-data/Col.json",
+  "./bible-data/1Thess.json",
+  "./bible-data/2Thess.json",
+  "./bible-data/1Tim.json",
+  "./bible-data/2Tim.json",
+  "./bible-data/Titus.json",
+  "./bible-data/Phlm.json",
+  "./bible-data/Heb.json",
+  "./bible-data/Jas.json",
+  "./bible-data/1Pet.json",
+  "./bible-data/2Pet.json",
+  "./bible-data/1John.json",
+  "./bible-data/2John.json",
+  "./bible-data/3John.json",
+  "./bible-data/Jude.json",
+  "./bible-data/Rev.json"
+];
+
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async cache => {
       await Promise.all(
-        APP_FILES.map(file =>
+        [...APP_FILES, ...BIBLE_FILES].map(file =>
           cache.add(file).catch(error =>
             console.warn("Cache skipped:", file, error)
           )
