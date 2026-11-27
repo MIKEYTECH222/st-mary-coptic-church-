@@ -81,7 +81,7 @@ function renderQuestions(){
   const item=document.createElement("div");item.className="qitem";
   const title=document.createElement("strong");title.textContent=`${i+1}. ${q.question_text||"سؤال بالصورة"}`;
   if(q.image_url){const img=document.createElement("img");img.src=q.image_url;img.alt="صورة السؤال";img.style.cssText="display:block;max-width:100%;max-height:220px;object-fit:contain;margin:10px 0;border-radius:10px";item.append(img);}
-  const type=document.createElement("p");type.className="muted";type.textContent=(q.type==="essay"?"سؤال مقالي":"اختيار من متعدد")+" • "+q.max_points+" درجة";
+  const type=document.createElement("p");type.className="muted";type.textContent=(q.question_type==="essay"?"سؤال مقالي":"اختيار من متعدد")+" • "+q.max_points+" درجة";
   const remove=document.createElement("button");remove.className="remove";remove.textContent="حذف";remove.addEventListener("click",()=>{questions.splice(i,1);renderQuestions();});
   item.append(title,type,remove);box.append(item);
  });
@@ -91,10 +91,19 @@ $("questionType").addEventListener("change",()=>{
  $("mcqFields").style.display=essay?"none":"block";$("essayFields").style.display=essay?"block":"none";
 });
 $("addQuestion").addEventListener("click",async()=>{
- const type=$("questionType").value,text=$("questionText").value.trim(),points=Number($("maxPoints").value);
- if(!text){say("اكتب نص السؤال.");return;}
+ const type=$("questionType").value,text=$("questionText").value.trim(),points=Number($("maxPoints").value),file=$("questionImage").files[0];
+ if(!text&&!file){say("اكتب السؤال أو أرفق صورة.");return;}
+ if(file&&(file.size>5*1024*1024||!/^image\\/(png|jpeg|webp|gif)$/.test(file.type))){say("الصورة يجب أن تكون PNG أو JPG أو WEBP أو GIF وبحد أقصى 5 ميجابايت.");return;}
  if(!Number.isInteger(points)||points<1||points>100){say("درجة السؤال من 1 إلى 100.");return;}
- const q={question_type:type,question_text:text,max_points:points,options:[],correct_option:0,expected_answer:"",image_url:null};\n if(file){\n  say("جاري رفع صورة السؤال...");\n  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();\n  const path=`${user.id}/${crypto.randomUUID()}.${ext}`;\n  const {error:uploadError}=await supabase.storage.from("quiz-images").upload(path,file,{contentType:file.type,upsert:false});\n  if(uploadError){say("تعذر رفع الصورة: "+uploadError.message);return;}\n  q.image_url=supabase.storage.from("quiz-images").getPublicUrl(path).data.publicUrl;\n }
+ const q={question_type:type,question_text:text,max_points:points,options:[],correct_option:0,expected_answer:"",image_url:null};
+ if(file){
+  say("جاري رفع صورة السؤال...");
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+  const path=`${user.id}/${crypto.randomUUID()}.${ext}`;
+  const {error:uploadError}=await supabase.storage.from("quiz-images").upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError){say("تعذر رفع الصورة: "+uploadError.message);return;}
+  q.image_url=supabase.storage.from("quiz-images").getPublicUrl(path).data.publicUrl;
+ }
  if(type==="mcq"){
   q.options=$("optionsText").value.split("\n").map(x=>x.trim()).filter(Boolean);
   q.correct_option=Number($("correctOption").value);
