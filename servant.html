@@ -260,9 +260,7 @@ async function init(){
 }
 
 $("logoutBtn").addEventListener("click",async()=>{
- await supabase.auth.signOut();
- location.replace("account.html");
-});
+ const button=$("logoutBtn");button.disabled=true;button.textContent="جاري تسجيل الخروج...";try{await supabase.auth.signOut();}finally{location.replace("./account.html?logged_out=1");}});
 
 await init();
 </script>
