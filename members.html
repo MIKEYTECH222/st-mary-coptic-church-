@@ -92,11 +92,27 @@ async function init(){
   $("groupSelect").replaceChildren(new Option("كل المجموعات",""));
   groups.forEach(g=>$("groupSelect").add(new Option(g.name,g.id)));
   msg("جاري تحميل الأعضاء...");
-  let q=supabase.from("profiles").select("id,full_name,points,group_id").in("role",["member","servant"]).order("full_name");
-  if(p.role!=="admin")q=q.in("group_id",ids);
-  const result=await checked(q,"تحميل الأعضاء");
-  if(result.error)throw new Error("تعذر تحميل الأعضاء: "+result.error.message);
-  members=result.data||[];render();msg("تم تحميل الأعضاء.");
+  if(p.role==="admin"){
+   const result=await checked(supabase.from("profiles").select("id,full_name,points,group_id").in("role",["member","servant"]).order("full_name"),"تحميل الأعضاء");
+   if(result.error)throw new Error("تعذر تحميل الأعضاء: "+result.error.message);
+   members=result.data||[];
+  }else{
+   const [memberResult,servantAssignments]=await Promise.all([
+    checked(supabase.from("profiles").select("id,full_name,points,group_id").eq("role","member").in("group_id",ids).order("full_name"),"تحميل المخدومين"),
+    checked(supabase.from("servant_group_assignments").select("servant_id,group_id").in("group_id",ids),"تحميل الخدام المعينين")
+   ]);
+   if(memberResult.error)throw new Error("تعذر تحميل المخدومين: "+memberResult.error.message);
+   if(servantAssignments.error)throw new Error("تعذر تحميل الخدام: "+servantAssignments.error.message);
+   const servantIds=[...new Set((servantAssignments.data||[]).map(x=>x.servant_id))];
+   let servantRows=[];
+   if(servantIds.length){
+    const servants=await checked(supabase.from("profiles").select("id,full_name,points,group_id").eq("role","servant").in("id",servantIds).order("full_name"),"تحميل بيانات الخدام");
+    if(servants.error)throw new Error("تعذر تحميل بيانات الخدام: "+servants.error.message);
+    servantRows=servants.data||[];
+   }
+   members=[...(memberResult.data||[]),...servantRows];
+  }
+  render();msg("تم تحميل الأعضاء والخدام.");
  }catch(e){
   const message=e?.message||String(e);
   groupStatus("حدث خطأ أثناء التحميل");
