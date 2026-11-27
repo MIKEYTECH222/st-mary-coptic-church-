@@ -7,7 +7,7 @@ begin;
 -- من رصيد العضو وتسجيل عملية التصحيح في point_transactions.
 update public.attendance_records
 set attended_liturgy = false
-where status = 'late'
+where status <> 'present'
   and attended_liturgy is true;
 
 -- القواعد النهائية:
