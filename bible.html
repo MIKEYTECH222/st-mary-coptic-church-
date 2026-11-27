@@ -918,101 +918,25 @@
        ===================================================== */
 
     async function initQuestions() {
-
       try {
-
         const signedIn = await refreshQuestionIdentity();
-
         if (!signedIn) {
-
-          say(
-            "qStatus",
-            "سجّل الدخول من الموقع أولًا، ثم ارجع إلى صفحة الكتاب المقدس."
-          );
-
+          say("qStatus","سجّل الدخول من الموقع أولًا، ثم ارجع إلى صفحة الكتاب المقدس.");
           return;
         }
-
-        if (
-          currentProfile.approval_status !== "approved"
-        ) {
-
-          say(
-            "qStatus",
-            "حسابك لم يتم اعتماده بعد."
-          );
-
+        if (currentProfile.approval_status !== "approved") {
+          say("qStatus","حسابك لم يتم اعتماده بعد.");
           return;
         }
-
-        const role = currentProfile.role;
-
-        if (role === "member") {
-
-          /*
-            العضو:
-            - يظهر له سجل أسئلته.
-            - يحمل قائمة الأشخاص المعينين لمجموعته.
-            - يستطيع إرسال الأسئلة.
-          */
-
-          $("myQuestionsCard").classList.remove("hidden");
-
+        if (currentProfile.role === "member") {
           await loadAssignedRecipients();
-
-          await loadMyQuestions();
-
-        } else if (role === "servant") {
-
-          /*
-            الخادم:
-            - يظهر له صندوق الأسئلة الموجهة إليه.
-          */
-
-          $("servantInboxCard").classList.remove("hidden");
-
-          await loadServantInbox();
-
-        } else if (role === "admin") {
-
-          /*
-            الأدمن:
-            - يظهر له صندوق أسئلة مجموعاته.
-            - يظهر له صندوق الإدارة العامة.
-          */
-
-          $("servantInboxCard").classList.remove("hidden");
-          $("adminInboxCard").classList.remove("hidden");
-
-          await Promise.all([
-            loadServantInbox(),
-            loadAdminInbox()
-          ]);
-
-        } else {
-
-          say(
-            "qStatus",
-            "هذا الحساب لا يملك صلاحية استخدام خدمة الأسئلة."
-          );
-
         }
-
+        // عرض المحادثات والردود أصبح من الصفحة المستقلة questions.html.
       } catch (error) {
-
-        say(
-          "qStatus",
-          "تعذر تجهيز خدمة الأسئلة: " +
-          (error.message || error)
-        );
-
-        $("servantSelect").replaceChildren(
-          new Option("تعذر تحميل القائمة", "")
-        );
-
+        say("qStatus","تعذر تجهيز خدمة الأسئلة: " + (error.message || error));
+        $("servantSelect").replaceChildren(new Option("تعذر تحميل القائمة", ""));
       }
     }
-
 
     /* =====================================================
        22. إرسال السؤال إلى الخادم أو الإدارة
