@@ -1,19 +1,77 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>بيانات المخدومين | شبابنا</title>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بيانات المخدومين | شبابنا</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}header{padding:16px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#11182a;border-bottom:1px solid #30394d}main{max-width:1100px;margin:28px auto;padding:0 14px}.panel,.member{background:#171f31;border:1px solid #30394d;border-radius:15px;padding:18px;margin-bottom:14px}p{color:#b9c5dc;line-height:1.8}input,select{padding:11px;border-radius:9px;border:1px solid #46536d;background:#101827;color:white;width:100%;margin-top:6px}label{display:block;font-size:14px;color:#b9c5dc}button,a{padding:11px 16px;border:0;border-radius:9px;background:#405b9b;color:white;text-decoration:none;cursor:pointer;font-weight:bold}.filters{display:grid;grid-template-columns:2fr 1fr;gap:10px}.top{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.member h3{margin:0 0 5px;color:#b7c4ff}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.member button{margin-top:12px}.member small{color:#9eabc5}@media(max-width:650px){.filters,.fields{grid-template-columns:1fr}}
+*{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}header{padding:16px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#11182a;border-bottom:1px solid #30394d}main{max-width:1100px;margin:28px auto;padding:0 14px}.panel,.member{background:#171f31;border:1px solid #30394d;border-radius:15px;padding:18px;margin-bottom:14px}p,.hint{color:#b9c5dc;line-height:1.8}input,select{padding:11px;border-radius:9px;border:1px solid #46536d;background:#101827;color:white;width:100%;margin-top:6px}label{display:block;font-size:14px;color:#c8d2e6}button,a{padding:11px 16px;border:0;border-radius:9px;background:#405b9b;color:white;text-decoration:none;cursor:pointer;font-weight:bold}.filters{display:grid;grid-template-columns:2fr 1fr;gap:10px}.top{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.member h3{margin:0 0 5px;color:#b7c4ff}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.member button{margin-top:14px}.member small{color:#9eabc5}.section-title{grid-column:1/-1;margin:12px 0 0;padding-top:12px;border-top:1px solid #ffffff20;color:#91b5ff;font-weight:bold}.old-address{grid-column:1/-1;padding:10px;background:#0e1728;border-radius:9px;color:#d6c99a;font-size:13px}.member input:focus{outline:2px solid #6d8ee8}@media(max-width:650px){.filters,.fields{grid-template-columns:1fr}.section-title,.old-address{grid-column:1}}
 </style></head><body>
 <header><strong>👨‍👩‍👦 بيانات المخدومين</strong><a id="back" href="dashboard.html">رجوع</a></header>
-<main><section class="panel"><h1>بيانات التواصل والعنوان</h1><p>الخدام يقدروا يشوفوا ويعدلوا بيانات مخدومي مجموعاتهم فقط، والأدمن يقدر يدير كل المخدومين. البيانات دي خاصة ومش ظاهرة للمخدومين.</p><div class="filters"><input id="search" placeholder="ابحث باسم المخدوم..."><select id="group"><option value="">كل المجموعات</option></select></div><div class="top"><button id="refresh">تحديث</button><button id="export">تصدير Excel</button></div><p id="message">جاري تحميل البيانات...</p></section><section id="list"></section></main>
+<main><section class="panel"><h1>الملف الأسري للمخدوم</h1><p>الخدام يقدروا يشوفوا ويعدلوا بيانات مخدومي مجموعاتهم فقط، والأدمن يقدر يدير كل المخدومين. البيانات دي خاصة ومش ظاهرة للمخدومين.</p><div class="filters"><input id="search" placeholder="ابحث باسم المخدوم..."><select id="group"><option value="">كل المجموعات</option></select></div><div class="top"><button id="refresh">تحديث</button><button id="export">تصدير Excel</button></div><p id="message">جاري تحميل البيانات...</p></section><section id="list"></section></main>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script type="module">
 import{supabase}from"./supabase.js";const $=id=>document.getElementById(id);let user,profile,groups=[],rows=[],filtered=[];
-const fields=[["father_phone","رقم الأب","tel"],["mother_phone","رقم الأم","tel"],["child_phone","رقم المخدوم","tel"],["address","العنوان","text"]];
+const fields=[
+ ["father_phone","رقم الأب","tel"],["father_job","وظيفة الأب","text"],["father_confessor","أب اعتراف الأب","text"],
+ ["mother_phone","رقم الأم","tel"],["mother_job","وظيفة الأم","text"],["mother_confessor","أب اعتراف الأم","text"],
+ ["child_phone","رقم المخدوم","tel"],["child_confessor","أب اعتراف المخدوم","text"],["school_name","مدرسة المخدوم","text"],
+ ["street_name","اسم الشارع","text"],["building_number","رقم العمارة","text"],["floor_number","الدور","text"],["apartment_number","رقم الشقة","text"],["siblings_count","عدد الإخوات","number"]
+];
+const sections=[{title:"بيانات الأسرة",keys:["father_phone","father_job","father_confessor","mother_phone","mother_job","mother_confessor"]},{title:"بيانات المخدوم",keys:["child_phone","child_confessor","school_name","siblings_count"]},{title:"العنوان بالتفصيل",keys:["street_name","building_number","floor_number","apartment_number"]}];
 function say(t){$("message").textContent=t;}
-function render(){const term=$("search").value.trim().toLowerCase(),gid=$("group").value;filtered=rows.filter(x=>(!gid||x.group_id===gid)&&(!term||(x.full_name||"").toLowerCase().includes(term)));const box=$("list");box.replaceChildren();if(!filtered.length){box.textContent="لا توجد بيانات مطابقة.";say("عدد المخدومين: 0");return;}
-filtered.forEach(m=>{const card=document.createElement("article");card.className="member";const h=document.createElement("h3");h.textContent=m.full_name||"بدون اسم";const small=document.createElement("small");small.textContent="المجموعة: "+(groups.find(g=>g.id===m.group_id)?.name||"غير محددة");card.append(h,small);const grid=document.createElement("div");grid.className="fields";const inputs={};fields.forEach(([key,label,type])=>{const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement("input");input.type=type;input.autocomplete="off";input.value=m[key]||"";input.placeholder=label;wrap.append(input);grid.append(wrap);inputs[key]=input;});const save=document.createElement("button");save.textContent="حفظ البيانات";save.addEventListener("click",async()=>{save.disabled=true;say("جاري حفظ بيانات "+m.full_name+"...");const payload={member_id:m.id,father_phone:inputs.father_phone.value.trim()||null,mother_phone:inputs.mother_phone.value.trim()||null,child_phone:inputs.child_phone.value.trim()||null,address:inputs.address.value.trim()||null,updated_by:user.id};const {error}=await supabase.from("member_family_details").upsert(payload,{onConflict:"member_id"});save.disabled=false;if(error){say("تعذر الحفظ: "+error.message);return;}Object.assign(m,payload);say("تم حفظ بيانات "+m.full_name+" بنجاح.");});card.append(grid,save);box.append(card);});say("عدد المخدومين: "+filtered.length);}
-async function load(){say("جاري تحميل المخدومين...");let q=supabase.from("profiles").select("id,full_name,group_id").eq("role","member").eq("approval_status","approved").order("full_name");if(profile.role!=="admin"){const ids=groups.map(g=>g.id);if(!ids.length){rows=[];render();return;}q=q.in("group_id",ids);}const p=await q;if(p.error){say("تعذر تحميل المخدومين: "+p.error.message);return;}const ids=(p.data||[]).map(x=>x.id);let details=[];if(ids.length){const d=await supabase.from("member_family_details").select("member_id,father_phone,mother_phone,child_phone,address,updated_at").in("member_id",ids);if(d.error){say("تعذر تحميل بيانات الأسرة: "+d.error.message);return;}details=d.data||[];}const map=new Map(details.map(x=>[x.member_id,x]));rows=(p.data||[]).map(x=>({...x,...map.get(x.id)}));render();}
-async function init(){const a=await supabase.auth.getUser();user=a.data.user;if(a.error||!user){location.replace("account.html");return;}const p=await supabase.from("profiles").select("role,approval_status").eq("id",user.id).maybeSingle();profile=p.data;if(p.error||!profile||!["admin","servant"].includes(profile.role)||profile.approval_status!=="approved"){document.querySelector("main").textContent="هذه الصفحة للخدام والأدمن المعتمدين فقط.";return;}$("back").href=profile.role==="admin"?"admin.html":"servant.html";if(profile.role==="admin"){const g=await supabase.from("ministry_groups").select("id,name").order("name");if(g.error){say("تعذر تحميل المجموعات: "+g.error.message);return;}groups=g.data||[];}else{const a=await supabase.from("servant_group_assignments").select("group_id").eq("servant_id",user.id);if(a.error){say("تعذر تحميل مجموعاتك: "+a.error.message);return;}const ids=[...new Set((a.data||[]).map(x=>x.group_id))];if(ids.length){const g=await supabase.from("ministry_groups").select("id,name").in("id",ids).order("name");if(g.error){say("تعذر تحميل المجموعات: "+g.error.message);return;}groups=g.data||[];}}groups.forEach(g=>$("group").add(new Option(g.name,g.id)));await load();}
-function exportExcel(){if(!window.XLSX){say("تعذر تحميل أداة Excel. تحقق من الإنترنت ثم أعد المحاولة.");return;}const data=filtered.map(m=>({"اسم المخدوم":m.full_name||"","المجموعة":groups.find(g=>g.id===m.group_id)?.name||"","رقم الأب":m.father_phone||"","رقم الأم":m.mother_phone||"","رقم المخدوم":m.child_phone||"","العنوان":m.address||""}));const ws=XLSX.utils.json_to_sheet(data);ws["!cols"]=[{wch:28},{wch:32},{wch:18},{wch:18},{wch:18},{wch:45}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"بيانات المخدومين");XLSX.writeFile(wb,"Shababna-Member-Details.xlsx");}
+function render(){
+ const term=$("search").value.trim().toLowerCase(),gid=$("group").value;
+ filtered=rows.filter(x=>(!gid||x.group_id===gid)&&(!term||(x.full_name||"").toLowerCase().includes(term)));
+ const box=$("list");box.replaceChildren();if(!filtered.length){box.textContent="لا توجد بيانات مطابقة.";say("عدد المخدومين: 0");return;}
+ filtered.forEach(m=>{
+  const card=document.createElement("article");card.className="member";
+  const h=document.createElement("h3");h.textContent=m.full_name||"بدون اسم";
+  const small=document.createElement("small");small.textContent="المجموعة: "+(groups.find(g=>g.id===m.group_id)?.name||"غير محددة");card.append(h,small);
+  const grid=document.createElement("div");grid.className="fields";const inputs={};
+  sections.forEach(section=>{
+   const heading=document.createElement("div");heading.className="section-title";heading.textContent=section.title;grid.append(heading);
+   section.keys.forEach(key=>{
+    const [,label,type]=fields.find(x=>x[0]===key);const wrap=document.createElement("label");wrap.textContent=label;
+    const input=document.createElement("input");input.type=type;input.autocomplete="off";input.value=m[key]??"";input.placeholder=label;
+    if(type==="number"){input.min="0";input.max="50";input.step="1";}
+    wrap.append(input);grid.append(wrap);inputs[key]=input;
+   });
+  });
+  if(m.address){const old=document.createElement("div");old.className="old-address";old.textContent="العنوان المسجل سابقًا (للمراجعة فقط): "+m.address;grid.append(old);}
+  const save=document.createElement("button");save.textContent="حفظ البيانات";
+  save.addEventListener("click",async()=>{
+   const count=inputs.siblings_count.value.trim();
+   if(count!==""&&(!Number.isInteger(Number(count))||Number(count)<0||Number(count)>50)){say("عدد الإخوات لازم يكون رقمًا صحيحًا من 0 إلى 50.");return;}
+   save.disabled=true;say("جاري حفظ بيانات "+m.full_name+"...");
+   const payload={member_id:m.id,updated_by:user.id};
+   fields.forEach(([key,,type])=>{const value=inputs[key].value.trim();payload[key]=value===""?null:(type==="number"?Number(value):value);});
+   const {error}=await supabase.from("member_family_details").upsert(payload,{onConflict:"member_id"});
+   save.disabled=false;if(error){say("تعذر الحفظ: "+error.message);return;}
+   Object.assign(m,payload);say("تم حفظ بيانات "+m.full_name+" بنجاح.");
+  });
+  card.append(grid,save);box.append(card);
+ });
+ say("عدد المخدومين: "+filtered.length);
+}
+async function load(){
+ say("جاري تحميل المخدومين...");
+ let q=supabase.from("profiles").select("id,full_name,group_id").eq("role","member").eq("approval_status","approved").order("full_name");
+ if(profile.role!=="admin"){const ids=groups.map(g=>g.id);if(!ids.length){rows=[];render();return;}q=q.in("group_id",ids);}
+ const p=await q;if(p.error){say("تعذر تحميل المخدومين: "+p.error.message);return;}
+ const ids=(p.data||[]).map(x=>x.id);let details=[];
+ if(ids.length){const d=await supabase.from("member_family_details").select("member_id,father_phone,mother_phone,child_phone,address,father_job,mother_job,father_confessor,mother_confessor,child_confessor,school_name,street_name,building_number,floor_number,apartment_number,siblings_count,updated_at").in("member_id",ids);if(d.error){say("تعذر تحميل بيانات الأسرة: "+d.error.message);return;}details=d.data||[];}
+ const map=new Map(details.map(x=>[x.member_id,x]));rows=(p.data||[]).map(x=>({...x,...map.get(x.id)}));render();
+}
+async function init(){
+ const a=await supabase.auth.getUser();user=a.data.user;if(a.error||!user){location.replace("account.html");return;}
+ const p=await supabase.from("profiles").select("role,approval_status").eq("id",user.id).maybeSingle();profile=p.data;
+ if(p.error||!profile||!["admin","servant"].includes(profile.role)||profile.approval_status!=="approved"){document.querySelector("main").textContent="هذه الصفحة للخدام والأدمن المعتمدين فقط.";return;}
+ $("back").href=profile.role==="admin"?"admin.html":"servant.html";
+ if(profile.role==="admin"){const g=await supabase.from("ministry_groups").select("id,name").order("name");if(g.error){say("تعذر تحميل المجموعات: "+g.error.message);return;}groups=g.data||[];}
+ else{const a=await supabase.from("servant_group_assignments").select("group_id").eq("servant_id",user.id);if(a.error){say("تعذر تحميل مجموعاتك: "+a.error.message);return;}const ids=[...new Set((a.data||[]).map(x=>x.group_id))];if(ids.length){const g=await supabase.from("ministry_groups").select("id,name").in("id",ids).order("name");if(g.error){say("تعذر تحميل المجموعات: "+g.error.message);return;}groups=g.data||[];}}
+ groups.forEach(g=>$("group").add(new Option(g.name,g.id)));await load();
+}
+function exportExcel(){
+ if(!window.XLSX){say("تعذر تحميل أداة Excel. تحقق من الإنترنت ثم أعد المحاولة.");return;}
+ const data=filtered.map(m=>({"اسم المخدوم":m.full_name||"","المجموعة":groups.find(g=>g.id===m.group_id)?.name||"","رقم الأب":m.father_phone||"","وظيفة الأب":m.father_job||"","أب اعتراف الأب":m.father_confessor||"","رقم الأم":m.mother_phone||"","وظيفة الأم":m.mother_job||"","أب اعتراف الأم":m.mother_confessor||"","رقم المخدوم":m.child_phone||"","أب اعتراف المخدوم":m.child_confessor||"","المدرسة":m.school_name||"","اسم الشارع":m.street_name||"","رقم العمارة":m.building_number||"","الدور":m.floor_number||"","رقم الشقة":m.apartment_number||"","عدد الإخوات":m.siblings_count??"","العنوان القديم":m.address||""}));
+ const ws=XLSX.utils.json_to_sheet(data);ws["!cols"]=Object.keys(data[0]||{}).map(()=>({wch:23}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"بيانات المخدومين");XLSX.writeFile(wb,"Shababna-Member-Family-Details.xlsx");
+}
 $("search").addEventListener("input",render);$("group").addEventListener("change",render);$("refresh").addEventListener("click",load);$("export").addEventListener("click",exportExcel);await init();
 </script><script src="./install.js"></script></body></html>
