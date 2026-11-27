@@ -10,7 +10,7 @@
 import{supabase}from"./supabase.js";
 const $=id=>document.getElementById(id),el=(t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v!==undefined)n.textContent=v;return n},fmt=v=>v?new Date(v).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"";
 let user,profile,items=[],filter="all";
-const state=q=>(q.answer&&q.answer.trim())||q.messages.some(m=>m.sender_role!=="member")?"answered":"pending";
+const state=q=>{const last=q.messages[q.messages.length-1];return last?(last.sender_role==="member"?"pending":"answered"):(q.answer&&q.answer.trim()?"answered":"pending")};
 async function init(){
  const {data:{user:u},error:ae}=await supabase.auth.getUser();if(ae||!u){location.replace("account.html");return}user=u;
  const {data:p,error}=await supabase.from("profiles").select("id,full_name,role,approval_status").eq("id",u.id).maybeSingle();
