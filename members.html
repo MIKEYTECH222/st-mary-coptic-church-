@@ -35,6 +35,7 @@ import{supabase}from"./supabase.js";
 const $=id=>document.getElementById(id);
 let user,profile,groups=[],members=[];
 function msg(t){$("message").textContent=t}
+function groupStatus(t){$("groupSelect").replaceChildren(new Option(t,""))}
 function render(){
  const term=$("search").value.trim().toLowerCase();
  const gid=$("groupSelect").value;
@@ -52,34 +53,55 @@ function render(){
   box.append(card);
  });
 }
+async function checked(promise,label){
+ const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال أثناء "+label+"؛ راجع اتصال الإنترنت ثم أعد تحميل الصفحة.")),15000));
+ return await Promise.race([promise,timeout]);
+}
 async function init(){
- const{data:{user:u}}=await supabase.auth.getUser();
- if(!u){location.replace("account.html");return}
- user=u;
- const{data:p,error}=await supabase.from("profiles").select("id,role,approval_status,full_name").eq("id",u.id).maybeSingle();
- if(error||!p||p.approval_status!=="approved"||!["servant","admin"].includes(p.role)){location.replace("account.html");return}
- profile=p;
- let ids=[];
- if(p.role==="admin"){
-  const{data:g,error}=await supabase.from("ministry_groups").select("id,name").order("name");
-  if(error){msg("تعذر تحميل المجموعات: "+error.message);return}
-  groups=g||[];
- }else{
-  const{data:assignments,error:ae}=await supabase.from("servant_group_assignments").select("group_id").eq("servant_id",u.id);
-  if(ae){msg("تعذر تحميل المجموعات: "+ae.message);return}
-  ids=[...new Set((assignments||[]).map(x=>x.group_id))];
-  if(!ids.length){msg("لم يتم تعيين أي مجموعة لحسابك.");return}
-  const{data:g,error}=await supabase.from("ministry_groups").select("id,name").in("id",ids).order("name");
-  if(error){msg("تعذر تحميل المجموعات: "+error.message);return}
-  groups=g||[];
+ try{
+  msg("جاري التحقق من تسجيل الدخول...");
+  const auth=await checked(supabase.auth.getUser(),"التحقق من تسجيل الدخول");
+  const u=auth?.data?.user;
+  if(!u){location.replace("account.html");return}
+  user=u;
+  msg("جاري تحميل بيانات الحساب...");
+  const prof=await checked(supabase.from("profiles").select("id,role,approval_status,full_name").eq("id",u.id).maybeSingle(),"تحميل بيانات الحساب");
+  if(prof.error)throw new Error("تعذر تحميل بيانات الحساب: "+prof.error.message);
+  const p=prof.data;
+  if(!p||!["servant","admin"].includes(p.role)){location.replace("account.html");return}
+  if(p.role!=="admin"&&p.approval_status!=="approved"){location.replace("account.html");return}
+  profile=p;
+  let ids=[];
+  groupStatus("جاري تحميل المجموعات...");
+  msg("جاري تحميل المجموعات...");
+  if(p.role==="admin"){
+   const result=await checked(supabase.from("ministry_groups").select("id,name").order("name"),"تحميل المجموعات");
+   if(result.error)throw new Error("تعذر تحميل المجموعات: "+result.error.message);
+   groups=result.data||[];
+  }else{
+   const result=await checked(supabase.from("servant_group_assignments").select("group_id").eq("servant_id",u.id),"تحميل تعيينات المجموعات");
+   if(result.error)throw new Error("تعذر تحميل تعيينات المجموعات: "+result.error.message);
+   ids=[...new Set((result.data||[]).map(x=>x.group_id))];
+   if(!ids.length){groupStatus("لا توجد مجموعات معينة");msg("لم يتم تعيين أي مجموعة لحسابك.");return}
+   const resultGroups=await checked(supabase.from("ministry_groups").select("id,name").in("id",ids).order("name"),"جلب أسماء المجموعات");
+   if(resultGroups.error)throw new Error("تعذر تحميل المجموعات: "+resultGroups.error.message);
+   groups=resultGroups.data||[];
+  }
+  if(!groups.length){groupStatus("لا توجد مجموعات");msg("لم يتم العثور على مجموعات في قاعدة البيانات.");return}
+  $("groupSelect").replaceChildren(new Option("كل المجموعات",""));
+  groups.forEach(g=>$("groupSelect").add(new Option(g.name,g.id)));
+  msg("جاري تحميل الأعضاء...");
+  let q=supabase.from("profiles").select("id,full_name,points,group_id").in("role",["member","servant"]).order("full_name");
+  if(p.role!=="admin")q=q.in("group_id",ids);
+  const result=await checked(q,"تحميل الأعضاء");
+  if(result.error)throw new Error("تعذر تحميل الأعضاء: "+result.error.message);
+  members=result.data||[];render();msg("تم تحميل الأعضاء.");
+ }catch(e){
+  const message=e?.message||String(e);
+  groupStatus("حدث خطأ أثناء التحميل");
+  msg("خطأ: "+message);
+  console.error("members.html init error:",e);
  }
- $("groupSelect").replaceChildren(new Option("كل المجموعات",""));
- groups.forEach(g=>$("groupSelect").add(new Option(g.name,g.id)));
- let q=supabase.from("profiles").select("id,full_name,points,group_id").eq("role","member").eq("approval_status","approved").order("full_name");
- if(p.role!=="admin")q=q.in("group_id",ids);
- const{data,error}=await q;
- if(error){msg("تعذر تحميل الأعضاء: "+error.message);return}
- members=data||[];render();msg("تم تحميل الأعضاء.");
 }
 $("groupSelect").addEventListener("change",render);
 $("search").addEventListener("input",render);
