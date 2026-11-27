@@ -14,7 +14,7 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #46536d;
 button,a{padding:11px 16px;border:0;border-radius:9px;background:#405b9b;color:white;text-decoration:none;cursor:pointer;font-weight:bold}
 button:disabled{opacity:.5}.primary{background:#23865b}
 .person{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.person strong{display:block;margin-bottom:6px}.person select{width:auto;min-width:145px}
+.person strong{display:block;margin-bottom:6px}.person select{width:auto;min-width:145px}.liturgy{display:flex;align-items:center;gap:7px;color:#ffd36a}.liturgy input{width:18px;height:18px;margin:0}
 #message{min-height:25px;color:#ffd36a}
 </style>
 </head>
@@ -85,15 +85,15 @@ async function loadAttendance(){
  const{data:m,error:me}=await supabase.from("profiles").select("id,full_name").eq("role","member").eq("approval_status","approved").eq("group_id",gid).order("full_name");
  if(me){say("تعذر تحميل الأعضاء: "+me.message);return}
  members=m||[];
- const{data:r,error:re}=await supabase.from("attendance_records").select("member_id,status").eq("session_id",sessionId);
+ const{data:r,error:re}=await supabase.from("attendance_records").select("member_id,status,attended_liturgy").eq("session_id",sessionId);
  if(re){say("تعذر تحميل الحضور: "+re.message);return}
- const records=new Map((r||[]).map(x=>[x.member_id,x.status]));
+ const records=new Map((r||[]).map(x=>[x.member_id,x]));
  if(!members.length){box.textContent="لا يوجد مخدومون في المجموعة.";return}
  members.forEach(member=>{
   const row=document.createElement("div");row.className="person";
   const info=document.createElement("div");
   const name=document.createElement("strong");name.textContent=member.full_name||"بدون اسم";
-  const current=document.createElement("small");current.textContent="الحالة الحالية: "+(records.get(member.id)||"لم يتم التسجيل");
+  const current=document.createElement("small");const record=records.get(member.id);\n  const statusLabels={present:"حاضر (+20)",absent:"غائب (-20)",late:"متأخر (+10)",excused:"معتذر (0)"};\n  current.textContent="الحالة الحالية: "+(record?statusLabels[record.status]||record.status:"لم يتم التسجيل")+(record?.attended_liturgy?" • حضر القداس (+10)":"");
   info.append(name,current);
   const select=document.createElement("select");
   [["present","حاضر"],["absent","غائب"],["late","متأخر"],["excused","معتذر"]].forEach(([v,l])=>select.add(new Option(l,v)));
@@ -107,10 +107,10 @@ async function loadAttendance(){
    },{onConflict:"session_id,member_id"});
    save.disabled=false;
    if(error){say("تعذر حفظ حضور "+(member.full_name||"المخدوم")+": "+error.message);return}
-   current.textContent="الحالة الحالية: "+({present:"حاضر",absent:"غائب",late:"متأخر",excused:"معتذر"}[select.value]);
+   current.textContent="الحالة الحالية: "+(statusLabels[select.value]||select.value)+(liturgy.checked?" • حضر القداس (+10)":"");
    say("تم حفظ حضور "+(member.full_name||"المخدوم")+".");
   });
-  row.append(info,select,save);box.append(row);
+  row.append(info,select,liturgyLabel,save);box.append(row);
  });
  say("تم تحميل قائمة الحضور.");
 }
