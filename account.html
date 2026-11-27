@@ -57,5 +57,7 @@ $("loginForm").addEventListener("submit",async e=>{
  const credentials=identifier.includes("@")?{email:identifier,password}:{phone:normalizePhone(identifier),password};
  const {error}=await supabase.auth.signInWithPassword(credentials);if(error){showMessage("تعذر تسجيل الدخول: "+error.message,"#f87171");return;}await checkProfile();
 });
-const {data:sessionData}=await supabase.auth.getSession();if(sessionData.session)checkProfile();
+const {data:sessionData}=await supabase.auth.getSession();
+if(new URLSearchParams(location.search).get("logged_out")==="1")showMessage("تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مرة أخرى في أي وقت.","#4ade80");
+if(sessionData.session)checkProfile();
 </script><script src="./install.js"></script></body></html>
