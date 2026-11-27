@@ -1226,9 +1226,7 @@
       const {
         data: questions,
         error
-      } = await supabase
-        .from("servant_questions")
-         .rpc("get_my_servant_questions");
+      } = await supabase.rpc("get_my_servant_questions");
 
       if (error) {
 
