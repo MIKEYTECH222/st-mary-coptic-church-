@@ -63,6 +63,7 @@ background:#2b3658e6
 .item p{margin:0;font-size:14px}
 .item-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .notification-count{display:none;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#e5484d;color:white;font-size:12px;font-weight:bold;line-height:24px;text-align:center;box-shadow:0 0 0 3px rgba(229,72,77,.16)}
+.question-count{display:none;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#e5484d;color:white;font-size:12px;font-weight:bold;line-height:24px;text-align:center;box-shadow:0 0 0 3px rgba(229,72,77,.16)}
 .emoji{display:block;font-size:30px;margin-bottom:13px}
 .section-title{margin:28px 0 16px}
 #status{
@@ -140,7 +141,7 @@ header{padding:14px}
 
 <a class="item" href="questions.html">
 <span class="emoji">💬</span>
-<h3>الأسئلة والمحادثات</h3>
+<div class="item-heading"><h3>الأسئلة والمحادثات</h3><span id="questionPendingCount" class="question-count" aria-label="عدد المحادثات التي تنتظر ردك">0</span></div>
 <p>افتح أسئلة المخدومين، وتابع المحادثات، واكتب ردودك.</p>
 </a>
 
@@ -184,6 +185,38 @@ function watchUnreadNotifications(userId){
   .on("postgres_changes",{event:"*",schema:"public",table:"servant_notifications",filter:"servant_id=eq."+userId},()=>loadUnreadNotifications(userId))
   .subscribe();
 }
+
+let questionChannel=null;
+async function loadPendingQuestionCount(userId,role){
+ const badge=$("questionPendingCount");if(!badge)return;
+ let query=supabase.from("servant_questions").select("id,answer,servant_id").order("created_at",{ascending:false});
+ if(role==="servant")query=query.eq("servant_id",userId);
+ else query=query.or("servant_id.eq."+userId+",servant_id.is.null");
+ const {data:questions,error}=await query;
+ if(error){badge.style.display="none";return;}
+ const rows=questions||[],ids=rows.map(q=>q.id);
+ let messages=[];
+ if(ids.length){
+  const result=await supabase.from("servant_question_messages").select("question_id,sender_role,created_at").in("question_id",ids).order("created_at",{ascending:true});
+  if(result.error){badge.style.display="none";return;}
+  messages=result.data||[];
+ }
+ const latest={};
+ messages.forEach(m=>{latest[m.question_id]=m});
+ const pending=rows.filter(q=>{
+  const last=latest[q.id];
+  return last?last.sender_role==="member":!(q.answer&&q.answer.trim());
+ }).length;
+ badge.textContent=pending>99?"99+":String(pending);
+ badge.style.display=pending>0?"inline-block":"none";
+}
+function watchPendingQuestions(userId,role){
+ if(questionChannel)supabase.removeChannel(questionChannel);
+ questionChannel=supabase.channel("servant-dashboard-questions-"+userId)
+  .on("postgres_changes",{event:"*",schema:"public",table:"servant_questions"},()=>loadPendingQuestionCount(userId,role))
+  .on("postgres_changes",{event:"*",schema:"public",table:"servant_question_messages"},()=>loadPendingQuestionCount(userId,role))
+  .subscribe();
+}
 async function init(){
 
  const{data:{user},error:ae}=await supabase.auth.getUser();
@@ -215,6 +248,8 @@ async function init(){
  $("servantName").textContent=p.full_name||"خادم";
  await loadUnreadNotifications(user.id);
  watchUnreadNotifications(user.id);
+ await loadPendingQuestionCount(user.id,p.role);
+ watchPendingQuestions(user.id,p.role);
  if(p.role==="admin"){
   const membersLink=$("membersManagementLink");
   if(membersLink) membersLink.href="./admin-members.html?view=approval-20261127";
