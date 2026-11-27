@@ -94,7 +94,7 @@ header{padding:14px}
 
 <section class="grid">
 
-<a class="item" href="members.html">
+<a class="item" id="membersManagementLink" href="members.html">
 <span class="emoji">👥</span>
 <h3>أعضاء المجموعة</h3>
 <p>عرض المخدومين التابعين لمجموعاتك.</p>
@@ -224,6 +224,10 @@ async function init(){
  }
 
  $("servantName").textContent=p.full_name||"خادم";
+ if(p.role==="admin"){
+  const membersLink=$("membersManagementLink");
+  if(membersLink) membersLink.href="./admin-members.html?view=approval-20261127";
+ }
 
  const{data:as,error:ge}=await supabase
   .from("servant_group_assignments")
