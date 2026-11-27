@@ -19,14 +19,14 @@ select{padding:10px;border-radius:9px;background:#0c1424;color:white;border:1px 
 <section class="panel">
 <h1>سجل النشاطات</h1>
 <p>يعرض العمليات المهمة التي تمت داخل الموقع، مع وقت العملية والحساب الذي نفذها عندما يكون متاحًا.</p>
-<div class="toolbar"><label>نوع العملية <select id="tableFilter"><option value="">كل العمليات</option><option value="profiles">الحسابات</option><option value="attendance_records">الحضور والغياب</option><option value="attendance_sessions">اللقاءات</option><option value="point_transactions">النقاط</option><option value="quizzes">الامتحانات</option><option value="ministry_goals">الأهداف</option><option value="events">الرحلات</option><option value="lessons">الدروس</option></select></label><button id="refresh">تحديث</button></div>
+<div class="toolbar"><label>نوع العملية <select id="tableFilter"><option value="">كل العمليات</option><option value="profiles">الحسابات</option><option value="attendance_records">الحضور والغياب</option><option value="attendance_sessions">اللقاءات</option><option value="point_transactions">النقاط</option><option value="quizzes">الامتحانات</option><option value="ministry_goals">الأهداف</option><option value="events">الرحلات</option><option value="lessons">الدروس</option><option value="servant_group_assignments">تعيين الخدام</option><option value="member_family_details">بيانات الأسرة</option><option value="quiz_questions">أسئلة الامتحانات</option></select></label><button id="refresh">تحديث</button></div>
 <p id="message">جاري تحميل السجل...</p>
 </section>
 <section id="list"></section>
 </main>
 <script type="module">
 import{supabase}from"./supabase.js";
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);\nconst actorNames={};
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 async function load(){
  const{data:{user}}=await supabase.auth.getUser();
@@ -43,7 +43,7 @@ async function load(){
   const card=node("article","entry");
   const title=node("strong","",({INSERT:"إضافة",UPDATE:"تعديل",DELETE:"حذف"}[x.action?.toUpperCase()]||x.action)+" • "+x.table_name);
   const date=node("div","meta",new Date(x.created_at).toLocaleString("ar-EG"));
-  const actor=node("div","meta","المنفذ: "+(x.actor_id||"غير محدد")+" • السجل: "+(x.record_id||"—"));
+  const actor=node("div","meta","المنفذ: "+(actorNames[x.actor_id]||"غير محدد")+" • السجل: "+(x.record_id||"—"));
   const summary=x.new_data||x.old_data||{};
   const label=summary.full_name||summary.title||summary.reason||summary.question_text||"";
   card.append(title,date,actor);
