@@ -229,17 +229,47 @@ async function init(){
   if(membersLink) membersLink.href="./admin-members.html?view=approval-20261127";
  }
 
- const{data:as,error:ge}=await supabase
-  .from("servant_group_assignments")
-  .select("group_id")
-  .eq("servant_id",user.id);
+ const groupLabel=$("groupName");
+ if(p.role==="admin"){
+  const{data:allGroups,error:allErr}=await supabase
+   .from("ministry_groups")
+   .select("name")
+   .order("name");
+  groupLabel.textContent=allErr
+   ?"جميع المجموعات (تعذر تحميل الأسماء)"
+   :(allGroups||[]).map(g=>g.name).join("، ")||"لا توجد مجموعات مسجلة";
+ }else{
+  const{data:assignments,error:ge}=await supabase
+   .from("servant_group_assignments")
+   .select("group_id")
+   .eq("servant_id",user.id);
 
- $("groupName").textContent=
-  ge
-  ?"تعذر تحميل المجموعات"
-  :p.role==="admin"
-    ?"جميع المجموعات"
-    :`عدد المجموعات: ${(as||[]).length}`;
+  if(ge){
+   groupLabel.textContent="تعذر تحميل مجموعاتك";
+   $("status").textContent="تعذر تحميل المجموعات: "+ge.message;
+   return;
+  }
+
+  const ids=[...new Set((assignments||[]).map(a=>a.group_id).filter(Boolean))];
+  if(!ids.length){
+   groupLabel.textContent="لم يتم تعيينك في مجموعة حتى الآن";
+   $("status").textContent="حسابك خادم معتمد، لكن لا توجد مجموعة مرتبطة بحسابك. اطلب من الأدمن تعيين مجموعتك من إدارة أعضاء المجموعات.";
+   return;
+  }
+
+  const{data:groups,error:groupsError}=await supabase
+   .from("ministry_groups")
+   .select("name")
+   .in("id",ids)
+   .order("name");
+
+  if(groupsError){
+   groupLabel.textContent="تعذر تحميل أسماء المجموعات";
+   $("status").textContent="تعذر تحميل أسماء المجموعات: "+groupsError.message;
+   return;
+  }
+  groupLabel.textContent=(groups||[]).map(g=>g.name).join("، ")||"لم يتم العثور على أسماء المجموعات";
+ }
 
  $("status").textContent="تم التحقق من صلاحيات الحساب.";
 }
