@@ -2184,55 +2184,38 @@
           "جاري تحميل نص الكتاب المقدس..."
         );
 
-        const url =
-          "https://raw.githubusercontent.com/midvash/bible-data/main/versions/ar/svd/svd.json";
+        const bookFiles = [
+          "Gen","Exod","Lev","Num","Deut","Josh","Judg","Ruth",
+          "1Sam","2Sam","1Kgs","2Kgs","1Chr","2Chr","Ezra","Neh",
+          "Esth","Job","Ps","Prov","Eccl","Song","Isa","Jer","Lam",
+          "Ezek","Dan","Hos","Joel","Amos","Obad","Jonah","Mic","Nah",
+          "Hab","Zeph","Hag","Zech","Mal","Matt","Mark","Luke","John",
+          "Acts","Rom","1Cor","2Cor","Gal","Eph","Phil","Col","1Thess",
+          "2Thess","1Tim","2Tim","Titus","Phlm","Heb","Jas","1Pet",
+          "2Pet","1John","2John","3John","Jude","Rev"
+        ];
 
-        const response = await fetch(url);
-
-        if (!response.ok) {
-
-          throw new Error(
-            "HTTP " + response.status
-          );
-
-        }
-
-        const source = await response.json();
-
-        if (
-          !Array.isArray(source.books) ||
-          !source.books.length
-        ) {
-
-          throw new Error(
-            "صيغة بيانات الكتاب غير متوقعة."
-          );
-
-        }
+        const sourceBooks = await Promise.all(
+          bookFiles.map(async book => {
+            const response = await fetch("./bible-data/" + book + ".json");
+            if (!response.ok) throw new Error("تعذر تحميل سفر " + book + " (" + response.status + ")");
+            const item = await response.json();
+            if (!Array.isArray(item.chapters) || !item.chapters.length) {
+              throw new Error("بيانات سفر " + book + " غير مكتملة.");
+            }
+            return item;
+          })
+        );
 
         data = {
           translation: "فان دايك العربية (1865)",
-
-          books: source.books.map(item => ({
-
+          books: sourceBooks.map(item => ({
             id: item.book,
-
-            name:
-              arabicBookNames[item.book] ||
-              item.book,
-
-            testament:
-              item.testament === "NT"
-                ? "new"
-                : "old",
-
-            chapters:
-              (item.chapters || []).map(chapter =>
-                (chapter.verses || []).map(
-                  verse => verse.text || ""
-                )
-              )
-
+            name: arabicBookNames[item.book] || item.book,
+            testament: item.testament === "NT" ? "new" : "old",
+            chapters: (item.chapters || []).map(chapter =>
+              (chapter.verses || []).map(verse => verse.text || "")
+            )
           }))
         };
 
