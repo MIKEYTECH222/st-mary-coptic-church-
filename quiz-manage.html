@@ -93,7 +93,7 @@ $("questionType").addEventListener("change",()=>{
 $("addQuestion").addEventListener("click",async()=>{
  const type=$("questionType").value,text=$("questionText").value.trim(),points=Number($("maxPoints").value),file=$("questionImage").files[0];
  if(!text&&!file){say("اكتب السؤال أو أرفق صورة.");return;}
- if(file&&(file.size>5*1024*1024||!/^image\\/(png|jpeg|webp|gif)$/.test(file.type))){say("الصورة يجب أن تكون PNG أو JPG أو WEBP أو GIF وبحد أقصى 5 ميجابايت.");return;}
+ if(file&&(file.size>5*1024*1024||!/^image\/(png|jpeg|webp|gif)$/.test(file.type))){say("الصورة يجب أن تكون PNG أو JPG أو WEBP أو GIF وبحد أقصى 5 ميجابايت.");return;}
  if(!Number.isInteger(points)||points<1||points>100){say("درجة السؤال من 1 إلى 100.");return;}
  const q={question_type:type,question_text:text,max_points:points,options:[],correct_option:0,expected_answer:"",image_url:null};
  if(type==="mcq"){
