@@ -90,6 +90,7 @@ function render(){
   if(protectedSelf||(p.role==="admin"&&!isSuperAdmin))status.disabled=true;
   const group=node("select");group.setAttribute("aria-label","المجموعة");
   group.add(new Option("بدون مجموعة",""));groups.forEach(g=>group.add(new Option(g.name,g.id)));group.value=p.group_id||"";
+  if(protectedSelf||(p.role==="admin"&&!isSuperAdmin))group.disabled=true;
   const save=node("button","","حفظ التعديلات");
   save.addEventListener("click",async()=>{
    if(busy)return;
