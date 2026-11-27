@@ -26,7 +26,7 @@ button:disabled{opacity:.5}.primary{background:#23865b}
 <main>
 <section class="panel">
 <h1>الحضور الأسبوعي</h1>
-<p>مواعيد الجمعة تُجهز تلقائيًا حتى نهاية 2027، وكل جمعة تظهر في صفحة التسجيل عند حلول تاريخها. الحضور في الموعد +20 نقطة، والتأخير +10، والغياب -20، والقداس +10 إضافية للحاضر أو المتأخر.</p>
+<p>مواعيد الجمعة تُجهز تلقائيًا حتى نهاية 2027، وكل جمعة تظهر في صفحة التسجيل عند حلول تاريخها. الحضور في الموعد +20 نقطة، والتأخير +10، والغياب -20، والقداس +10 إضافية للحاضر فقط.</p>
 <label>المجموعة</label><select id="group"><option value="">اختار المجموعة</option></select>
 <p id="message">جاري التحقق من الحساب...</p>
 </section>
@@ -115,7 +115,7 @@ async function loadAttendance(){
   const name=document.createElement("strong");name.textContent=(member.full_name||"بدون اسم")+(member.role==="servant"?" • خادم":"");
   const current=document.createElement("small");
   current.textContent="الحالة الحالية: "+(record?statusLabels[record.status]||record.status:"لم يتم التسجيل")+
-   (record?.attended_liturgy?" • حضر القداس (+10)":"");
+   ((record?.attended_liturgy && record?.status==="present")?" • حضر القداس (+10 للحاضر فقط)":"");
   info.append(name,current);
   const select=document.createElement("select");select.setAttribute("aria-label","حالة الحضور");
   select.add(new Option("اختار الحالة",""));
@@ -125,9 +125,9 @@ async function loadAttendance(){
   const liturgyLabel=document.createElement("label");liturgyLabel.className="liturgy";
   const liturgy=document.createElement("input");liturgy.type="checkbox";
   liturgy.checked=!!record?.attended_liturgy;
-  liturgy.disabled=!["present","late"].includes(select.value);
+  liturgy.disabled=select.value!=="present";
   liturgyLabel.append(liturgy,document.createTextNode("حضر القداس (+10)"));
-  select.addEventListener("change",()=>{liturgy.disabled=!["present","late"].includes(select.value);if(liturgy.disabled)liturgy.checked=false;});
+  select.addEventListener("change",()=>{liturgy.disabled=select.value!=="present";if(liturgy.disabled)liturgy.checked=false;});
   const save=document.createElement("button");save.textContent="حفظ";
   save.addEventListener("click",async()=>{
    if(!select.value){say("اختار حالة الحضور أولًا.");return;}
