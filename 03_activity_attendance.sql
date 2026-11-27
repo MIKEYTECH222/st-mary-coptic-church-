@@ -100,7 +100,11 @@ as $$
       when 'excused' then 0
       else 0
     end
-    + case when coalesce(p_attended_liturgy, false) then 10 else 0 end;
+    + case
+        when coalesce(p_attended_liturgy, false)
+         and p_status in ('present', 'late') then 10
+        else 0
+      end;
 $$;
 
 create or replace function public.apply_attendance_points()
