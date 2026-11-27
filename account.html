@@ -66,7 +66,7 @@
 
     <h2>تسجيل الدخول</h2>
     <form id="loginForm">
-      <input id="loginEmail" type="email" placeholder="البريد الإلكتروني" required>
+      <input id="loginEmail" type="text" inputmode="email" autocomplete="username" placeholder="البريد الإلكتروني أو رقم الهاتف (+20...)" required>
       <input id="loginPassword" type="password" placeholder="كلمة المرور" required>
       <button type="submit">تسجيل الدخول</button>
     </form>
@@ -122,15 +122,22 @@
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      const email = document.getElementById("loginEmail").value.trim();
+      const identifier = document.getElementById("loginEmail").value.trim();
       const password = document.getElementById("loginPassword").value;
 
       showMessage("جاري تسجيل الدخول...");
 
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
+      let credentials;
+      if (identifier.includes("@")) {
+        credentials = { email: identifier, password };
+      } else {
+        let phone = identifier.replace(/[\\s()-]/g, "");
+        if (phone.startsWith("01")) phone = "+20" + phone.slice(1);
+        else if (phone.startsWith("20")) phone = "+" + phone;
+        credentials = { phone, password };
+      }
+
+      const { error } = await supabase.auth.signInWithPassword(credentials);
 
       if (error) {
         showMessage(error.message, "#f87171");
