@@ -1,9 +1,11 @@
 
-const CACHE_NAME = "shababna-app-v1";
+const CACHE_NAME = "shababna-app-v2";
 
 const APP_FILES = [
   "./",
   "./index.html",
+  "./account.html",
+  "./bible.html",
   "./manifest.json",
   "./install.js",
   "./shababna-icon-192.png",
