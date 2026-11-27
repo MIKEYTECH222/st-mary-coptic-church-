@@ -16,16 +16,16 @@ begin
   select
     p_group_id,
     'اجتماع الجمعة',
-    d::date,
+    friday_date::date,
     'd21bc153-bb7f-4683-85a6-ee623b304be4'::uuid,
     true
-  from generate_series(date '2026-11-27', date '2027-12-31', interval '7 days') as d
-  where extract(dow from d) = 5
+  from generate_series(date '2026-11-27', date '2027-12-31', interval '7 days') as dates(friday_date)
+  where extract(dow from friday_date) = 5
     and not exists (
       select 1
       from public.attendance_sessions s
       where s.group_id = p_group_id
-        and s.session_date = d::date
+        and s.session_date = friday_date::date
     );
 
   get diagnostics v_count = row_count;
@@ -110,11 +110,11 @@ begin
     raise exception 'هذه العملية متاحة للـ Super Admin فقط.';
   end if;
 
-  if p_role not in ('member', 'servant', 'admin') then
+  if p_role is null or p_role not in ('member', 'servant', 'admin') then
     raise exception 'الدور المحدد غير صحيح.';
   end if;
 
-  if p_approval_status not in ('pending', 'approved', 'rejected') then
+  if p_approval_status is null or p_approval_status not in ('pending', 'approved', 'rejected') then
     raise exception 'حالة الحساب غير صحيحة.';
   end if;
 
