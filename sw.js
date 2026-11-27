@@ -40,6 +40,38 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+self.addEventListener("push", event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; }
+  catch (_) { data = { body: event.data ? event.data.text() : "" }; }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || "شبابنا | تنبيه جديد", {
+      body: data.body || "لديك إشعار جديد من خدمة الشباب.",
+      icon: "./shababna-icon-192.png",
+      badge: "./shababna-icon-192.png",
+      data: { url: data.url || "./notifications.html" },
+      tag: data.tag || "shababna-notification"
+    })
+  );
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "./notifications.html", self.location.origin).href;
+  event.waitUntil((async () => {
+    const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of clientsList) {
+      if (client.url.startsWith(self.location.origin) && "focus" in client) {
+        await client.focus();
+        if ("navigate" in client) await client.navigate(target);
+        return;
+      }
+    }
+    await self.clients.openWindow(target);
+  })());
+});
+
 self.addEventListener("fetch", event => {
   const request = event.request;
 
