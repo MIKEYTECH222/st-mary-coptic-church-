@@ -34,6 +34,8 @@ button:disabled{opacity:.5}
 <section class="panel">
 <h2>تنبيهات الغياب</h2>
 <p>هتظهر هنا التنبيهات الخاصة بالمخدومين في مجموعاتك.</p>
+<button id="enableNotifications" type="button">📲 تفعيل إشعارات الموبايل</button>
+<p id="pushStatus" style="color:#aab4cc;line-height:1.8">فعّل الإشعارات من هنا عشان يقدر المتصفح يعرض تنبيه على جهازك عند وصول إشعار جديد والصفحة مفتوحة.</p>
 <p id="message">جاري تحميل الإشعارات...</p>
 </section>
 <div id="notifications"></div>
@@ -44,6 +46,7 @@ import { supabase } from "./supabase.js";
 
 const $ = id => document.getElementById(id);
 let user;
+let notificationChannel;
 
 function say(message){
   $("message").textContent = message;
@@ -71,6 +74,56 @@ async function init(){
   }
 
   await loadNotifications();
+  setupLiveNotifications();
+}
+
+async function enableMobileNotifications(){
+  if(!("Notification" in window)){
+    $("pushStatus").textContent="المتصفح ده لا يدعم إشعارات الويب. جرّب Chrome أو Safari بعد تثبيت الموقع على الشاشة الرئيسية.";
+    return;
+  }
+  if(!("serviceWorker" in navigator)){
+    $("pushStatus").textContent="المتصفح لا يدعم تشغيل خدمة الإشعارات.";
+    return;
+  }
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted"){
+    $("pushStatus").textContent="لم يتم السماح بالإشعارات. فعّلها من إعدادات الموقع في المتصفح.";
+    return;
+  }
+  try{
+    await navigator.serviceWorker.register("./sw.js");
+    $("pushStatus").textContent="✅ تم تفعيل إذن الإشعارات على هذا الجهاز. التنبيه الفوري يعمل أثناء فتح الموقع؛ إشعارات الخلفية تحتاج إعداد Push إضافي.";
+  }catch(e){
+    $("pushStatus").textContent="تعذر تجهيز إشعارات الجهاز: "+(e?.message||e);
+  }
+}
+
+function setupLiveNotifications(){
+  if(notificationChannel) supabase.removeChannel(notificationChannel);
+  notificationChannel=supabase
+    .channel("servant-notifications-"+user.id)
+    .on("postgres_changes",{
+      event:"INSERT",
+      schema:"public",
+      table:"servant_notifications",
+      filter:"servant_id=eq."+user.id
+    },payload=>{
+      const n=payload.new;
+      loadNotifications();
+      if("Notification" in window && Notification.permission==="granted"){
+        const title="شبابنا | تنبيه غياب";
+        const options={body:n.message,icon:"./shababna-icon-192.png",tag:"absence-"+n.id};
+        if("serviceWorker" in navigator){
+          navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,options)).catch(()=>{
+            new Notification(title,options);
+          });
+        }else{
+          new Notification(title,options);
+        }
+      }
+    })
+    .subscribe();
 }
 
 async function loadNotifications(){
@@ -143,6 +196,8 @@ async function loadNotifications(){
     box.append(card);
   });
 }
+
+$("enableNotifications").addEventListener("click",enableMobileNotifications);
 
 $("logout").addEventListener("click",async()=>{
   await supabase.auth.signOut();
