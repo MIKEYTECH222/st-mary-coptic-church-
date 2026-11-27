@@ -201,6 +201,7 @@ body.exam-mode .question-card{
 
 <article class="question-card">
 <h2 id="questionText"></h2>
+<img id="questionImage" alt="صورة السؤال" style="display:none;max-width:100%;max-height:460px;object-fit:contain;border-radius:14px;margin:12px 0 20px">
 <p id="questionPoints" class="muted"></p>
 <div id="answerArea"></div>
 
@@ -604,9 +605,7 @@ function renderQuestion(){
   $("progressPercent").textContent=percent+"%";
   $("progressFill").style.width=percent+"%";
 
-  $("questionText").textContent=q.question_text;
-
-  $("questionPoints").textContent=
+  $("questionText").textContent=q.question_text||"سؤال بالصورة";\n  const questionImage=$("questionImage");\n  if(q.image_url){questionImage.src=q.image_url;questionImage.style.display="block";}else{questionImage.removeAttribute("src");questionImage.style.display="none";}\n\n  $("questionPoints").textContent=
     `الدرجة: ${q.max_points ?? 0}`;
 
   $("copyWarning").style.display="none";
