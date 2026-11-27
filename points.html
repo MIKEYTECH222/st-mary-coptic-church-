@@ -61,7 +61,7 @@ async function init(){
  const{data:{user:u}}=await supabase.auth.getUser();
  if(!u){location.replace("account.html");return}user=u;
  const{data:p,error}=await supabase.from("profiles").select("id,role,approval_status").eq("id",u.id).maybeSingle();
- if(error||!p||p.approval_status!=="approved"||!["servant","admin"].includes(p.role)){location.replace("account.html");return}profile=p;
+ if(error||!p||p.approval_status!=="approved"||p.role!=="admin"){location.replace("account.html");return}profile=p;
  const{data:as,error:ae}=await supabase.from("servant_group_assignments").select("group_id").eq("servant_id",u.id);
  if(ae){say(ae.message);return}
  const ids=[...new Set((as||[]).map(x=>x.group_id))];
