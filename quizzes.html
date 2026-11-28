@@ -612,6 +612,7 @@ function renderQuestion(){
   const sectionHeading=$("sectionHeading");
   if(sectionHeading){sectionHeading.textContent=q.section_title||"";sectionHeading.style.display=q.section_title?"block":"none";}
   $("questionText").textContent=q.question_text||"سؤال بالصورة";
+  $("questionText").style.display=(q.question_type==="essay"&&q.options?.subtype==="fill")?"none":"block";
   const questionImage=$("questionImage");
   if(q.image_url){questionImage.src=q.image_url;questionImage.style.display="block";}else{questionImage.removeAttribute("src");questionImage.style.display="none";}
 
