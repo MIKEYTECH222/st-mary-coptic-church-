@@ -32,8 +32,8 @@ button:disabled{opacity:.5}
 
 <main>
 <section class="panel">
-<h2>تنبيهات الغياب</h2>
-<p>هتظهر هنا التنبيهات الخاصة بالمخدومين في مجموعاتك.</p>
+<h2>كل التنبيهات</h2>
+<p>هتظهر هنا تنبيهات الخدمة وتحويلات الرحلات وأي مراجعات مطلوبة.</p>
 <button id="enableNotifications" type="button">📲 تفعيل إشعارات الموبايل</button>
 <p id="pushStatus" style="color:#aab4cc;line-height:1.8">فعّل الإشعارات من هنا عشان يقدر المتصفح يعرض تنبيه على جهازك عند وصول إشعار جديد والصفحة مفتوحة.</p>
 <p id="message">جاري تحميل الإشعارات...</p>
@@ -112,7 +112,7 @@ function setupLiveNotifications(){
       const n=payload.new;
       loadNotifications();
       if("Notification" in window && Notification.permission==="granted"){
-        const title="شبابنا | تنبيه غياب";
+        const title="شبابنا | تنبيه جديد";
         const options={body:n.message,icon:"./shababna-icon-192.png",tag:"absence-"+n.id};
         if("serviceWorker" in navigator){
           navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,options)).catch(()=>{
