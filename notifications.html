@@ -133,7 +133,7 @@ async function loadNotifications(){
 
   const {data,error} = await supabase
     .from("servant_notifications")
-    .select("id,message,notification_type,created_at,read_at")
+    .select("id,message,notification_type,event_id,created_at,read_at")
     .eq("servant_id",user.id)
     .order("created_at",{ascending:false})
     .limit(100);
@@ -166,6 +166,15 @@ async function loadNotifications(){
     date.textContent = new Date(n.created_at).toLocaleString("ar-EG");
 
     card.append(title,message,date);
+
+    if(n.notification_type==="trip_payment" && n.event_id){
+      const tripLink=document.createElement("a");
+      tripLink.href="trip.html?id="+encodeURIComponent(n.event_id);
+      tripLink.textContent="فتح الرحلة ومراجعة الإيصال";
+      tripLink.style.display="inline-block";
+      tripLink.style.marginTop="12px";
+      card.append(tripLink);
+    }
 
     if(!n.read_at){
       const btn = document.createElement("button");
