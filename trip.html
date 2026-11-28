@@ -22,12 +22,12 @@ h2{margin-top:0}.section-title{display:flex;align-items:center;gap:10px}.section
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id),eventId=new URLSearchParams(location.search).get("id");
-let user=null,profile=null,trip=null,programData=null,staff=false,payments=[];
+let user=null,profile=null,trip=null,programData=null,staff=false,payments=[],ocrResult=null;
 const bucket="trip-receipts";
 const node=(tag,cls="",txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
 const say=t=>$("message").textContent=t;
 const norm=s=>String(s||"").trim().replace(/\s+/g," ").toLocaleLowerCase("ar");
-const labels={pending:"قيد الفحص",matched:"البيانات متطابقة مبدئيًا",needs_review:"مراجعة الخادم مطلوبة",rejected:"مرفوض",approved:"تم اعتماد الدفع"};
+const labels={pending:"قيد الفحص",matched:"تم القبول آليًا مبدئيًا – في انتظار التأكيد الفعلي",needs_review:"مراجعة الخادم مطلوبة",rejected:"مرفوض",approved:"تم اعتماد الدفع"};
 async function init(){
  if(!eventId){$("content").textContent="رابط الرحلة غير صحيح.";return;}
  const {data:{user:u}}=await supabase.auth.getUser();if(!u){location.replace("account.html");return;}user=u;
@@ -87,8 +87,10 @@ async function readReceiptOCR(btn){
   const dateMatch=flat.match(/(\d{1,2}\s+[A-Za-z]{3,9}\s+20\d{2})[, ]+([0-2]?\d:[0-5]\d\s*(?:AM|PM)?)/i)
    || flat.match(/(\d{1,2}\/\d{1,2}\/20\d{2})[, ]+([0-2]?\d:[0-5]\d\s*(?:AM|PM)?)/i);
   if(dateMatch){const parsed=new Date(dateMatch[1]+" "+dateMatch[2]);if(!Number.isNaN(parsed.getTime())){const local=new Date(parsed.getTime()-parsed.getTimezoneOffset()*60000);$("transferAt").value=local.toISOString().slice(0,16);}}
-  if(!totalMatch)say("اتقرت الصورة، لكن ملقيناش Total Amount بشكل مؤكد. اكتبه يدويًا من الإيصال.");
-  else say("تمت قراءة Total Amount تلقائيًا. راجع المبلغ والاسم والرقم المرجعي والتاريخ قبل الإرسال.");
+  const approved=/Approved\\s+Transaction/i.test(flat);
+  ocrResult={verified:!!(approved&&totalMatch&&refMatch&&senderMatch&&dateMatch),transactionStatus:approved?"Approved Transaction":"",totalAmount:totalMatch?Number(totalMatch[1].replace(/,/g,"")):null};
+  if(!ocrResult.verified)say("الـOCR لم يستطع تأكيد كل البيانات المطلوبة (Approved Transaction وTotal Amount والاسم والمرجع والتاريخ). الإيصال هيروح لمراجعة الخادم ولن يعتمد آليًا.");
+  else say("تمت قراءة كل البيانات المطلوبة. راجعها؛ لو Total Amount والاسم مطابقين سيتم القبول الآلي المبدئي.");
  }catch(err){say("تعذرت قراءة الصورة تلقائيًا: "+err.message+" — تقدر تدخل البيانات يدويًا.");}
  finally{btn.disabled=false;btn.textContent=original;}
 }
@@ -101,11 +103,11 @@ async function submitPayment(e){
   const ref=$("reference").value.trim(),sender=$("senderName").value.trim();if(!ref||!sender)throw Error("اكتب اسم المرسل والرقم المرجعي.");
   path=user.id+"/"+trip.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const {error:upErr}=await supabase.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(upErr)throw upErr;
-  const {data:submitted,error}=await supabase.from("trip_payments").insert({event_id:trip.id,member_id:user.id,sender_name:sender,amount,reference_number:ref,transfer_at:new Date($("transferAt").value).toISOString(),receipt_path:path}).select("status").single();
+  const {data:submitted,error}=await supabase.from("trip_payments").insert({event_id:trip.id,member_id:user.id,sender_name:sender,amount,reference_number:ref,transfer_at:new Date($("transferAt").value).toISOString(),receipt_path:path,ocr_transaction_status:ocrResult?.transactionStatus||null,ocr_total_amount:ocrResult?.totalAmount??null,ocr_verified:ocrResult?.verified===true}).select("status").single();
   if(error)throw error;
   const status=submitted.status;
   say(status==="rejected"?"تم رفض الإيصال لأن المبلغ أقل من سعر الرحلة.":status==="needs_review"?"تم إرسال الإيصال للمراجعة وسيصل تنبيه للخادم.": "البيانات متطابقة مبدئيًا؛ الدفع ينتظر تأكيد الخادم.");
-  form.reset();await loadPayments();
+  form.reset();ocrResult=null;await loadPayments();
  }catch(err){if(path)await supabase.storage.from(bucket).remove([path]);say("تعذر إرسال الإيصال: "+err.message);}finally{btn.disabled=false;}
 }
 async function signedUrl(path){const {data,error}=await supabase.storage.from(bucket).createSignedUrl(path,3600);if(error)throw error;return data.signedUrl;}
