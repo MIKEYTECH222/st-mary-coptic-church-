@@ -61,53 +61,61 @@ function render(){
 function paymentForm(){
  const form=node("form","");form.id="paymentForm";form.append(node("h3","","إرسال إيصال التحويل"));
  form.append(node("div","notice","مهم: افتح إيصال InstaPay واضغط Show More قبل تصوير الشاشة. لازم يظهر اسم المرسل والمبلغ والـ Reference Number والتاريخ والوقت بوضوح."));
- const grid=node("div","form-grid");
- const field=(label,id,type,placeholder)=>{const l=node("label","",label),i=node("input");i.id=id;i.type=type;i.required=true;if(placeholder)i.placeholder=placeholder;if(type==="number"){i.min="0.01";i.step="0.01";}l.append(i);return l;};
- grid.append(field("اسم المرسل كما يظهر في InstaPay","senderName","text","اسم صاحب حساب InstaPay"),field("المبلغ المحوّل بالجنيه","amount","number","مثال: 150"),field("Reference Number","reference","text","الرقم المرجعي"),field("تاريخ ووقت التحويل","transferAt","datetime-local",""));form.append(grid);
+ const extracted=node("div","status");extracted.id="ocrPreview";extracted.textContent="بيانات التحويل هتتقرأ تلقائيًا من صورة الإيصال، ومش هتحتاج تكتب أي بيانات.";form.append(extracted);
  const l=node("label","","صورة إيصال التحويل بعد Show More"),file=node("input");file.id="receiptFile";file.type="file";file.accept="image/jpeg,image/png,image/webp";file.required=true;l.append(file);form.append(l);
  const ocrBtn=node("button","","قراءة بيانات الإيصال تلقائيًا");ocrBtn.type="button";ocrBtn.style.marginBottom="12px";ocrBtn.addEventListener("click",()=>readReceiptOCR(ocrBtn));form.append(ocrBtn);
- form.append(node("p","muted","هنحاول نقرأ اسم المرسل وTotal Amount والرقم المرجعي والتاريخ تلقائيًا. راجع البيانات قبل الإرسال؛ المقارنة هتكون على Total Amount شامل الرسوم، مش Transfer Amount."));
+ form.append(node("p","muted","ارفع صورة الإيصال بعد Show More. الموقع هيقرأ Total Amount شامل الرسوم واسم المرسل والرقم المرجعي والتاريخ تلقائيًا. لو القراءة غير واضحة، الإيصال هيتحول لمراجعة الخادم بدون ما تكتب أي بيانات."));
  const b=node("button","","إرسال الإيصال للمطابقة");b.type="submit";form.append(b);form.addEventListener("submit",submitPayment);return form;
 }
 async function readReceiptOCR(btn){
  const file=$("receiptFile").files[0];if(!file){say("اختار صورة الإيصال الأول.");return;}
  btn.disabled=true;const original=btn.textContent;btn.textContent="جاري قراءة الإيصال...";say("جاري تحليل الصورة؛ أول مرة ممكن تستغرق وقت أطول.");
+ ocrResult=null;
  try{
   const {createWorker}=await import("https://cdn.jsdelivr.net/npm/tesseract.js@5/+esm");
   const worker=await createWorker("eng");
   const {data:{text}}=await worker.recognize(file);await worker.terminate();
-  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),flat=lines.join(" ");
+  const flat=text.replace(/\r?\n/g," ").replace(/\s+/g," ");
   const totalMatch=flat.match(/Total\s*Amount\s*[:\-]?\s*(?:EGP|LE)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i)
-   || flat.match(/Total\s*Amount[\s\S]{0,45}?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
-  if(totalMatch)$("amount").value=totalMatch[1].replace(/,/g,"");
+   ||flat.match(/Total\s*Amount[\s\S]{0,45}?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
   const refMatch=flat.match(/Reference\s*(?:Number|No\.?|#)?\s*[:\-]?\s*([A-Z0-9-]{6,})/i);
-  if(refMatch)$("reference").value=refMatch[1];
-  const senderMatch=flat.match(/(?:From|Sender)\s*[:\-]?\s*([A-Z0-9._@+ -]{3,40})/i);
-  if(senderMatch)$("senderName").value=senderMatch[1].trim();
+  let senderMatch=flat.match(/(?:From|Sender)\s*[:\-]?\s*([A-Z0-9._@+ -]{3,60})/i);
+  if(!senderMatch)senderMatch=flat.match(/(?:From|Sender)\s+([A-Z0-9._@+ -]{3,60}?)(?=\s+(?:To|Transfer|Reference|Transaction|Total|Amount)\b)/i);
   const dateMatch=flat.match(/(\d{1,2}\s+[A-Za-z]{3,9}\s+20\d{2})[, ]+([0-2]?\d:[0-5]\d\s*(?:AM|PM)?)/i)
-   || flat.match(/(\d{1,2}\/\d{1,2}\/20\d{2})[, ]+([0-2]?\d:[0-5]\d\s*(?:AM|PM)?)/i);
-  if(dateMatch){const parsed=new Date(dateMatch[1]+" "+dateMatch[2]);if(!Number.isNaN(parsed.getTime())){const local=new Date(parsed.getTime()-parsed.getTimezoneOffset()*60000);$("transferAt").value=local.toISOString().slice(0,16);}}
-  const approved=/Approved\\s+Transaction/i.test(flat);
-  ocrResult={verified:!!(approved&&totalMatch&&refMatch&&senderMatch&&dateMatch),transactionStatus:approved?"Approved Transaction":"",totalAmount:totalMatch?Number(totalMatch[1].replace(/,/g,"")):null};
-  if(!ocrResult.verified)say("الـOCR لم يستطع تأكيد كل البيانات المطلوبة (Approved Transaction وTotal Amount والاسم والمرجع والتاريخ). الإيصال هيروح لمراجعة الخادم ولن يعتمد آليًا.");
-  else say("تمت قراءة كل البيانات المطلوبة. راجعها؛ لو Total Amount والاسم مطابقين سيتم القبول الآلي المبدئي.");
- }catch(err){say("تعذرت قراءة الصورة تلقائيًا: "+err.message+" — تقدر تدخل البيانات يدويًا.");}
- finally{btn.disabled=false;btn.textContent=original;}
+   ||flat.match(/(\d{1,2}\/\d{1,2}\/20\d{2})[, ]+([0-2]?\d:[0-5]\d\s*(?:AM|PM)?)/i);
+  const approved=/Approved\s+Transaction/i.test(flat);
+  let transferAt=null;
+  if(dateMatch){const parsed=new Date(dateMatch[1]+" "+dateMatch[2]);if(!Number.isNaN(parsed.getTime()))transferAt=parsed.toISOString();}
+  const total=totalMatch?Number(totalMatch[1].replace(/,/g,"")):null;
+  const sender=senderMatch?senderMatch[1].trim().replace(/\s{2,}/g," "):null;
+  const reference=refMatch?refMatch[1].trim():null;
+  const verified=!!(approved&&total!==null&&Number.isFinite(total)&&sender&&reference&&transferAt);
+  ocrResult={verified,transactionStatus:approved?"Approved Transaction":"",totalAmount:total,senderName:sender,referenceNumber:reference,transferAt};
+  const preview=$("ocrPreview");preview.replaceChildren();
+  [["حالة العملية",approved?"Approved Transaction":"غير واضحة"],["Total Amount",total!==null?total+" EGP":"لم يُقرأ"],["اسم المرسل",sender||"لم يُقرأ"],["Reference Number",reference||"لم يُقرأ"],["التاريخ والوقت",transferAt?new Date(transferAt).toLocaleString("ar-EG"):"لم يُقرأ"]].forEach(([k,v])=>preview.append(node("p","",k+": "+v)));
+  if(verified)say("تمت قراءة بيانات الإيصال تلقائيًا. هتتبعت للمطابقة من غير ما تكتب أي بيانات.");
+  else say("بعض البيانات مش واضحة في الصورة. تقدر تبعتها كما هي، وهتتحول لمراجعة الخادم.");
+ }catch(err){
+  ocrResult={verified:false,transactionStatus:"",totalAmount:null,senderName:null,referenceNumber:null,transferAt:null};
+  say("تعذرت قراءة الإيصال تلقائيًا؛ تقدر تبعته للمراجعة اليدوية من الخادم. "+err.message);
+ }finally{btn.disabled=false;btn.textContent=original;}
 }
 async function submitPayment(e){
- e.preventDefault();const form=$("paymentForm"),btn=form.querySelector("button");btn.disabled=true;say("جاري رفع الإيصال...");
+ e.preventDefault();const form=$("paymentForm"),btn=form.querySelector('button[type="submit"]');btn.disabled=true;say("جاري رفع الإيصال...");
  let path=null;
  try{
   const file=$("receiptFile").files[0];if(!file||!file.type.startsWith("image/"))throw Error("اختار صورة إيصال صحيحة.");if(file.size>10*1024*1024)throw Error("حجم الصورة يجب ألا يتجاوز 10 ميجابايت.");
-  const amount=Number($("amount").value),price=Number(trip.price);if(!Number.isFinite(amount)||amount<=0)throw Error("اكتب مبلغًا صحيحًا.");
-  const ref=$("reference").value.trim(),sender=$("senderName").value.trim();if(!ref||!sender)throw Error("اكتب اسم المرسل والرقم المرجعي.");
+  if(!ocrResult)throw Error("اضغط قراءة بيانات الإيصال تلقائيًا أولًا.");
   path=user.id+"/"+trip.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const {error:upErr}=await supabase.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(upErr)throw upErr;
-  const {data:submitted,error}=await supabase.from("trip_payments").insert({event_id:trip.id,member_id:user.id,sender_name:sender,amount,reference_number:ref,transfer_at:new Date($("transferAt").value).toISOString(),receipt_path:path,ocr_transaction_status:ocrResult?.transactionStatus||null,ocr_total_amount:ocrResult?.totalAmount??null,ocr_verified:ocrResult?.verified===true}).select("status").single();
+  const amount=ocrResult.totalAmount!==null?ocrResult.totalAmount:Number(trip.price);
+  const sender=ocrResult.senderName||"تعذر قراءته تلقائيًا";
+  const reference=ocrResult.referenceNumber||("OCR-UNREAD-"+crypto.randomUUID());
+  const transferAt=ocrResult.transferAt||new Date().toISOString();
+  const {data:submitted,error}=await supabase.from("trip_payments").insert({event_id:trip.id,member_id:user.id,sender_name:sender,amount,reference_number:reference,transfer_at:transferAt,receipt_path:path,ocr_transaction_status:ocrResult.transactionStatus||null,ocr_total_amount:ocrResult.totalAmount,ocr_verified:ocrResult.verified===true}).select("status").single();
   if(error)throw error;
-  const status=submitted.status;
-  say(status==="rejected"?"تم رفض الإيصال لأن المبلغ أقل من سعر الرحلة.":status==="needs_review"?"تم إرسال الإيصال للمراجعة وسيصل تنبيه للخادم.": "البيانات متطابقة مبدئيًا؛ الدفع ينتظر تأكيد الخادم.");
-  form.reset();ocrResult=null;await loadPayments();
+  say(submitted.status==="rejected"?"تم رفض الإيصال لأن Total Amount أقل من سعر الرحلة.":submitted.status==="needs_review"?"تم إرسال الإيصال لمراجعة الخادم لأن البيانات تحتاج إلى تأكيد.":"تم القبول آليًا مبدئيًا؛ ما زال تأكيد وصول الأموال الفعلي مطلوبًا.");
+  form.reset();ocrResult=null;$("ocrPreview").textContent="بيانات التحويل هتتقرأ تلقائيًا من صورة الإيصال، ومش هتحتاج تكتب أي بيانات.";await loadPayments();
  }catch(err){if(path)await supabase.storage.from(bucket).remove([path]);say("تعذر إرسال الإيصال: "+err.message);}finally{btn.disabled=false;}
 }
 async function signedUrl(path){const {data,error}=await supabase.storage.from(bucket).createSignedUrl(path,3600);if(error)throw error;return data.signedUrl;}
