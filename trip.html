@@ -69,35 +69,59 @@ function paymentForm(){
 }
 async function readReceiptOCR(btn){
  const file=$("receiptFile").files[0];if(!file){say("اختار صورة الإيصال الأول.");return;}
- btn.disabled=true;const original=btn.textContent;btn.textContent="جاري قراءة الإيصال...";say("جاري تحليل الصورة؛ أول مرة ممكن تستغرق وقت أطول.");
+ btn.disabled=true;const original=btn.textContent;btn.textContent="جاري قراءة الإيصال...";say("جاري تحليل صورة الإيصال واستخراج حالته وبياناته.");
  ocrResult=null;
  try{
   const {createWorker}=await import("https://cdn.jsdelivr.net/npm/tesseract.js@5/+esm");
   const worker=await createWorker("eng");
   const {data:{text}}=await worker.recognize(file);await worker.terminate();
-  const flat=text.replace(/\r?\n/g," ").replace(/\s+/g," ");
+  const raw=text.replace(/\r/g,"\n");
+  const flat=raw.replace(/[|]/g,"I").replace(/\s+/g," ").trim();
+  const compact=flat.replace(/[^a-z0-9. ]/gi," ").replace(/\s+/g," ").toLowerCase();
+  // Read status independently from amount and other fields; receipt layouts may vary.
+  const negativePatterns=[
+   /\bnot\s+approved\b/i,/\b(un)?successful\b/i,/\bdeclined\b/i,/\brejected\b/i,
+   /\bfailed\b/i,/\bfailure\b/i,/\bcancelled?\b/i,/\bunsuccessful\b/i
+  ];
+  const approvedPatterns=[
+   /\bapproved\s+transaction\b/i,/\btransaction\s+approved\b/i,
+   /\btransaction\s+successful\b/i,/\bsuccessful\s+transaction\b/i,
+   /\bpayment\s+successful\b/i,/\bstatus\s*[:\-]?\s*approved\b/i,
+   /\bapproved\b/i
+  ];
+  const pendingPatterns=[/\bpending\b/i,/\bprocessing\b/i,/\bin\s+progress\b/i];
+  let transactionStatus="unknown";
+  if(negativePatterns.some(re=>re.test(flat)))transactionStatus="not_approved";
+  else if(approvedPatterns.some(re=>re.test(flat)))transactionStatus="approved";
+  else if(pendingPatterns.some(re=>re.test(flat)))transactionStatus="pending";
   const totalMatch=flat.match(/Total\s*Amount\s*[:\-]?\s*(?:EGP|LE)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i)
-   ||flat.match(/Total\s*Amount[\s\S]{0,45}?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
-  const refMatch=flat.match(/Reference\s*(?:Number|No\.?|#)?\s*[:\-]?\s*([A-Z0-9-]{6,})/i);
-  let senderMatch=flat.match(/(?:From|Sender)\s*[:\-]?\s*([A-Z0-9._@+ -]{3,60})/i);
-  if(!senderMatch)senderMatch=flat.match(/(?:From|Sender)\s+([A-Z0-9._@+ -]{3,60}?)(?=\s+(?:To|Transfer|Reference|Transaction|Total|Amount)\b)/i);
+   ||flat.match(/Total\s*Amount[\s\S]{0,60}?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
+  const refMatch=flat.match(/Reference\s*(?:Number|No\.?|#)?\s*[:\-]?\s*([A-Z0-9-]{6,})/i)
+   ||flat.match(/(?:Ref\.?\s*(?:No\.?|Number)?|Transaction\s*ID)\s*[:\-]?\s*([A-Z0-9-]{6,})/i);
+  let senderMatch=flat.match(/(?:From|Sender|Sent\s+by|Payer)\s*[:\-]?\s*([A-Z0-9._@+ -]{3,70}?)(?=\s+(?:To|Receiver|Transfer|Reference|Ref\.?|Transaction|Total|Amount|Date|Time)\b|$)/i);
+  if(!senderMatch)senderMatch=raw.match(/(?:From|Sender|Sent\s+by|Payer)\s*[:\-]?\s*([^\n]{3,70})/i);
   const dateMatch=flat.match(/(\d{1,2}\s+[A-Za-z]{3,9}\s+20\d{2})[, ]+([0-2]?\d:[0-5]\d\s*(?:AM|PM)?)/i)
-   ||flat.match(/(\d{1,2}\/\d{1,2}\/20\d{2})[, ]+([0-2]?\d:[0-5]\d\s*(?:AM|PM)?)/i);
-  const approved=/Approved\s+Transaction/i.test(flat);
+   ||flat.match(/(\d{1,2}[\/.-]\d{1,2}[\/.-]20\d{2})[, ]+([0-2]?\d:[0-5]\d\s*(?:AM|PM)?)/i)
+   ||flat.match(/(20\d{2}[\/.-]\d{1,2}[\/.-]\d{1,2})[, T]+([0-2]?\d:[0-5]\d)/i);
   let transferAt=null;
   if(dateMatch){const parsed=new Date(dateMatch[1]+" "+dateMatch[2]);if(!Number.isNaN(parsed.getTime()))transferAt=parsed.toISOString();}
   const total=totalMatch?Number(totalMatch[1].replace(/,/g,"")):null;
-  const sender=senderMatch?senderMatch[1].trim().replace(/\s{2,}/g," "):null;
+  const sender=senderMatch?senderMatch[1].trim().replace(/\s{2,}/g," ").replace(/[|]+$/,""):null;
   const reference=refMatch?refMatch[1].trim():null;
-  const verified=!!(approved&&total!==null&&Number.isFinite(total)&&sender&&reference&&transferAt);
-  ocrResult={verified,transactionStatus:approved?"Approved Transaction":"",totalAmount:total,senderName:sender,referenceNumber:reference,transferAt};
+  const verified=!!(transactionStatus==="approved"&&total!==null&&Number.isFinite(total)&&sender&&reference&&transferAt);
+  const statusText=transactionStatus==="approved"?"Approved Transaction":transactionStatus==="not_approved"?"Not Approved":transactionStatus==="pending"?"Pending":"Unknown";
+  ocrResult={verified,transactionStatus:statusText,totalAmount:total,senderName:sender,referenceNumber:reference,transferAt};
   const preview=$("ocrPreview");preview.replaceChildren();
-  [["حالة العملية",approved?"Approved Transaction":"غير واضحة"],["Total Amount",total!==null?total+" EGP":"لم يُقرأ"],["اسم المرسل",sender||"لم يُقرأ"],["Reference Number",reference||"لم يُقرأ"],["التاريخ والوقت",transferAt?new Date(transferAt).toLocaleString("ar-EG"):"لم يُقرأ"]].forEach(([k,v])=>preview.append(node("p","",k+": "+v)));
-  if(verified)say("تمت قراءة بيانات الإيصال تلقائيًا. هتتبعت للمطابقة من غير ما تكتب أي بيانات.");
-  else say("بعض البيانات مش واضحة في الصورة. تقدر تبعتها كما هي، وهتتحول لمراجعة الخادم.");
+  const statusLabel=transactionStatus==="approved"?"العملية مقبولة حسب الإيصال":transactionStatus==="not_approved"?"العملية غير مقبولة حسب الإيصال":transactionStatus==="pending"?"العملية معلّقة / قيد التنفيذ":"حالة العملية غير واضحة";
+  const statusLine=node("p","", "حالة العملية: "+statusLabel);statusLine.style.fontWeight="bold";statusLine.style.color=transactionStatus==="approved"?"#5ee0ad":transactionStatus==="not_approved"?"#ff8585":"#ffd36a";preview.append(statusLine);
+  [["Total Amount",total!==null?total+" EGP":"لم يُقرأ"],["اسم المرسل",sender||"لم يُقرأ"],["Reference Number",reference||"لم يُقرأ"],["التاريخ والوقت",transferAt?new Date(transferAt).toLocaleString("ar-EG"):"لم يُقرأ"]].forEach(([k,v])=>preview.append(node("p","",k+": "+v)));
+  if(transactionStatus==="not_approved")say("الإيصال يوضح أن العملية غير مقبولة؛ سيتم رفضه عند الإرسال.");
+  else if(transactionStatus==="approved"&&verified)say("تم التعرف على أن العملية مقبولة وقراءة البيانات المطلوبة. جاري مطابقتها مع بيانات الرحلة.");
+  else say("لم نتمكن من تأكيد كل البيانات أو حالة العملية؛ يمكن إرسال الإيصال لمراجعة الخادم.");
  }catch(err){
-  ocrResult={verified:false,transactionStatus:"",totalAmount:null,senderName:null,referenceNumber:null,transferAt:null};
-  say("تعذرت قراءة الإيصال تلقائيًا؛ تقدر تبعته للمراجعة اليدوية من الخادم. "+err.message);
+  ocrResult={verified:false,transactionStatus:"Unknown",totalAmount:null,senderName:null,referenceNumber:null,transferAt:null};
+  const preview=$("ocrPreview");preview.textContent="حالة العملية: تعذّر تحديدها. سيتم تحويل الإيصال للمراجعة اليدوية.";
+  say("تعذرت قراءة الإيصال تلقائيًا؛ يمكنك إرساله للمراجعة اليدوية. "+err.message);
  }finally{btn.disabled=false;btn.textContent=original;}
 }
 async function submitPayment(e){
