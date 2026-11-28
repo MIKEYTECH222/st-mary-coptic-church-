@@ -103,6 +103,7 @@ header{padding:14px}
 </div>
 </section>
 
+<section id="spiritualAlerts" class="item" style="display:none;min-height:auto;margin:18px 0;border-color:#b78d35;background:#3a2d174a"><h3>🔔 تذكيراتك الروحية</h3><div id="spiritualAlertsList"></div><a href="spiritual-journal.html">فتح النوتة الروحية</a></section>
 <h2>الأقسام الرئيسية</h2>
 
 <section class="grid">
@@ -171,6 +172,7 @@ import{supabase}from"./supabase.js";
 
 const $=id=>document.getElementById(id);
 
+async function loadSpiritualAlerts(userId){try{const {data:sp}=await supabase.from("spiritual_journal_profile").select("last_communion,last_confession,reminders_enabled").eq("user_id",userId).maybeSingle();if(!sp||sp.reminders_enabled===false)return;const daysSince=d=>{if(!d)return null;const a=new Date(d+"T12:00:00"),b=new Date();b.setHours(12,0,0,0);return Math.floor((b-a)/86400000)};let list=[];const dc=daysSince(sp.last_communion),df=daysSince(sp.last_confession);if(dc!==null&&dc>7)list.push({type:"communion",key:"communion-"+sp.last_communion,message:"بقالك أكتر من أسبوع من آخر تناول. افتكر تراجع استعدادك وتنسق مع أب اعترافك ❤️"});if(df!==null&&df>30)list.push({type:"confession",key:"confession-"+sp.last_confession,message:"مرّ أكتر من شهر من آخر اعتراف. لو مناسب ليك، رتّب وقت مع أب اعترافك ❤️"});for(const n of list)await supabase.from("spiritual_journal_reminders").upsert({user_id:userId,reminder_type:n.type,reminder_key:n.key,message:n.message},{onConflict:"user_id,reminder_key",ignoreDuplicates:true});const {data:notes}=await supabase.from("spiritual_journal_reminders").select("id,message").eq("user_id",userId).is("read_at",null).order("created_at",{ascending:false});if(notes?.length){const panel=$("spiritualAlerts"),container=$("spiritualAlertsList");panel.style.display="block";container.replaceChildren();notes.forEach(n=>{const box=document.createElement("div");box.style.cssText="padding:10px 0;border-bottom:1px solid #ffffff1a";const p=document.createElement("p");p.textContent=n.message;const btn=document.createElement("button");btn.textContent="تم الاطلاع";btn.style.cssText="background:#263653;padding:7px 10px";btn.onclick=async()=>{await supabase.from("spiritual_journal_reminders").update({read_at:new Date().toISOString()}).eq("id",n.id);box.remove();if(!container.children.length)panel.style.display="none"};box.append(p,btn);container.append(box)})}}catch(e){console.warn("spiritual reminders failed",e)}}
 async function load(){
 
  const{data:{user},error:ae}=await supabase.auth.getUser();
@@ -210,6 +212,7 @@ async function load(){
  $("memberName").textContent=p.full_name||"عضو";
  $("memberPoints").textContent=p.points??0;
  $("status").textContent="تم تحميل بيانات حسابك.";
+ await loadSpiritualAlerts(user.id);
 }
 
 $("logoutBtn").addEventListener("click",async()=>{
