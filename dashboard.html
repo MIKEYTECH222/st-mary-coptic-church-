@@ -78,10 +78,6 @@ border:1px solid var(--border);
 border-radius:12px;color:var(--muted);line-height:1.7
 }
 
-.profile-completion{display:none;margin:0 0 22px;padding:22px;border:1px solid #8b9fff55;border-radius:20px;background:linear-gradient(135deg,#293b6c99,#18243e);box-shadow:0 12px 35px #0002}
-.profile-completion h2{margin:0 0 8px;color:#c3ceff}.profile-completion p{color:#d0d9ef;line-height:1.7;margin:8px 0 15px}
-.profile-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.profile-fields label{display:block;color:#d8e0f4;font-size:14px}.profile-fields input,.profile-fields select{width:100%;margin-top:7px;padding:12px;border-radius:10px;border:1px solid #465477;background:#101827;color:#fff;font-size:15px}
-.profile-completion button{margin-top:14px;background:#667eea;padding:12px 18px;border-radius:10px;color:#fff;border:0;font-weight:bold;cursor:pointer}.profile-completion button:disabled{opacity:.6}.profile-completion .profile-msg{min-height:22px;margin-top:10px;color:#dce5ff}
 
 @media(max-width:550px){
 header{padding:14px}
@@ -90,20 +86,20 @@ header{padding:14px}
 .item{min-height:auto}
 }
 
-.profile-completion{display:none;margin:18px 0;padding:20px;border:1px solid #8196ff66;border-radius:20px;background:linear-gradient(130deg,#27376588,#142238)}.profile-completion h2{color:#d5ddff;margin-top:0}.profile-completion p{color:#cbd5ef;line-height:1.7}.profile-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.profile-form-grid label{color:#d9e1f7;font-size:14px}.profile-form-grid input,.profile-form-grid select{width:100%;margin-top:7px;padding:11px;border-radius:10px;border:1px solid #475577;background:#0c1425;color:#fff}.profile-completion button{margin-top:15px;background:#6579df}.profile-msg{margin-top:9px;color:#d5ddff;min-height:22px}
 
 .profile-avatar-link{position:relative;width:46px;height:46px;flex:0 0 46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(140deg,#465c9b,#27324e);border:2px solid #8a9fff88;color:#fff;text-decoration:none;font-size:21px;box-shadow:0 3px 12px #0003;transition:transform .2s,border-color .2s}.profile-avatar-link:hover{transform:scale(1.06);border-color:#a9b8ff}.profile-avatar-link img{width:100%;height:100%;object-fit:cover}.profile-avatar-link #profileIncompleteDot{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:#ffb84a;border:2px solid #080b16}
-</style>
+.profile-avatar-link{order:-1;position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(140deg,#465c9b,#27324e);border:2px solid #8a9fff;color:#fff;text-decoration:none;font-size:21px}.profile-avatar-link img{width:100%;height:100%;object-fit:cover}.profile-avatar-link i{position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#ffb84a;border:2px solid #080b16}.profile-notice{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 22px;padding:17px 20px;border:1px solid #e6a43d88;border-radius:17px;background:linear-gradient(110deg,#4a351c88,#292238);box-shadow:0 8px 25px #0002}.profile-notice strong{color:#ffd58a}.profile-notice p{margin:6px 0 0;color:#e5d7bd;line-height:1.7}.profile-notice a{display:inline-block;background:#d99a36;color:#201708;padding:10px 15px;border-radius:10px;text-decoration:none;font-weight:bold;white-space:nowrap}</style>
 </head>
 
 <body>
 
 <header>
 <h2>✝️ شبابنا | خدمة الشباب</h2>
-<a id="profileAvatarLink" href="profile.html" aria-label="ملفي الشخصي" class="profile-avatar-link"><span id="profileAvatarFallback">👤</span><img id="profileAvatarImage" alt="الصورة الشخصية" style="display:none"><span id="profileIncompleteDot" title="بياناتك ناقصة" style="display:none"></a><button id="logoutBtn">تسجيل الخروج</button>
+<a class="profile-avatar-link" id="profileAvatarLink" href="profile.html" title="ملفي الشخصي"><span id="profileAvatarFallback">👤</span><img id="profileAvatarImage" alt="الصورة الشخصية" style="display:none"><i id="profileIncompleteDot" style="display:none"></i></a><button id="logoutBtn">تسجيل الخروج</button>
 </header>
 
 <main>
+<section id="profileNotice" class="profile-notice" style="display:none"><div><strong>⚠️ بيانات ملفك الشخصي غير مكتملة</strong><p>كمّل بياناتك الشخصية وبيانات الأسرة وأب الاعتراف علشان يكون ملفك كامل.</p></div><a href="profile.html">إكمال البيانات ←</a></section>
 
 <section class="welcome">
 <h1>أهلاً بيك يا <span id="memberName">...</span> 👋</h1>
@@ -111,7 +107,7 @@ header{padding:14px}
 <div class="points">
 ⭐ نقاطك: <span id="memberPoints">...</span>
 </div>
-</section><section id="profileCompletion" class="profile-completion"><h2>✨ كمّل بياناتك الشخصية</h2><p>من فضلك أكمل بياناتك وبيانات الأسرة وأب الاعتراف.</p><form id="profileCompletionForm"><div class="profile-form-grid"><label>الاسم بالكامل<input id="pc_full_name" required></label><label>تاريخ الميلاد<input id="pc_birth_date" type="date" required></label><label>المرحلة الدراسية<select id="pc_school_stage" required><option value="">اختار المرحلة</option><option>ابتدائي</option><option>إعدادي</option><option>ثانوي</option><option>جامعة</option><option>خريج</option></select></label><label>اسم المدرسة / الجامعة<input id="pc_school_name" required></label><label>رقم موبايلك<input id="pc_member_phone" type="tel" required></label><label>اسم الأب<input id="pc_father_name" required></label><label>رقم موبايل الأب<input id="pc_father_phone" type="tel" required></label><label>اسم الأم<input id="pc_mother_name" required></label><label>رقم موبايل الأم<input id="pc_mother_phone" type="tel" required></label><label>اسم أب الاعتراف<input id="pc_confession_father_name" required></label><label>رقم موبايل أب الاعتراف<input id="pc_confession_father_phone" type="tel" required></label><label>عنوان السكن<input id="pc_home_address" required></label></div><button id="pc_save" type="submit">حفظ البيانات</button><div id="pc_msg" class="profile-msg" role="status"></div></form></section>
+</section>
 
 <section id="spiritualAlerts" class="item" style="display:none;min-height:auto;margin:18px 0;border-color:#b78d35;background:#3a2d174a"><h3>🔔 تذكيراتك الروحية</h3><div id="spiritualAlertsList"></div><a href="spiritual-journal.html">فتح النوتة الروحية</a></section>
 <h2>الأقسام الرئيسية</h2>
@@ -181,6 +177,7 @@ header{padding:14px}
 import{supabase}from"./supabase.js";
 
 const $=id=>document.getElementById(id);
+async function setupProfileNotice(profile){const required=["full_name","birth_date","school_stage","school_name","member_phone","father_name","father_phone","mother_name","mother_phone","confession_father_name","confession_father_phone","home_address"];const complete=required.every(k=>profile[k]!==null&&profile[k]!==undefined&&String(profile[k]).trim()!=="");const f=document.getElementById("profileAvatarFallback"),img=document.getElementById("profileAvatarImage"),dot=document.getElementById("profileIncompleteDot");if(f)f.textContent=(profile.full_name||"").trim().charAt(0)||"👤";if(img&&profile.avatar_url){img.src=profile.avatar_url;img.style.display="block";if(f)f.style.display="none";img.onerror=()=>{img.style.display="none";if(f)f.style.display="grid";};}if(dot)dot.style.display=complete?"none":"block";const n=document.getElementById("profileNotice");if(n)n.style.display=complete?"none":"flex";}
 
 async function loadSpiritualAlerts(userId){try{const {data:sp}=await supabase.from("spiritual_journal_profile").select("last_communion,last_confession,reminders_enabled").eq("user_id",userId).maybeSingle();if(!sp||sp.reminders_enabled===false)return;const daysSince=d=>{if(!d)return null;const a=new Date(d+"T12:00:00"),b=new Date();b.setHours(12,0,0,0);return Math.floor((b-a)/86400000)};let list=[];const dc=daysSince(sp.last_communion),df=daysSince(sp.last_confession);if(dc!==null&&dc>7)list.push({type:"communion",key:"communion-"+sp.last_communion,message:"بقالك أكتر من أسبوع من آخر تناول. افتكر تراجع استعدادك وتنسق مع أب اعترافك ❤️"});if(df!==null&&df>30)list.push({type:"confession",key:"confession-"+sp.last_confession,message:"مرّ أكتر من شهر من آخر اعتراف. لو مناسب ليك، رتّب وقت مع أب اعترافك ❤️"});for(const n of list)await supabase.from("spiritual_journal_reminders").upsert({user_id:userId,reminder_type:n.type,reminder_key:n.key,message:n.message},{onConflict:"user_id,reminder_key",ignoreDuplicates:true});const {data:notes}=await supabase.from("spiritual_journal_reminders").select("id,message").eq("user_id",userId).is("read_at",null).order("created_at",{ascending:false});if(notes?.length){const panel=$("spiritualAlerts"),container=$("spiritualAlertsList");panel.style.display="block";container.replaceChildren();notes.forEach(n=>{const box=document.createElement("div");box.style.cssText="padding:10px 0;border-bottom:1px solid #ffffff1a";const p=document.createElement("p");p.textContent=n.message;const btn=document.createElement("button");btn.textContent="تم الاطلاع";btn.style.cssText="background:#263653;padding:7px 10px";btn.onclick=async()=>{await supabase.from("spiritual_journal_reminders").update({read_at:new Date().toISOString()}).eq("id",n.id);box.remove();if(!container.children.length)panel.style.display="none"};box.append(p,btn);container.append(box)})}}catch(e){console.warn("spiritual reminders failed",e)}}
 async function load(){
@@ -219,11 +216,10 @@ async function load(){
   return;
  }
 
- const fallback=$("profileAvatarFallback");fallback.textContent=(p.full_name||"مخدوم").trim().charAt(0)||"👤";if(p.avatar_url){const img=$("profileAvatarImage");img.src=p.avatar_url;img.style.display="block";fallback.style.display="none";img.onerror=()=>{img.style.display="none";fallback.style.display="grid";};}const req=["birth_date","school_stage","school_name","member_phone","father_name","father_phone","mother_name","mother_phone","confession_father_name","confession_father_phone","home_address"];if(req.some(k=>!p[k]))$("profileIncompleteDot").style.display="block";
+ await setupProfileNotice(p);
  $("memberName").textContent=p.full_name||"عضو";
  $("memberPoints").textContent=p.points??0;
  $("status").textContent="تم تحميل بيانات حسابك.";
- const pcfields=["full_name","birth_date","school_stage","school_name","member_phone","father_name","father_phone","mother_name","mother_phone","confession_father_name","confession_father_phone","home_address"];const pccomplete=pcfields.every(k=>p[k]&&String(p[k]).trim());if(p.role==="member"&&!pccomplete){$("profileCompletion").style.display="block";pcfields.forEach(k=>{const el=$("pc_"+k);if(el)el.value=p[k]||"";});}
 
  await loadSpiritualAlerts(user.id);
 }
@@ -231,7 +227,6 @@ async function load(){
 $("logoutBtn").addEventListener("click",async()=>{
  const button=$("logoutBtn");button.disabled=true;button.textContent="جاري تسجيل الخروج...";try{await supabase.auth.signOut();}finally{location.replace("./account.html?logged_out=1");}});
 
-$("profileCompletionForm").addEventListener("submit",async ev=>{ev.preventDefault();const keys=["full_name","birth_date","school_stage","school_name","member_phone","father_name","father_phone","mother_name","mother_phone","confession_father_name","confession_father_phone","home_address"];const data={};for(const k of keys){data[k]=$("pc_"+k).value.trim();if(!data[k]){$("pc_msg").textContent="من فضلك أكمل كل البيانات المطلوبة.";return;}}if(data.birth_date>new Date().toISOString().slice(0,10)){$("pc_msg").textContent="تاريخ الميلاد لا يمكن أن يكون في المستقبل.";return;}const btn=$("pc_save");btn.disabled=true;$("pc_msg").textContent="جاري حفظ البيانات...";const {data:{user}}=await supabase.auth.getUser();const {error}=await supabase.from("profiles").update(data).eq("id",user.id);btn.disabled=false;if(error){$("pc_msg").textContent="تعذر الحفظ: "+error.message;return;} $("pc_msg").textContent="تم حفظ البيانات ❤️";$("profileCompletion").style.display="none";});
 await load();
 </script>
 
