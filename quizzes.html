@@ -608,7 +608,11 @@ function renderQuestion(){
   $("progressPercent").textContent=percent+"%";
   $("progressFill").style.width=percent+"%";
 
-  $("questionText").textContent=q.question_text||"سؤال بالصورة";\n  const questionImage=$("questionImage");\n  if(q.image_url){questionImage.src=q.image_url;questionImage.style.display="block";}else{questionImage.removeAttribute("src");questionImage.style.display="none";}\n\n  $("questionPoints").textContent=
+  $("questionText").textContent=q.question_text||"سؤال بالصورة";
+  const questionImage=$("questionImage");
+  if(q.image_url){questionImage.src=q.image_url;questionImage.style.display="block";}else{questionImage.removeAttribute("src");questionImage.style.display="none";}
+
+  $("questionPoints").textContent=
     `الدرجة: ${q.max_points ?? 0}`;
 
   $("copyWarning").style.display="none";
