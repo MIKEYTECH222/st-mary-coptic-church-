@@ -168,10 +168,10 @@ function getStudentAnswer(question, attempt) {
   if(question.question_type==="essay"){
     const subtype=question.options?.subtype;
     if(subtype==="fill"){
-      try{const values=JSON.parse(answer||"[]");return (values||[]).map((v,i)=>"الفراغ "+(i+1)+": "+(v||"بدون إجابة")).join("\\n");}catch{return String(answer??"لم يسجل إجابة");}
+      try{const values=JSON.parse(answer||"[]");return (values||[]).map((v,i)=>"الفراغ "+(i+1)+": "+(v||"بدون إجابة")).join("\n");}catch{return String(answer??"لم يسجل إجابة");}
     }
     if(subtype==="matching"){
-      try{const values=JSON.parse(answer||"{}");return (question.options?.pairs||[]).map(pair=>pair[0]+" ← "+(values[pair[0]]||"بدون إجابة")).join("\\n");}catch{return String(answer??"لم يسجل إجابة");}
+      try{const values=JSON.parse(answer||"{}");return (question.options?.pairs||[]).map(pair=>pair[0]+" ← "+(values[pair[0]]||"بدون إجابة")).join("\n");}catch{return String(answer??"لم يسجل إجابة");}
     }
     return String(answer??"لم يسجل إجابة");
   }
