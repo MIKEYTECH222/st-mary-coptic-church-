@@ -65,8 +65,32 @@ function paymentForm(){
  const field=(label,id,type,placeholder)=>{const l=node("label","",label),i=node("input");i.id=id;i.type=type;i.required=true;if(placeholder)i.placeholder=placeholder;if(type==="number"){i.min="0.01";i.step="0.01";}l.append(i);return l;};
  grid.append(field("اسم المرسل كما يظهر في InstaPay","senderName","text","اسم صاحب حساب InstaPay"),field("المبلغ المحوّل بالجنيه","amount","number","مثال: 150"),field("Reference Number","reference","text","الرقم المرجعي"),field("تاريخ ووقت التحويل","transferAt","datetime-local",""));form.append(grid);
  const l=node("label","","صورة إيصال التحويل بعد Show More"),file=node("input");file.id="receiptFile";file.type="file";file.accept="image/jpeg,image/png,image/webp";file.required=true;l.append(file);form.append(l);
- form.append(node("p","muted","اكتب اسم المرسل كما يظهر في الإيصال. لو الاسم مختلف عن الاسم المسجل للعضو، الإيصال يتحول لمراجعة الخادم."));
+ const ocrBtn=node("button","","قراءة بيانات الإيصال تلقائيًا");ocrBtn.type="button";ocrBtn.style.marginBottom="12px";ocrBtn.addEventListener("click",()=>readReceiptOCR(ocrBtn));form.append(ocrBtn);
+ form.append(node("p","muted","هنحاول نقرأ اسم المرسل وTotal Amount والرقم المرجعي والتاريخ تلقائيًا. راجع البيانات قبل الإرسال؛ المقارنة هتكون على Total Amount شامل الرسوم، مش Transfer Amount."));
  const b=node("button","","إرسال الإيصال للمطابقة");b.type="submit";form.append(b);form.addEventListener("submit",submitPayment);return form;
+}
+async function readReceiptOCR(btn){
+ const file=$("receiptFile").files[0];if(!file){say("اختار صورة الإيصال الأول.");return;}
+ btn.disabled=true;const original=btn.textContent;btn.textContent="جاري قراءة الإيصال...";say("جاري تحليل الصورة؛ أول مرة ممكن تستغرق وقت أطول.");
+ try{
+  const {createWorker}=await import("https://cdn.jsdelivr.net/npm/tesseract.js@5/+esm");
+  const worker=await createWorker("eng");
+  const {data:{text}}=await worker.recognize(file);await worker.terminate();
+  const lines=text.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean),flat=lines.join(" ");
+  const totalMatch=flat.match(/Total\\s*Amount\\s*[:\\-]?\\s*(?:EGP|LE)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/i)
+   || flat.match(/Total\\s*Amount[\\s\\S]{0,45}?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/i);
+  if(totalMatch)$("amount").value=totalMatch[1].replace(/,/g,"");
+  const refMatch=flat.match(/Reference\\s*(?:Number|No\\.?|#)?\\s*[:\\-]?\\s*([A-Z0-9-]{6,})/i);
+  if(refMatch)$("reference").value=refMatch[1];
+  const senderMatch=flat.match(/(?:From|Sender)\\s*[:\\-]?\\s*([A-Z0-9._@+ -]{3,40})/i);
+  if(senderMatch)$("senderName").value=senderMatch[1].trim();
+  const dateMatch=flat.match(/(\\d{1,2}\\s+[A-Za-z]{3,9}\\s+20\\d{2})[, ]+([0-2]?\\d:[0-5]\\d\\s*(?:AM|PM)?)/i)
+   || flat.match(/(\\d{1,2}\\/\\d{1,2}\\/20\\d{2})[, ]+([0-2]?\\d:[0-5]\\d\\s*(?:AM|PM)?)/i);
+  if(dateMatch){const parsed=new Date(dateMatch[1]+" "+dateMatch[2]);if(!Number.isNaN(parsed.getTime())){const local=new Date(parsed.getTime()-parsed.getTimezoneOffset()*60000);$("transferAt").value=local.toISOString().slice(0,16);}}
+  if(!totalMatch)say("اتقرت الصورة، لكن ملقيناش Total Amount بشكل مؤكد. اكتبه يدويًا من الإيصال.");
+  else say("تمت قراءة Total Amount تلقائيًا. راجع المبلغ والاسم والرقم المرجعي والتاريخ قبل الإرسال.");
+ }catch(err){say("تعذرت قراءة الصورة تلقائيًا: "+err.message+" — تقدر تدخل البيانات يدويًا.");}
+ finally{btn.disabled=false;btn.textContent=original;}
 }
 async function submitPayment(e){
  e.preventDefault();const form=$("paymentForm"),btn=form.querySelector("button");btn.disabled=true;say("جاري رفع الإيصال...");
