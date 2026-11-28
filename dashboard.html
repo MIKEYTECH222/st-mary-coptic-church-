@@ -77,7 +77,12 @@ margin-top:22px;padding:13px;
 border:1px solid var(--border);
 border-radius:12px;color:var(--muted);line-height:1.7
 }
-@media(max-width:550px){
+
+.profile-completion{display:none;margin:0 0 22px;padding:22px;border:1px solid #8b9fff55;border-radius:20px;background:linear-gradient(135deg,#293b6c99,#18243e);box-shadow:0 12px 35px #0002}
+.profile-completion h2{margin:0 0 8px;color:#c3ceff}.profile-completion p{color:#d0d9ef;line-height:1.7;margin:8px 0 15px}
+.profile-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.profile-fields label{display:block;color:#d8e0f4;font-size:14px}.profile-fields input,.profile-fields select{width:100%;margin-top:7px;padding:12px;border-radius:10px;border:1px solid #465477;background:#101827;color:#fff;font-size:15px}
+.profile-completion button{margin-top:14px;background:#667eea;padding:12px 18px;border-radius:10px;color:#fff;border:0;font-weight:bold;cursor:pointer}.profile-completion button:disabled{opacity:.6}.profile-completion .profile-msg{min-height:22px;margin-top:10px;color:#dce5ff}
+\n@media(max-width:550px){
 header{padding:14px}
 .welcome{padding:20px}
 .grid{grid-template-columns:1fr}
@@ -184,7 +189,7 @@ async function load(){
 
  const{data:p,error}=await supabase
   .from("profiles")
-  .select("full_name,role,approval_status,points")
+  .select("full_name,role,approval_status,points,birth_date,school_stage")
   .eq("id",user.id)
   .maybeSingle();
 
