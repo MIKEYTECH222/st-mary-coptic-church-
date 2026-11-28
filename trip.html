@@ -71,13 +71,10 @@ async function submitPayment(e){
   const ref=$("reference").value.trim(),sender=$("senderName").value.trim();if(!ref||!sender)throw Error("اكتب اسم المرسل والرقم المرجعي.");
   path=user.id+"/"+trip.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const {error:upErr}=await supabase.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(upErr)throw upErr;
-  let status="matched",note="مطابقة مبدئية للبيانات المدخلة؛ يلزم فحص صورة الإيصال والتأكد من وصول المبلغ.";
-  if(amount<price){status="rejected";note="المبلغ أقل من سعر الرحلة.";}
-  else if(amount>price){status="needs_review";note="المبلغ أكبر من سعر الرحلة؛ يلزم مراجعة الخادم.";}
-  else if(norm(sender)!==norm(profile.full_name)){status="needs_review";note="اسم المرسل لا يطابق الاسم المسجل للعضو؛ يلزم مراجعة الخادم.";}
-  const {error}=await supabase.from("trip_payments").insert({event_id:trip.id,member_id:user.id,sender_name:sender,amount,reference_number:ref,transfer_at:new Date($("transferAt").value).toISOString(),receipt_path:path,status,review_note:note});
+  const {data:submitted,error}=await supabase.from("trip_payments").insert({event_id:trip.id,member_id:user.id,sender_name:sender,amount,reference_number:ref,transfer_at:new Date($("transferAt").value).toISOString(),receipt_path:path}).select("status").single();
   if(error)throw error;
-  say(status==="rejected"?"تم رفض الإيصال لأن المبلغ أقل من سعر الرحلة.":status==="needs_review"?"تم إرسال الإيصال للمراجعة.": "البيانات متطابقة مبدئيًا؛ الدفع ينتظر تأكيد الخادم.");
+  const status=submitted.status;
+  say(status==="rejected"?"تم رفض الإيصال لأن المبلغ أقل من سعر الرحلة.":status==="needs_review"?"تم إرسال الإيصال للمراجعة وسيصل تنبيه للخادم.": "البيانات متطابقة مبدئيًا؛ الدفع ينتظر تأكيد الخادم.");
   form.reset();await loadPayments();
  }catch(err){if(path)await supabase.storage.from(bucket).remove([path]);say("تعذر إرسال الإيصال: "+err.message);}finally{btn.disabled=false;}
 }
