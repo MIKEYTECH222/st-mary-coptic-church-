@@ -33,6 +33,8 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <label><input id="publish" type="checkbox" style="width:auto"> نشر الامتحان بعد الحفظ</label>
 <hr style="border-color:#ffffff18;margin:18px 0">
 <h2>إضافة سؤال</h2>
+<label>رأس السؤال أو القطعة المشتركة (اختياري)<textarea id="sectionTitle" placeholder="مثال: اقرأ القطعة التالية ثم أجب عن الأسئلة..."></textarea></label>
+<p class="muted">اكتب الرأس مرة واحدة، وسيظل مع الأسئلة التالية. امسحه عندما تبدأ مجموعة أسئلة جديدة.</p>
 <label>نوع السؤال<select id="questionType"><option value="mcq">اختيار من متعدد</option><option value="essay">مقالي</option><option value="fill">أكمل</option><option value="matching">وصل</option></select></label>
 <label>نص السؤال (يمكن تركه فارغًا إذا أرفقت صورة)<textarea id="questionText"></textarea></label>
 <label>صورة السؤال (اختياري)<input id="questionImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
@@ -87,6 +89,7 @@ function renderQuestions(){
  if(!questions.length){box.textContent="لم تضف أسئلة بعد.";return;}
  questions.forEach((q,i)=>{
   const item=document.createElement("div");item.className="qitem";
+  if(q.section_title && (i===0 || questions[i-1].section_title!==q.section_title)){const head=document.createElement("div");head.textContent=q.section_title;head.style.cssText="font-weight:700;color:#f5d78a;font-size:16px;line-height:1.8;margin-bottom:10px";item.append(head);}
   const title=document.createElement("strong");title.textContent=`${i+1}. ${q.question_text||"سؤال بالصورة"}`;
   if(q.image_url){const img=document.createElement("img");img.src=q.image_url;img.alt="صورة السؤال";img.style.cssText="display:block;max-width:100%;max-height:220px;object-fit:contain;margin:10px 0;border-radius:10px";item.append(img);}
   const type=document.createElement("p");type.className="muted";type.textContent=({mcq:"اختيار من متعدد",essay:"مقالي",fill:"أكمل",matching:"وصل"}[q.ui_type||q.question_type]||"اختيار من متعدد")+" • "+q.max_points+" درجة";
@@ -107,7 +110,7 @@ $("addQuestion").addEventListener("click",async()=>{
  if(!text&&!file){say("اكتب السؤال أو أرفق صورة.");return;}
  if(file&&(file.size>5*1024*1024||!/^image\/(png|jpeg|webp|gif)$/.test(file.type))){say("الصورة يجب أن تكون PNG أو JPG أو WEBP أو GIF وبحد أقصى 5 ميجابايت.");return;}
  if(!Number.isInteger(points)||points<1||points>100){say("درجة السؤال من 1 إلى 100.");return;}
- const storedType=(type==="fill"||type==="matching")?"essay":type; const q={question_type:storedType,ui_type:type,question_text:text,max_points:points,options:[],correct_option:0,expected_answer:"",image_url:null};
+ const storedType=(type==="fill"||type==="matching")?"essay":type; const q={question_type:storedType,ui_type:type,section_title:$("sectionTitle").value.trim(),question_text:text,max_points:points,options:[],correct_option:0,expected_answer:"",image_url:null};
  if(type==="mcq"){
   q.options=$("optionsText").value.split("\n").map(x=>x.trim()).filter(Boolean);
   q.correct_option=Number($("correctOption").value);
