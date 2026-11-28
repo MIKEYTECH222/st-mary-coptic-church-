@@ -33,7 +33,7 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <label><input id="publish" type="checkbox" style="width:auto"> نشر الامتحان بعد الحفظ</label>
 <hr style="border-color:#ffffff18;margin:18px 0">
 <h2>إضافة سؤال</h2>
-<label>نوع السؤال<select id="questionType"><option value="mcq">اختيار من متعدد</option><option value="essay">مقالي</option></select></label>
+<label>نوع السؤال<select id="questionType"><option value="mcq">اختيار من متعدد</option><option value="essay">مقالي</option><option value="fill">أكمل</option><option value="matching">وصل</option></select></label>
 <label>نص السؤال (يمكن تركه فارغًا إذا أرفقت صورة)<textarea id="questionText"></textarea></label>
 <label>صورة السؤال (اختياري)<input id="questionImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
 <p class="muted">الصورة بحد أقصى 5 ميجابايت، وتظهر للمخدوم أثناء الامتحان.</p>
@@ -42,7 +42,15 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <label>رقم الإجابة الصحيحة<select id="correctOption"><option value="0">الاختيار الأول</option><option value="1">الاختيار الثاني</option><option value="2">الاختيار الثالث</option><option value="3">الاختيار الرابع</option></select></label>
 </div>
 <div id="essayFields" style="display:none">
-<label>الإجابة النموذجية<textarea id="expectedAnswer" placeholder="اكتب الإجابة المطلوبة التي سيقارن الموقع بها إجابة الطالب"></textarea></label>
+<label>الإجابة النموذجية<textarea id="expectedAnswer" placeholder="الإجابة النموذجية للمقالي"></textarea></label>
+</div>
+<div id="fillFields" style="display:none">
+<label>إجابات الفراغات (كل فراغ في سطر مستقل)<textarea id="fillAnswers" placeholder="الإجابة الأولى\nالإجابة الثانية\nالإجابة الثالثة"></textarea></label>
+<p class="muted">اكتب السؤال مع أماكن الفراغات، مثل: أكمل: ... (1) ... (2)</p>
+</div>
+<div id="matchingFields" style="display:none">
+<label>أزواج التوصيل (كل سطر: الطرف الأول | الطرف الثاني)<textarea id="matchingPairs" placeholder="موسى | النبي الذي قاد الشعب\nداود | الملك صاحب المزامير"></textarea></label>
+<p class="muted">سيتم خلط الطرف الثاني للمخدومين تلقائيًا.</p>
 </div>
 <label>درجة السؤال<input id="maxPoints" type="number" min="1" max="100" value="1"></label>
 <button type="button" id="addQuestion" class="primary">إضافة السؤال للقائمة</button>
@@ -81,28 +89,41 @@ function renderQuestions(){
   const item=document.createElement("div");item.className="qitem";
   const title=document.createElement("strong");title.textContent=`${i+1}. ${q.question_text||"سؤال بالصورة"}`;
   if(q.image_url){const img=document.createElement("img");img.src=q.image_url;img.alt="صورة السؤال";img.style.cssText="display:block;max-width:100%;max-height:220px;object-fit:contain;margin:10px 0;border-radius:10px";item.append(img);}
-  const type=document.createElement("p");type.className="muted";type.textContent=(q.question_type==="essay"?"سؤال مقالي":"اختيار من متعدد")+" • "+q.max_points+" درجة";
+  const type=document.createElement("p");type.className="muted";type.textContent=({mcq:"اختيار من متعدد",essay:"مقالي",fill:"أكمل",matching:"وصل"}[q.ui_type||q.question_type]||"اختيار من متعدد")+" • "+q.max_points+" درجة";
   const remove=document.createElement("button");remove.className="remove";remove.textContent="حذف";remove.addEventListener("click",()=>{questions.splice(i,1);renderQuestions();});
   item.append(title,type,remove);box.append(item);
  });
 }
 $("questionType").addEventListener("change",()=>{
  const essay=$("questionType").value==="essay";
- $("mcqFields").style.display=essay?"none":"block";$("essayFields").style.display=essay?"block":"none";
+ const type=$("questionType").value;
+ $("mcqFields").style.display=type==="mcq"?"block":"none";
+ $("essayFields").style.display=type==="essay"?"block":"none";
+ $("fillFields").style.display=type==="fill"?"block":"none";
+ $("matchingFields").style.display=type==="matching"?"block":"none";
 });
 $("addQuestion").addEventListener("click",async()=>{
  const type=$("questionType").value,text=$("questionText").value.trim(),points=Number($("maxPoints").value),file=$("questionImage").files[0];
  if(!text&&!file){say("اكتب السؤال أو أرفق صورة.");return;}
  if(file&&(file.size>5*1024*1024||!/^image\/(png|jpeg|webp|gif)$/.test(file.type))){say("الصورة يجب أن تكون PNG أو JPG أو WEBP أو GIF وبحد أقصى 5 ميجابايت.");return;}
  if(!Number.isInteger(points)||points<1||points>100){say("درجة السؤال من 1 إلى 100.");return;}
- const q={question_type:type,question_text:text,max_points:points,options:[],correct_option:0,expected_answer:"",image_url:null};
+ const storedType=(type==="fill"||type==="matching")?"essay":type; const q={question_type:storedType,ui_type:type,question_text:text,max_points:points,options:[],correct_option:0,expected_answer:"",image_url:null};
  if(type==="mcq"){
   q.options=$("optionsText").value.split("\n").map(x=>x.trim()).filter(Boolean);
   q.correct_option=Number($("correctOption").value);
   if(q.options.length<2||q.correct_option>=q.options.length){say("اكتب اختيارين على الأقل وحدد إجابة صحيحة موجودة.");return;}
- }else{
+ }else if(type==="essay"){
   q.expected_answer=$("expectedAnswer").value.trim();
   if(!q.expected_answer){say("اكتب الإجابة النموذجية للسؤال المقالي.");return;}
+ }else if(type==="fill"){
+  q.options={subtype:"fill",answers:$("fillAnswers").value.split("\\n").map(x=>x.trim()).filter(Boolean)};
+  if(q.options.answers.length<1){say("اكتب إجابة واحدة على الأقل للفراغات.");return;}
+  q.expected_answer=JSON.stringify(q.options.answers);
+ }else if(type==="matching"){
+  const pairs=$("matchingPairs").value.split("\\n").map(line=>line.split("|").map(x=>x.trim())).filter(pair=>pair.length===2&&pair[0]&&pair[1]);
+  if(pairs.length<2){say("اكتب زوجين على الأقل، كل زوج بالطريقة: الطرف الأول | الطرف الثاني.");return;}
+  q.options={subtype:"matching",pairs};
+  q.expected_answer=JSON.stringify(pairs);
  }
  if(file){
   say("جاري رفع صورة السؤال...");
@@ -112,7 +133,7 @@ $("addQuestion").addEventListener("click",async()=>{
   if(uploadError){say("تعذر رفع الصورة: "+uploadError.message);return;}
   q.image_url=supabase.storage.from("quiz-images").getPublicUrl(path).data.publicUrl;
  }
- questions.push(q);$("questionText").value="";$("optionsText").value="";$("expectedAnswer").value="";$("questionImage").value="";
+ questions.push(q);$("questionText").value="";$("optionsText").value="";$("expectedAnswer").value="";$("fillAnswers").value="";$("matchingPairs").value="";$("questionImage").value="";
  renderQuestions();say("تمت إضافة السؤال.");
 });
 $("saveQuiz").addEventListener("click",async()=>{
