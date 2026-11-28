@@ -76,16 +76,16 @@ async function readReceiptOCR(btn){
   const {createWorker}=await import("https://cdn.jsdelivr.net/npm/tesseract.js@5/+esm");
   const worker=await createWorker("eng");
   const {data:{text}}=await worker.recognize(file);await worker.terminate();
-  const lines=text.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean),flat=lines.join(" ");
-  const totalMatch=flat.match(/Total\\s*Amount\\s*[:\\-]?\\s*(?:EGP|LE)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/i)
-   || flat.match(/Total\\s*Amount[\\s\\S]{0,45}?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/i);
+  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),flat=lines.join(" ");
+  const totalMatch=flat.match(/Total\s*Amount\s*[:\-]?\s*(?:EGP|LE)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i)
+   || flat.match(/Total\s*Amount[\s\S]{0,45}?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
   if(totalMatch)$("amount").value=totalMatch[1].replace(/,/g,"");
-  const refMatch=flat.match(/Reference\\s*(?:Number|No\\.?|#)?\\s*[:\\-]?\\s*([A-Z0-9-]{6,})/i);
+  const refMatch=flat.match(/Reference\s*(?:Number|No\.?|#)?\s*[:\-]?\s*([A-Z0-9-]{6,})/i);
   if(refMatch)$("reference").value=refMatch[1];
-  const senderMatch=flat.match(/(?:From|Sender)\\s*[:\\-]?\\s*([A-Z0-9._@+ -]{3,40})/i);
+  const senderMatch=flat.match(/(?:From|Sender)\s*[:\-]?\s*([A-Z0-9._@+ -]{3,40})/i);
   if(senderMatch)$("senderName").value=senderMatch[1].trim();
-  const dateMatch=flat.match(/(\\d{1,2}\\s+[A-Za-z]{3,9}\\s+20\\d{2})[, ]+([0-2]?\\d:[0-5]\\d\\s*(?:AM|PM)?)/i)
-   || flat.match(/(\\d{1,2}\\/\\d{1,2}\\/20\\d{2})[, ]+([0-2]?\\d:[0-5]\\d\\s*(?:AM|PM)?)/i);
+  const dateMatch=flat.match(/(\d{1,2}\s+[A-Za-z]{3,9}\s+20\d{2})[, ]+([0-2]?\d:[0-5]\d\s*(?:AM|PM)?)/i)
+   || flat.match(/(\d{1,2}\/\d{1,2}\/20\d{2})[, ]+([0-2]?\d:[0-5]\d\s*(?:AM|PM)?)/i);
   if(dateMatch){const parsed=new Date(dateMatch[1]+" "+dateMatch[2]);if(!Number.isNaN(parsed.getTime())){const local=new Date(parsed.getTime()-parsed.getTimezoneOffset()*60000);$("transferAt").value=local.toISOString().slice(0,16);}}
   if(!totalMatch)say("اتقرت الصورة، لكن ملقيناش Total Amount بشكل مؤكد. اكتبه يدويًا من الإيصال.");
   else say("تمت قراءة Total Amount تلقائيًا. راجع المبلغ والاسم والرقم المرجعي والتاريخ قبل الإرسال.");
