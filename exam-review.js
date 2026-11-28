@@ -165,6 +165,7 @@ function getPresenceText(presence, events = []) {
 function getStudentAnswer(question, attempt) {
 
   const answer = attempt.answers?.[question.id];
+  if(question.question_type==="essay") return String(answer??"لم يسجل إجابة");
 
   const index = Number(answer);
 
@@ -301,6 +302,12 @@ function buildAttempt(attempt, questions) {
     block.append(optionsBox);
 
 
+    if(question.image_url){
+      const img=document.createElement("img");
+      img.src=question.image_url;img.alt="صورة السؤال";
+      img.style.cssText="max-width:100%;max-height:380px;object-fit:contain;border-radius:12px;margin:12px 0";
+      block.append(img);
+    }
     block.append(
       createElement(
         "p",
@@ -309,6 +316,11 @@ function buildAttempt(attempt, questions) {
         getStudentAnswer(question, attempt)
       )
     );
+    const leaveEvents=(attempt.presence_events||[]).filter(e=>e.event_type==="leave" && e.current_question_text && (e.current_question_text.includes("السؤال "+(index+1)+":") || e.current_question_text.includes(question.question_text||"")));
+    leaveEvents.forEach(ev=>{
+      const alertBox=createElement("div","presence","⚠️ خروج/تبديل تبويب أثناء "+(ev.current_question_text||("السؤال "+(index+1)))+" — "+new Date(ev.occurred_at).toLocaleString("ar-EG"));
+      block.append(alertBox);
+    });
 
 
     // ======================================
