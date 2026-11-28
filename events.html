@@ -6,83 +6,80 @@
 <link rel="stylesheet" href="./style.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}
-.wrap{max-width:1100px;margin:auto;padding:16px}
-nav,.hero,.panel,.trip{background:#141d31;border:1px solid #ffffff18;border-radius:18px;padding:18px;margin-bottom:16px}
+.wrap{max-width:1120px;margin:auto;padding:16px}
+nav,.hero,.panel,.trip{background:#141d31;border:1px solid #ffffff18;border-radius:20px;padding:18px;margin-bottom:16px}
 nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-a,button{display:inline-block;border:1px solid #ffffff20;border-radius:11px;padding:10px 15px;background:#2b4276;color:white;text-decoration:none;cursor:pointer;font:inherit}
-input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #46536d;background:#0c1424;color:white;margin:6px 0 12px;font:inherit}
-label{display:block;color:#cbd5e1;font-size:14px}
-textarea{min-height:90px;resize:vertical}
-.hero{background:linear-gradient(130deg,#263b68,#141d31);padding:26px}.muted{color:#aebbd3;line-height:1.8}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.trip{overflow:hidden;padding:0}.trip-body{padding:17px}
-.cover{width:100%;height:230px;object-fit:cover;background:#0b1323;display:block}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
-.gallery img{width:100%;height:110px;object-fit:cover;border-radius:10px}
-.trip h3{margin:0 0 9px;color:#c4ceff}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#managePanel{display:none}
-#message{min-height:24px;color:#ffd36a;line-height:1.8}
-.pay{background:#147d5b}
-@media(max-width:650px){.form-grid{grid-template-columns:1fr}.cover{height:180px}}
+a,button{display:inline-block;border:1px solid #ffffff20;border-radius:12px;padding:11px 16px;background:#2b4276;color:white;text-decoration:none;cursor:pointer;font:inherit}
+button:disabled{opacity:.55;cursor:wait}
+input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid #46536d;background:#0c1424;color:white;margin:7px 0 13px;font:inherit}
+label{display:block;color:#d5def0;font-size:14px}textarea{min-height:100px;resize:vertical}
+.hero{background:radial-gradient(circle at 15% 10%,#39599a 0,transparent 45%),linear-gradient(130deg,#1b2d50,#141d31);padding:28px}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,4vw,38px)}.muted{color:#aebbd3;line-height:1.9}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:15px}
+.trip{overflow:hidden;padding:0;transition:.2s}.trip:hover{transform:translateY(-3px);border-color:#7895dc66}
+.trip-body{padding:17px}.cover{width:100%;height:210px;object-fit:cover;background:#0b1323;display:block}
+.trip h3{margin:0 0 10px;color:#d4ddff;font-size:20px}.meta{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.chip{background:#ffffff0d;border:1px solid #ffffff16;border-radius:30px;padding:6px 10px;color:#d9e2f5;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.details{background:#425b9a}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#managePanel{display:none}.message{min-height:24px;color:#ffd36a;line-height:1.8}.pay{background:#147d5b}
+.checkline{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #ffffff1c;border-radius:12px;margin:8px 0 14px}
+.checkline input{width:auto;margin:0}.section-title{display:flex;align-items:center;gap:10px}.section-title:before{content:"";width:5px;height:24px;border-radius:8px;background:#8299e6}
+@media(max-width:650px){.form-grid{grid-template-columns:1fr}.cover{height:180px}.wrap{padding:10px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav><strong>🚌 شبابنا | رحلات وخروجات</strong><div><a href="./dashboard.html">الرئيسية</a> <a href="./account.html">حسابي</a></div></nav>
-<section class="hero"><h1>رحلات وخروجات</h1><p class="muted">تابع الرحلات القادمة، تفاصيل الاشتراك، وصور ذكريات خروجاتنا.</p></section>
+<section class="hero"><h1>رحلات وخروجات</h1><p class="muted">كل تفاصيل الرحلات، البرامج، الاشتراك، وصور الذكريات في مكان واحد.</p></section>
 
 <section id="managePanel" class="panel">
-<h2>إضافة رحلة أو خروجة</h2>
-<p class="muted">الخادم يضيف رحلة لمجموعة مسندة إليه، والأدمن يقدر يضيف لأي مجموعة.</p>
+<h2 class="section-title">إضافة رحلة أو خروجة</h2>
+<p class="muted">الخادم يضيف للمجموعات المسندة إليه، والأدمن يقدر يضيف لأي مجموعة.</p>
 <form id="eventForm">
 <div class="form-grid">
 <label>اسم الرحلة<input id="title" required maxlength="120" placeholder="مثال: رحلة دير مارمينا"></label>
 <label>المكان<input id="location" placeholder="مكان الرحلة"></label>
 <label>التاريخ والوقت<input id="startsAt" type="datetime-local" required></label>
+<label>سعر الاشتراك بالجنيه<input id="price" type="number" min="0" step="0.01" value="0" required></label>
 <label>المجموعة<select id="groupId"></select></label>
+<label>رابط InstaPay للتحويل<input id="paymentUrl" type="url" placeholder="https://..."></label>
 </div>
-<label>تفاصيل الرحلة<textarea id="description" placeholder="التجمع، المواعيد، المطلوب..."></textarea></label>
-<label>رابط الدفع عبر InstaPay<input id="paymentUrl" type="url" placeholder="https://..."></label>
+<label>برنامج الرحلة<textarea id="program" placeholder="اكتب برنامج اليوم والمواعيد والأنشطة..."></textarea></label>
+<label class="checkline"><input id="programVisible" type="checkbox" checked> إظهار برنامج الرحلة للأعضاء</label>
+<label>تفاصيل وملاحظات الرحلة<textarea id="description" placeholder="التجمع، المواعيد، المطلوب..."></textarea></label>
+<div class="form-grid">
 <label>صورة الغلاف<input id="coverFile" type="file" accept="image/*"></label>
+<label>صورة QR الخاصة بالدفع<input id="qrFile" type="file" accept="image/*"></label>
+</div>
 <button id="createBtn" type="submit">نشر الرحلة</button>
 </form>
 <hr style="border-color:#ffffff18;margin:22px 0">
-<h2>رفع صور بعد انتهاء الرحلة</h2>
+<h2>إضافة صور لذكريات الرحلة</h2>
 <label>اختار الرحلة<select id="galleryEvent"></select></label>
 <label>صور الرحلة<input id="galleryFiles" type="file" accept="image/*" multiple></label>
 <button id="uploadGalleryBtn" type="button">رفع الصور وإضافتها للمعرض</button>
-<p class="muted">الصور هتظهر في بطاقة الرحلة داخل الموقع.</p>
+<p class="muted">صور المعرض تظهر داخل صفحة تفاصيل الرحلة.</p>
 </section>
 
-<section class="panel">
-<h2>الرحلات القادمة</h2><div id="upcoming" class="grid"><p class="muted">جاري التحميل...</p></div>
-</section>
-<section class="panel">
-<h2>ذكريات الرحلات السابقة</h2><div id="past" class="grid"><p class="muted">جاري التحميل...</p></div>
-</section>
-<p id="message" role="status"></p>
+<section class="panel"><h2 class="section-title">الرحلات القادمة</h2><div id="upcoming" class="grid"><p class="muted">جاري التحميل...</p></div></section>
+<section class="panel"><h2 class="section-title">ذكريات الرحلات السابقة</h2><div id="past" class="grid"><p class="muted">جاري التحميل...</p></div></section>
+<p id="message" class="message" role="status"></p>
 </div>
-
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id);
 let user=null,profile=null,groups=[],events=[];
 const BUCKET="trip-media";
 function say(t){$("message").textContent=t;}
-function safeUrl(value){
- try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}
-}
+function safeUrl(value){try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}}
 async function uploadImage(file,folder){
- if(!file || !file.type.startsWith("image/"))throw new Error("اختار ملف صورة صحيح.");
+ if(!file||!file.type.startsWith("image/"))throw new Error("اختار ملف صورة صحيح.");
  if(file.size>10*1024*1024)throw new Error("حجم الصورة لازم يكون أقل من 10 ميجابايت.");
  const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const path=`${user.id}/${folder}/${Date.now()}-${crypto.randomUUID()}-${clean}`;
  const {error}=await supabase.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
  if(error)throw error;
- const {data}=supabase.storage.from(BUCKET).getPublicUrl(path);
- return data.publicUrl;
+ return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 async function init(){
  const {data:{user:u},error:ae}=await supabase.auth.getUser();
@@ -97,13 +94,12 @@ async function init(){
  if(p.role==="admin"){
   const {data:g,error}=await supabase.from("ministry_groups").select("id,name").order("name");
   if(error){say(error.message);return;}groups=g||[];
- }else if(p.role==="servant" && ids.length){
+ }else if(p.role==="servant"&&ids.length){
   const {data:g,error}=await supabase.from("ministry_groups").select("id,name").in("id",ids).order("name");
   if(error){say(error.message);return;}groups=g||[];
  }
  if(["admin","servant"].includes(p.role)){
-  $("managePanel").style.display="block";
-  $("groupId").replaceChildren();
+  $("managePanel").style.display="block";$("groupId").replaceChildren();
   if(p.role==="admin")$("groupId").add(new Option("كل المجموعات",""));
   groups.forEach(g=>$("groupId").add(new Option(g.name,g.id)));
   if(p.role==="servant"&&groups.length===1)$("groupId").value=groups[0].id;
@@ -111,13 +107,9 @@ async function init(){
  await loadEvents();
 }
 async function loadEvents(){
- const {data,error}=await supabase.from("events")
-  .select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url")
-  .order("starts_at",{ascending:true});
+ const {data,error}=await supabase.from("events").select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url,price,program,program_visible,payment_qr_url").order("starts_at",{ascending:true});
  if(error){say("تعذر تحميل الرحلات: "+error.message);return;}
- events=data||[];
- renderEvents();
- fillGallerySelect();
+ events=data||[];renderEvents();fillGallerySelect();
 }
 function makeTrip(ev){
  const card=document.createElement("article");card.className="trip";
@@ -125,16 +117,11 @@ function makeTrip(ev){
  const body=document.createElement("div");body.className="trip-body";
  const h=document.createElement("h3");h.textContent=ev.title||"رحلة";
  const desc=document.createElement("p");desc.className="muted";desc.textContent=ev.description||"";
- const meta=document.createElement("p");meta.className="muted";
- meta.textContent=[ev.location,ev.starts_at?new Date(ev.starts_at).toLocaleString("ar-EG"):""].filter(Boolean).join(" • ");
- body.append(h,desc,meta);
- const urls=Array.isArray(ev.gallery_urls)?ev.gallery_urls:[];
- if(urls.length){const gallery=document.createElement("div");gallery.className="gallery";urls.forEach(url=>{const img=document.createElement("img");img.src=url;img.loading="lazy";img.alt="صورة من الرحلة";gallery.append(img);});body.append(gallery);}
+ const meta=document.createElement("div");meta.className="meta";
+ [ev.location,ev.starts_at?new Date(ev.starts_at).toLocaleString("ar-EG"):"",Number(ev.price)>0?"السعر: "+Number(ev.price).toLocaleString("ar-EG")+" جنيه":""].filter(Boolean).forEach(t=>{const c=document.createElement("span");c.className="chip";c.textContent=t;meta.append(c);});
  const actions=document.createElement("div");actions.className="actions";
- const pay=safeUrl(ev.payment_url||"");
- if(pay){const a=document.createElement("a");a.href=pay;a.target="_blank";a.rel="noopener noreferrer";a.className="pay";a.textContent="الدفع عبر InstaPay";actions.append(a);}
- if(actions.childElementCount)body.append(actions);
- card.append(body);return card;
+ const a=document.createElement("a");a.className="details";a.href="./trip.html?id="+encodeURIComponent(ev.id);a.textContent="تفاصيل الرحلة والاشتراك";actions.append(a);
+ body.append(h,desc,meta,actions);card.append(body);return card;
 }
 function renderEvents(){
  const now=Date.now(),up=events.filter(e=>!e.starts_at||new Date(e.starts_at).getTime()>=now),past=events.filter(e=>e.starts_at&&new Date(e.starts_at).getTime()<now);
@@ -144,47 +131,35 @@ function renderEvents(){
   rows.forEach(e=>box.append(makeTrip(e)));
  }
 }
-function fillGallerySelect(){
- const s=$("galleryEvent");s.replaceChildren(new Option("اختار الرحلة",""));
- events.forEach(e=>s.add(new Option(e.title||("رحلة #"+e.id),String(e.id))));
-}
+function fillGallerySelect(){const s=$("galleryEvent");s.replaceChildren(new Option("اختار الرحلة",""));events.forEach(e=>s.add(new Option(e.title||("رحلة #"+e.id),String(e.id))));}
 $("eventForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(!["admin","servant"].includes(profile?.role)){say("مش مسموح لك بإضافة رحلة.");return;}
- const title=$("title").value.trim();if(!title){say("اكتب اسم الرحلة.");return;}
- const payment=$("paymentUrl").value.trim();
- if(payment&&!safeUrl(payment)){say("رابط InstaPay غير صحيح.");return;}
+ e.preventDefault();if(!["admin","servant"].includes(profile?.role)){say("مش مسموح لك بإضافة رحلة.");return;}
+ const title=$("title").value.trim(),price=Number($("price").value);
+ if(!title||!Number.isFinite(price)||price<0){say("راجع اسم الرحلة والسعر.");return;}
+ const payment=$("paymentUrl").value.trim();if(payment&&!safeUrl(payment)){say("رابط InstaPay غير صحيح.");return;}
  const btn=$("createBtn");btn.disabled=true;say("جاري نشر الرحلة...");
  try{
-  let cover=null;
+  let cover=null,qr=null;
   if($("coverFile").files[0])cover=await uploadImage($("coverFile").files[0],"covers");
-  const groupId=$("groupId").value||null;
-  const payload={title,description:$("description").value.trim(),location:$("location").value.trim(),starts_at:new Date($("startsAt").value).toISOString(),group_id:groupId,cover_image_url:cover,payment_url:payment||null,gallery_urls:[]};
-  const {data,error}=await supabase.from("events").insert(payload).select("id").single();
-  if(error)throw error;
-  say("تم نشر الرحلة بنجاح.");
-  $("eventForm").reset();await loadEvents();$("galleryEvent").value=String(data.id);
- }catch(err){say("فشل نشر الرحلة: "+err.message);}
- finally{btn.disabled=false;}
+  if($("qrFile").files[0])qr=await uploadImage($("qrFile").files[0],"payment-qr");
+  const payload={title,description:$("description").value.trim(),location:$("location").value.trim(),starts_at:new Date($("startsAt").value).toISOString(),group_id:$("groupId").value||null,cover_image_url:cover,payment_url:payment||null,gallery_urls:[],price,program:$("program").value.trim(),program_visible:$("programVisible").checked,payment_qr_url:qr};
+  const {data,error}=await supabase.from("events").insert(payload).select("id").single();if(error)throw error;
+  say("تم نشر الرحلة بنجاح.");$("eventForm").reset();$("price").value="0";$("programVisible").checked=true;await loadEvents();$("galleryEvent").value=String(data.id);
+ }catch(err){say("فشل نشر الرحلة: "+err.message);}finally{btn.disabled=false;}
 });
 $("uploadGalleryBtn").addEventListener("click",async()=>{
  const eventId=$("galleryEvent").value,files=[...$("galleryFiles").files];
- if(!eventId){say("اختار الرحلة أولًا.");return;}
- if(!files.length){say("اختار صورًا لرفعها.");return;}
+ if(!eventId){say("اختار الرحلة أولًا.");return;}if(!files.length){say("اختار صورًا لرفعها.");return;}
  const btn=$("uploadGalleryBtn");btn.disabled=true;say("جاري رفع الصور...");
  try{
   const ev=events.find(x=>String(x.id)===eventId);if(!ev)throw new Error("الرحلة غير موجودة.");
-  const urls=[];
-  for(const file of files)urls.push(await uploadImage(file,`event-${eventId}/gallery`));
+  const urls=[];for(const file of files)urls.push(await uploadImage(file,`event-${eventId}/gallery`));
   const existing=Array.isArray(ev.gallery_urls)?ev.gallery_urls:[];
-  const {error}=await supabase.from("events").update({gallery_urls:[...existing,...urls]}).eq("id",eventId);
-  if(error)throw error;
+  const {error}=await supabase.from("events").update({gallery_urls:[...existing,...urls]}).eq("id",eventId);if(error)throw error;
   $("galleryFiles").value="";say("تم رفع الصور وإضافتها لمعرض الرحلة.");await loadEvents();
- }catch(err){say("فشل رفع الصور: "+err.message);}
- finally{btn.disabled=false;}
+ }catch(err){say("فشل رفع الصور: "+err.message);}finally{btn.disabled=false;}
 });
 await init();
 </script>
 <script src="./install.js"></script>
-</body>
-</html>
+</body></html>
