@@ -47,12 +47,13 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <label>الإجابة النموذجية<textarea id="expectedAnswer" placeholder="الإجابة النموذجية للمقالي"></textarea></label>
 </div>
 <div id="fillFields" style="display:none">
-<label>إجابات الفراغات (كل فراغ في سطر مستقل)<textarea id="fillAnswers" placeholder="الإجابة الأولى\nالإجابة الثانية\nالإجابة الثالثة"></textarea></label>
-<p class="muted">اكتب السؤال مع أماكن الفراغات، مثل: أكمل: ... (1) ... (2)</p>
+<label>الإجابة الصحيحة للفراغ<input id="fillAnswer" placeholder="اكتب الإجابة النموذجية"></label>
+<p class="muted">اكتب السؤال كسطر واحد وضع مكان الإجابة العلامة ____ مثال: أكمل: خلق الله ____ في اليوم الأول.</p>
 </div>
 <div id="matchingFields" style="display:none">
-<label>أزواج التوصيل (كل سطر: الطرف الأول | الطرف الثاني)<textarea id="matchingPairs" placeholder="موسى | النبي الذي قاد الشعب\nداود | الملك صاحب المزامير"></textarea></label>
-<p class="muted">سيتم خلط الطرف الثاني للمخدومين تلقائيًا.</p>
+<p class="muted">اكتب كل طرف في خانته، وسيتم خلط العمود الثاني للمخدومين تلقائيًا.</p>
+<div id="matchingRows" style="display:grid;gap:8px"></div>
+<button type="button" id="addMatchingRow">+ إضافة صف</button>
 </div>
 <label>درجة السؤال<input id="maxPoints" type="number" min="1" max="100" value="1"></label>
 <button type="button" id="addQuestion" class="primary">إضافة السؤال للقائمة</button>
@@ -84,6 +85,14 @@ async function init(){
  groups.forEach(x=>$("groupId").add(new Option(x.name,x.id)));
  if(p.role==="servant"&&groups.length===1)$("groupId").value=groups[0].id;
 }
+function addMatchingRow(left="",right=""){
+ const row=document.createElement("div");row.className="grid";row.style.cssText="grid-template-columns:1fr 1fr;gap:8px";
+ const a=document.createElement("input");a.className="match-left";a.placeholder="الطرف الأول";a.value=left;
+ const b=document.createElement("input");b.className="match-right";b.placeholder="الطرف الثاني";b.value=right;
+ row.append(a,b);$("matchingRows").append(row);
+}
+$("addMatchingRow").addEventListener("click",()=>addMatchingRow());
+addMatchingRow();addMatchingRow();
 function renderQuestions(){
  const box=$("questionList");box.replaceChildren();
  if(!questions.length){box.textContent="لم تضف أسئلة بعد.";return;}
@@ -119,11 +128,15 @@ $("addQuestion").addEventListener("click",async()=>{
   q.expected_answer=$("expectedAnswer").value.trim();
   if(!q.expected_answer){say("اكتب الإجابة النموذجية للسؤال المقالي.");return;}
  }else if(type==="fill"){
-  q.options={subtype:"fill",answers:$("fillAnswers").value.split("\n").map(x=>x.trim()).filter(Boolean)};
-  if(q.options.answers.length<1){say("اكتب إجابة واحدة على الأقل للفراغات.");return;}
-  q.expected_answer=JSON.stringify(q.options.answers);
+  const answer=$("fillAnswer").value.trim();
+  if(!answer){say("اكتب الإجابة النموذجية للفراغ.");return;}
+  if(!/____/.test(text)){say("ضع علامة ____ في مكان الفراغ داخل نص السؤال.");return;}
+  q.options={subtype:"fill",answers:[answer]};
+  q.expected_answer=JSON.stringify([answer]);
  }else if(type==="matching"){
-  const pairs=$("matchingPairs").value.split("\n").map(line=>line.split("|").map(x=>x.trim())).filter(pair=>pair.length===2&&pair[0]&&pair[1]);
+  const left=[...$("matchingRows").querySelectorAll(".match-left")].map(x=>x.value.trim());
+  const right=[...$("matchingRows").querySelectorAll(".match-right")].map(x=>x.value.trim());
+  const pairs=left.map((v,i)=>[v,right[i]]).filter(pair=>pair[0]&&pair[1]);
   if(pairs.length<2){say("اكتب زوجين على الأقل، كل زوج بالطريقة: الطرف الأول | الطرف الثاني.");return;}
   q.options={subtype:"matching",pairs};
   q.expected_answer=JSON.stringify(pairs);
@@ -136,7 +149,7 @@ $("addQuestion").addEventListener("click",async()=>{
   if(uploadError){say("تعذر رفع الصورة: "+uploadError.message);return;}
   q.image_url=supabase.storage.from("quiz-images").getPublicUrl(path).data.publicUrl;
  }
- questions.push(q);$("questionText").value="";$("optionsText").value="";$("expectedAnswer").value="";$("fillAnswers").value="";$("matchingPairs").value="";$("questionImage").value="";
+ questions.push(q);$("questionText").value="";$("optionsText").value="";$("expectedAnswer").value="";$("fillAnswer").value="";$("matchingRows").replaceChildren();addMatchingRow();addMatchingRow();$("questionImage").value="";
  renderQuestions();say("تمت إضافة السؤال.");
 });
 $("saveQuiz").addEventListener("click",async()=>{
