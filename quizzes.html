@@ -322,11 +322,14 @@ function pingPresence(eventName){
 
   presenceQueue=presenceQueue.then(async()=>{
     try{
+      const current=getQuestions()[currentIndex];
+      const currentText=current?("السؤال "+(currentIndex+1)+": "+(current.question_text||"سؤال بالصورة")):null;
       const {error}=await supabase.rpc(
         "quiz_presence_ping",
         {
           p_quiz_id:activeQuiz.id,
-          p_event:eventName
+          p_event:eventName,
+          p_question_text:currentText
         }
       );
 
