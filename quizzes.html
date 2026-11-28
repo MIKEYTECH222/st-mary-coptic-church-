@@ -620,19 +620,37 @@ function renderQuestion(){
   const area=$("answerArea");
   area.replaceChildren();
 
-  if(q.question_type==="essay"){
+  const subtype=q.options?.subtype;
+  if(q.question_type==="essay"&&subtype==="fill"){
+    const expected=Array.isArray(q.options?.answers)?q.options.answers:[];
+    let saved=[];try{saved=JSON.parse(answers[q.id]||"[]");}catch{}
+    expected.forEach((_,idx)=>{
+      const label=document.createElement("label");label.className="muted";label.textContent="الفراغ "+(idx+1);
+      const input=document.createElement("input");input.type="text";input.placeholder="اكتب الإجابة";input.value=saved[idx]||"";
+      input.style.cssText="display:block;width:100%;padding:13px;margin:8px 0 15px;background:#0c1424;color:white;border:1px solid #46536d;border-radius:10px;font:inherit";
+      input.addEventListener("input",()=>{saved[idx]=input.value;answers[q.id]=JSON.stringify(saved);saveProgress();});
+      area.append(label,input);
+    });
+  }else if(q.question_type==="essay"&&subtype==="matching"){
+    const pairs=Array.isArray(q.options?.pairs)?q.options.pairs:[];
+    const saved={};try{Object.assign(saved,JSON.parse(answers[q.id]||"{}"));}catch{}
+    const choices=shuffle(pairs.map(pair=>pair[1]));
+    pairs.forEach((pair,idx)=>{
+      const label=document.createElement("label");label.className="option";label.style.display="block";
+      const span=document.createElement("span");span.textContent=pair[0];span.style.display="block";span.style.marginBottom="8px";
+      const select=document.createElement("select");select.style.cssText="width:100%;padding:12px;border-radius:10px;background:#0c1424;color:white;border:1px solid #46536d;font:inherit";
+      select.add(new Option("اختر التوصيل",""));
+      choices.forEach(choice=>select.add(new Option(choice,choice)));
+      select.value=saved[pair[0]]||"";
+      select.addEventListener("change",()=>{saved[pair[0]]=select.value;answers[q.id]=JSON.stringify(saved);saveProgress();});
+      label.append(span,select);area.append(label);
+    });
+  }else if(q.question_type==="essay"){
     const textarea=document.createElement("textarea");
-
     textarea.placeholder="اكتب إجابتك هنا...";
     textarea.value=answers[q.id] ?? "";
-
-    textarea.addEventListener("input",()=>{
-      answers[q.id]=textarea.value;
-      saveProgress();
-    });
-
+    textarea.addEventListener("input",()=>{answers[q.id]=textarea.value;saveProgress();});
     area.append(textarea);
-
   }else{
     (q.options||[]).forEach((option,index)=>{
       const label=document.createElement("label");
