@@ -22,7 +22,7 @@ h2{margin-top:0}.section-title{display:flex;align-items:center;gap:10px}.section
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id),eventId=new URLSearchParams(location.search).get("id");
-let user=null,profile=null,trip=null,staff=false,payments=[];
+let user=null,profile=null,trip=null,programData=null,staff=false,payments=[];
 const bucket="trip-receipts";
 const node=(tag,cls="",txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
 const say=t=>$("message").textContent=t;
@@ -34,7 +34,9 @@ async function init(){
  const {data:p,error:pe}=await supabase.from("profiles").select("id,full_name,role,approval_status,group_id").eq("id",u.id).maybeSingle();
  if(pe||!p||p.approval_status!=="approved"){$("content").textContent="يجب تسجيل الدخول بحساب معتمد.";return;}profile=p;staff=["admin","servant"].includes(p.role);
  const {data:e,error}=await supabase.from("events").select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url,price,program,program_visible,payment_qr_url").eq("id",eventId).single();
- if(error){$("content").textContent="تعذر تحميل الرحلة: "+error.message;return;}trip=e;render();await loadPayments();
+ if(error){$("content").textContent="تعذر تحميل الرحلة: "+error.message;return;}trip=e;
+ const {data:program}=await supabase.from("trip_programs").select("content,visible_to_members").eq("event_id",trip.id).maybeSingle();
+ programData=program||null;render();await loadPayments();
 }
 function render(){
  const root=$("content");root.replaceChildren();
@@ -42,7 +44,7 @@ function render(){
  const hb=node("div","hero-body");hb.append(node("h1","",trip.title||"رحلة"));
  const meta=node("div","meta");[trip.location,trip.starts_at?new Date(trip.starts_at).toLocaleString("ar-EG"):"",Number(trip.price)>0?Number(trip.price).toLocaleString("ar-EG")+" جنيه":""].filter(Boolean).forEach(x=>meta.append(node("span","chip",x)));
  hb.append(meta,node("p","muted",trip.description||"لا توجد تفاصيل إضافية."));hero.append(hb);root.append(hero);
- if(trip.program_visible||staff){const pr=node("section","panel");pr.append(node("h2","section-title","برنامج الرحلة"),node("p","muted",trip.program||"لم تتم إضافة برنامج بعد."));root.append(pr);}
+ if(programData){const pr=node("section","panel");pr.append(node("h2","section-title","برنامج الرحلة"),node("p","muted",programData.content||"لم تتم إضافة برنامج بعد."));root.append(pr);}
  const pay=node("section","panel");pay.append(node("h2","section-title","الاشتراك والدفع"));
  if(Number(trip.price)>0)pay.append(node("p","muted","قيمة الاشتراك: "+Number(trip.price).toLocaleString("ar-EG")+" جنيه"));
  if(trip.payment_qr_url){const qr=node("img","qr");qr.src=trip.payment_qr_url;qr.alt="QR InstaPay";pay.append(qr);}
