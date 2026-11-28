@@ -90,6 +90,8 @@ header{padding:14px}
 }
 
 .profile-completion{display:none;margin:18px 0;padding:20px;border:1px solid #8196ff66;border-radius:20px;background:linear-gradient(130deg,#27376588,#142238)}.profile-completion h2{color:#d5ddff;margin-top:0}.profile-completion p{color:#cbd5ef;line-height:1.7}.profile-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.profile-form-grid label{color:#d9e1f7;font-size:14px}.profile-form-grid input,.profile-form-grid select{width:100%;margin-top:7px;padding:11px;border-radius:10px;border:1px solid #475577;background:#0c1425;color:#fff}.profile-completion button{margin-top:15px;background:#6579df}.profile-msg{margin-top:9px;color:#d5ddff;min-height:22px}
+
+.profile-avatar-link{position:relative;width:46px;height:46px;flex:0 0 46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(140deg,#465c9b,#27324e);border:2px solid #8a9fff88;color:#fff;text-decoration:none;font-size:21px;box-shadow:0 3px 12px #0003;transition:transform .2s,border-color .2s}.profile-avatar-link:hover{transform:scale(1.06);border-color:#a9b8ff}.profile-avatar-link img{width:100%;height:100%;object-fit:cover}.profile-avatar-link #profileIncompleteDot{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:#ffb84a;border:2px solid #080b16}
 </style>
 </head>
 
@@ -97,7 +99,7 @@ header{padding:14px}
 
 <header>
 <h2>✝️ شبابنا | خدمة الشباب</h2>
-<button id="logoutBtn">تسجيل الخروج</button>
+<a id="profileAvatarLink" href="profile.html" aria-label="ملفي الشخصي" class="profile-avatar-link"><span id="profileAvatarFallback">👤</span><img id="profileAvatarImage" alt="الصورة الشخصية" style="display:none"><span id="profileIncompleteDot" title="بياناتك ناقصة" style="display:none"></a><button id="logoutBtn">تسجيل الخروج</button>
 </header>
 
 <main>
@@ -191,7 +193,7 @@ async function load(){
 
  const{data:p,error}=await supabase
   .from("profiles")
-  .select("full_name,role,approval_status,points,birth_date,school_stage,school_name,member_phone,father_name,father_phone,mother_name,mother_phone,confession_father_name,confession_father_phone,home_address")
+  .select("full_name,role,approval_status,points,birth_date,school_stage,school_name,member_phone,father_name,father_phone,mother_name,mother_phone,confession_father_name,confession_father_phone,home_address,avatar_url")
   .eq("id",user.id)
   .maybeSingle();
 
@@ -216,7 +218,7 @@ async function load(){
   return;
  }
 
- $("memberName").textContent=p.full_name||"عضو";
+ const fallback=$("profileAvatarFallback");fallback.textContent=(p.full_name||"مخدوم").trim().charAt(0)||"👤";if(p.avatar_url){const img=$("profileAvatarImage");img.src=p.avatar_url;img.style.display="block";fallback.style.display="none";img.onerror=()=>{img.style.display="none";fallback.style.display="grid";};}const req=["birth_date","school_stage","school_name","member_phone","father_name","father_phone","mother_name","mother_phone","confession_father_name","confession_father_phone","home_address"];if(req.some(k=>!p[k]))$("profileIncompleteDot").style.display="block";\n $("memberName").textContent=p.full_name||"عضو";
  $("memberPoints").textContent=p.points??0;
  $("status").textContent="تم تحميل بيانات حسابك.";\n const pcfields=["full_name","birth_date","school_stage","school_name","member_phone","father_name","father_phone","mother_name","mother_phone","confession_father_name","confession_father_phone","home_address"];const pccomplete=pcfields.every(k=>p[k]&&String(p[k]).trim());if(p.role==="member"&&!pccomplete){$("profileCompletion").style.display="block";pcfields.forEach(k=>{const el=$("pc_"+k);if(el)el.value=p[k]||"";});}\n
  await loadSpiritualAlerts(user.id);
