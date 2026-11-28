@@ -33,7 +33,7 @@ async function init(){
  const {data:{user:u}}=await supabase.auth.getUser();if(!u){location.replace("account.html");return;}user=u;
  const {data:p,error:pe}=await supabase.from("profiles").select("id,full_name,role,approval_status,group_id").eq("id",u.id).maybeSingle();
  if(pe||!p||p.approval_status!=="approved"){$("content").textContent="يجب تسجيل الدخول بحساب معتمد.";return;}profile=p;staff=["admin","servant"].includes(p.role);
- const {data:e,error}=await supabase.from("events").select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url,price,program,program_visible,payment_qr_url").eq("id",eventId).single();
+ const {data:e,error}=await supabase.from("events").select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url,price,payment_qr_url").eq("id",eventId).single();
  if(error){$("content").textContent="تعذر تحميل الرحلة: "+error.message;return;}trip=e;
  const {data:program}=await supabase.from("trip_programs").select("content,visible_to_members").eq("event_id",trip.id).maybeSingle();
  programData=program||null;render();await loadPayments();
