@@ -49,7 +49,11 @@ function render(){
  if(Number(trip.price)>0)pay.append(node("p","muted","قيمة الاشتراك: "+Number(trip.price).toLocaleString("ar-EG")+" جنيه"));
  if(trip.payment_qr_url){const qr=node("img","qr");qr.src=trip.payment_qr_url;qr.alt="QR InstaPay";pay.append(qr);}
  if(trip.payment_url){const a=node("a","pay","فتح InstaPay / بيانات التحويل");a.href=trip.payment_url;a.target="_blank";a.rel="noopener noreferrer";pay.append(a);}
- if(Number(trip.price)>0)pay.append(paymentForm());else pay.append(node("p","muted","لم يتم تحديد سعر لهذه الرحلة بعد."));root.append(pay);
+ const canPay=trip.group_id===null||trip.group_id===profile.group_id;
+ if(Number(trip.price)<=0)pay.append(node("p","muted","لم يتم تحديد سعر لهذه الرحلة بعد."));
+ else if(canPay)pay.append(paymentForm());
+ else pay.append(node("p","muted","الاشتراك في هذه الرحلة متاح للمجموعة المحددة فقط."));
+ root.append(pay);
  const galleryUrls=Array.isArray(trip.gallery_urls)?trip.gallery_urls:[];if(galleryUrls.length){const sec=node("section","panel");sec.append(node("h2","section-title","صور الرحلة"));const g=node("div","gallery");galleryUrls.forEach(url=>{const im=node("img");im.src=url;im.loading="lazy";im.alt="صورة من الرحلة";g.append(im);});sec.append(g);root.append(sec);}
  const mine=node("section","panel");mine.id="mine";mine.append(node("h2","section-title","حالة تحويلاتي"));root.append(mine);
  if(staff){const staffBox=node("section","panel");staffBox.id="staff";staffBox.append(node("h2","section-title","مراجعة تحويلات الأعضاء"));root.append(staffBox);}
