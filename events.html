@@ -142,8 +142,10 @@ $("eventForm").addEventListener("submit",async e=>{
   let cover=null,qr=null;
   if($("coverFile").files[0])cover=await uploadImage($("coverFile").files[0],"covers");
   if($("qrFile").files[0])qr=await uploadImage($("qrFile").files[0],"payment-qr");
-  const payload={title,description:$("description").value.trim(),location:$("location").value.trim(),starts_at:new Date($("startsAt").value).toISOString(),group_id:$("groupId").value||null,cover_image_url:cover,payment_url:payment||null,gallery_urls:[],price,program:$("program").value.trim(),program_visible:$("programVisible").checked,payment_qr_url:qr};
+  const payload={title,description:$("description").value.trim(),location:$("location").value.trim(),starts_at:new Date($("startsAt").value).toISOString(),group_id:$("groupId").value||null,cover_image_url:cover,payment_url:payment||null,gallery_urls:[],price,payment_qr_url:qr};
   const {data,error}=await supabase.from("events").insert(payload).select("id").single();if(error)throw error;
+  const {error:programError}=await supabase.from("trip_programs").insert({event_id:data.id,content:$("program").value.trim(),visible_to_members:$("programVisible").checked});
+  if(programError)throw programError;
   say("تم نشر الرحلة بنجاح.");$("eventForm").reset();$("price").value="0";$("programVisible").checked=true;await loadEvents();$("galleryEvent").value=String(data.id);
  }catch(err){say("فشل نشر الرحلة: "+err.message);}finally{btn.disabled=false;}
 });
