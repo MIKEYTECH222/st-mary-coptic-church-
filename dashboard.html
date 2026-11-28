@@ -88,6 +88,8 @@ header{padding:14px}
 .grid{grid-template-columns:1fr}
 .item{min-height:auto}
 }
+
+.profile-completion{display:none;margin:18px 0;padding:20px;border:1px solid #8196ff66;border-radius:20px;background:linear-gradient(130deg,#27376588,#142238)}.profile-completion h2{color:#d5ddff;margin-top:0}.profile-completion p{color:#cbd5ef;line-height:1.7}.profile-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.profile-form-grid label{color:#d9e1f7;font-size:14px}.profile-form-grid input,.profile-form-grid select{width:100%;margin-top:7px;padding:11px;border-radius:10px;border:1px solid #475577;background:#0c1425;color:#fff}.profile-completion button{margin-top:15px;background:#6579df}.profile-msg{margin-top:9px;color:#d5ddff;min-height:22px}
 </style>
 </head>
 
@@ -106,7 +108,7 @@ header{padding:14px}
 <div class="points">
 ⭐ نقاطك: <span id="memberPoints">...</span>
 </div>
-</section>
+</section><section id="profileCompletion" class="profile-completion"><h2>✨ كمّل بياناتك الشخصية</h2><p>من فضلك أكمل بياناتك وبيانات الأسرة وأب الاعتراف.</p><form id="profileCompletionForm"><div class="profile-form-grid"><label>الاسم بالكامل<input id="pc_full_name" required></label><label>تاريخ الميلاد<input id="pc_birth_date" type="date" required></label><label>المرحلة الدراسية<select id="pc_school_stage" required><option value="">اختار المرحلة</option><option>ابتدائي</option><option>إعدادي</option><option>ثانوي</option><option>جامعة</option><option>خريج</option></select></label><label>اسم المدرسة / الجامعة<input id="pc_school_name" required></label><label>رقم موبايلك<input id="pc_member_phone" type="tel" required></label><label>اسم الأب<input id="pc_father_name" required></label><label>رقم موبايل الأب<input id="pc_father_phone" type="tel" required></label><label>اسم الأم<input id="pc_mother_name" required></label><label>رقم موبايل الأم<input id="pc_mother_phone" type="tel" required></label><label>اسم أب الاعتراف<input id="pc_confession_father_name" required></label><label>رقم موبايل أب الاعتراف<input id="pc_confession_father_phone" type="tel" required></label><label>عنوان السكن<input id="pc_home_address" required></label></div><button id="pc_save" type="submit">حفظ البيانات</button><div id="pc_msg" class="profile-msg" role="status"></div></form></section>
 
 <section id="spiritualAlerts" class="item" style="display:none;min-height:auto;margin:18px 0;border-color:#b78d35;background:#3a2d174a"><h3>🔔 تذكيراتك الروحية</h3><div id="spiritualAlertsList"></div><a href="spiritual-journal.html">فتح النوتة الروحية</a></section>
 <h2>الأقسام الرئيسية</h2>
@@ -189,7 +191,7 @@ async function load(){
 
  const{data:p,error}=await supabase
   .from("profiles")
-  .select("full_name,role,approval_status,points,birth_date,school_stage")
+  .select("full_name,role,approval_status,points,birth_date,school_stage,school_name,member_phone,father_name,father_phone,mother_name,mother_phone,confession_father_name,confession_father_phone,home_address")
   .eq("id",user.id)
   .maybeSingle();
 
