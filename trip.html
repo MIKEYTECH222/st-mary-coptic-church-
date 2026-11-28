@@ -93,10 +93,9 @@ async function loadPayments(){
 async function renderStaff(){
  const box=$("staff");box.replaceChildren(node("h2","section-title","مراجعة تحويلات الأعضاء"));
  if(!payments.length){box.append(node("p","muted","لا توجد تحويلات لهذه الرحلة."));return;}
- const ids=[...new Set(payments.map(p=>p.member_id))],{data:members}=await supabase.from("profiles").select("id,full_name").in("id",ids),names=new Map((members||[]).map(m=>[m.id,m.full_name]));
  const grid=node("div","staff-grid");
  for(const p of payments){
-  const card=node("article","receipt");card.append(node("h3","",names.get(p.member_id)||"عضو"),node("p","muted","اسم المرسل: "+p.sender_name+" • المبلغ: "+Number(p.amount).toLocaleString("ar-EG")+" جنيه"),node("p","muted","Reference: "+p.reference_number),node("p","muted","التاريخ: "+new Date(p.transfer_at).toLocaleString("ar-EG")),node("strong","",labels[p.status]||p.status),node("p","muted",p.review_note||""));
+  const card=node("article","receipt");card.append(node("h3","",p.sender_name||"اسم المرسل غير متاح"),node("p","muted","المبلغ: "+Number(p.amount).toLocaleString("ar-EG")+" جنيه"),node("p","muted","Reference: "+p.reference_number),node("p","muted","التاريخ: "+new Date(p.transfer_at).toLocaleString("ar-EG")),node("strong","",labels[p.status]||p.status),node("p","muted",p.review_note||""));
   try{const url=await signedUrl(p.receipt_path),img=node("img");img.src=url;img.alt="إيصال التحويل";card.append(img);const open=node("a","","فتح صورة الإيصال");open.href=url;open.target="_blank";open.rel="noopener noreferrer";card.append(open);}catch{card.append(node("p","muted","تعذر فتح صورة الإيصال."));}
   if(!["approved","rejected"].includes(p.status)){
    const note=node("input");note.placeholder="ملاحظة للخادم (اختياري)";const actions=node("div","actions");
