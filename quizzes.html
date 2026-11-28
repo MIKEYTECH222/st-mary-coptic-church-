@@ -608,6 +608,8 @@ function renderQuestion(){
   $("progressPercent").textContent=percent+"%";
   $("progressFill").style.width=percent+"%";
 
+  const sectionHeading=$("sectionHeading");
+  if(sectionHeading){const previous=getQuestions()[currentIndex-1];if(q.section_title && (!previous || previous.section_title!==q.section_title)){sectionHeading.textContent=q.section_title;sectionHeading.style.display="block";}else{sectionHeading.textContent="";sectionHeading.style.display="none";}}
   $("questionText").textContent=q.question_text||"سؤال بالصورة";
   const questionImage=$("questionImage");
   if(q.image_url){questionImage.src=q.image_url;questionImage.style.display="block";}else{questionImage.removeAttribute("src");questionImage.style.display="none";}
