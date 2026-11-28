@@ -116,11 +116,11 @@ $("addQuestion").addEventListener("click",async()=>{
   q.expected_answer=$("expectedAnswer").value.trim();
   if(!q.expected_answer){say("اكتب الإجابة النموذجية للسؤال المقالي.");return;}
  }else if(type==="fill"){
-  q.options={subtype:"fill",answers:$("fillAnswers").value.split("\\n").map(x=>x.trim()).filter(Boolean)};
+  q.options={subtype:"fill",answers:$("fillAnswers").value.split("\n").map(x=>x.trim()).filter(Boolean)};
   if(q.options.answers.length<1){say("اكتب إجابة واحدة على الأقل للفراغات.");return;}
   q.expected_answer=JSON.stringify(q.options.answers);
  }else if(type==="matching"){
-  const pairs=$("matchingPairs").value.split("\\n").map(line=>line.split("|").map(x=>x.trim())).filter(pair=>pair.length===2&&pair[0]&&pair[1]);
+  const pairs=$("matchingPairs").value.split("\n").map(line=>line.split("|").map(x=>x.trim())).filter(pair=>pair.length===2&&pair[0]&&pair[1]);
   if(pairs.length<2){say("اكتب زوجين على الأقل، كل زوج بالطريقة: الطرف الأول | الطرف الثاني.");return;}
   q.options={subtype:"matching",pairs};
   q.expected_answer=JSON.stringify(pairs);
