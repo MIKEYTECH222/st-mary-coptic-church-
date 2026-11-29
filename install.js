@@ -145,6 +145,18 @@
       const registration = await navigator.serviceWorker.ready;
       const worker = navigator.serviceWorker.controller || registration.active;
       if (!worker) throw new Error("خدمة التحميل لم تبدأ بعد. حدّث الصفحة وجرب مرة أخرى.");
+
+      // تجهيز كل صلوات الأجبية (وليس الساعة المفتوحة فقط) داخل كاش الخدمة.
+      progressText.textContent = "جاري حفظ صلوات الأجبية على الجهاز...";
+      const { supabase } = await import("./supabase.js");
+      const { data: hours, error: hoursError } = await supabase.from("agpeya_hours")
+        .select("id,code,title,description,sort_order").neq("code","veil").order("sort_order");
+      if (hoursError) throw new Error("تعذر تجهيز الأجبية: " + hoursError.message);
+      for (const hour of (hours || [])) {
+        const { error } = await supabase.from("agpeya_sections")
+          .select("id,title,content,sort_order,section_type").eq("hour_id",hour.id).order("sort_order");
+        if (error) throw new Error("تعذر حفظ " + hour.title + ": " + error.message);
+      }
       worker.postMessage({ type: "DOWNLOAD_OFFLINE_VERSION" });
     } catch (error) {
       offlineDownloadRunning = false;
