@@ -1,13 +1,43 @@
 
-const CACHE_NAME = "shababna-app-v3";
+const CACHE_NAME = "shababna-app-v4";
 
 const APP_FILES = [
   "./",
   "./index.html",
   "./account.html",
+  "./admin.html",
+  "./servant.html",
+  "./dashboard.html",
+  "./profile.html",
+  "./activity-log.html",
+  "./admin-members.html",
+  "./servant-members.html",
+  "./members.html",
+  "./member-details.html",
+  "./attendance.html",
+  "./points.html",
+  "./lessons.html",
+  "./quizzes.html",
+  "./quiz-manage.html",
+  "./essay-review.html",
+  "./exam-review.html",
+  "./questions.html",
+  "./goals.html",
+  "./goals-manage.html",
+  "./goal-reviews.html",
+  "./events.html",
+  "./trip.html",
   "./bible.html",
+  "./agpeya.html",
+  "./spiritual-journal.html",
+  "./notifications.html",
+  "./offline.html",
   "./manifest.json",
   "./install.js",
+  "./theme.js",
+  "./theme.css",
+  "./style.css",
+  "./supabase.js",
   "./shababna-icon-192.png",
   "./shababna-icon-512.png",
   "./shababna-icon-180.png"
@@ -145,45 +175,48 @@ self.addEventListener("notificationclick", event => {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-
-  // لا نتدخل في طلبات Supabase أو المواقع الخارجية
+  // لا نخزن طلبات Supabase أو أي بيانات خاصة أو API.
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes("/rest/") || url.pathname.includes("/auth/")) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put(request, copy)
-          );
-          return response;
-        })
-        .catch(async () => {
-          return await caches.match(request) ||
-                 await caches.match("./index.html");
-        })
-    );
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (_) {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        return (await caches.match("./offline.html")) ||
+          new Response("أنت غير متصل بالإنترنت. افتح الصفحات التي سبق تحميلها.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" }
+          });
+      }
+    })());
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-
-      return fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put(request, copy)
-          );
-        }
-        return response;
-      });
-    })
-  );
+  // ملفات الموقع والكتاب المقدس: Cache First مع حفظ أي ملف تمت زيارته.
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response && response.ok && response.type === "basic") {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch (_) {
+      return new Response("", { status: 503, statusText: "Offline" });
+    }
+  })());
 });
