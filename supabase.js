@@ -31,6 +31,13 @@ export async function logUserEvent(action, details = {}) {
 
 // سجل زيارة الصفحات للمستخدمين المسجلين فقط.
 // لا يتم تخزين query strings أو أي بيانات شخصية من الرابط.
+// سجّل الخروج قبل إنهاء الجلسة حتى يظل actor_id متاحًا.
+const originalSignOut = supabase.auth.signOut.bind(supabase.auth);
+supabase.auth.signOut = async (...args) => {
+  await logUserEvent("LOGOUT");
+  return originalSignOut(...args);
+};
+
 export const pageViewLogged = (async () => {
   try {
     const { data: { user }, error } = await supabase.auth.getUser();
