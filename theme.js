@@ -19,7 +19,8 @@
      if(source){
        let img=target.querySelector('img');
        if(!img){img=document.createElement('img');img.alt='';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';target.replaceChildren(img)}
-       if(img.src!==source.src)img.src=source.src;
+       if(img.getAttribute('src')!==source.getAttribute('src'))img.src=source.src;
+       img.onerror=()=>{target.replaceChildren(document.createTextNode(initials()))};
      }else if(!target.querySelector('img')&&target.textContent!==initials())target.textContent=initials();
    }
    const b=document.querySelector('.youth-theme');if(b&&b.dataset.mode!==mode){b.innerHTML=mode==='dark'?'☀️ <span>الوضع الفاتح</span>':'🌙 <span>الوضع الداكن</span>';b.dataset.mode=mode;}
