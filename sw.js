@@ -251,12 +251,13 @@ self.addEventListener("fetch", event => {
   if (isAgpeyaPublicData) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
+      const cacheKey = new Request(url.href, { method: "GET" });
       try {
         const response = await fetch(request);
-        if (response && response.ok && response.type !== "opaque") await cache.put(request, response.clone());
+        if (response && response.ok && response.type !== "opaque") await cache.put(cacheKey, response.clone());
         return response;
       } catch (_) {
-        const saved = await cache.match(request);
+        const saved = await cache.match(cacheKey);
         if (saved) return saved;
         return new Response(JSON.stringify({ message: "محتوى الأجبية غير محفوظ على هذا الجهاز بعد." }), {
           status: 503, headers: { "Content-Type": "application/json; charset=utf-8" }
