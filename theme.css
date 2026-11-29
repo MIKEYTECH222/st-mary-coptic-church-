@@ -110,15 +110,8 @@ header h2{font-size:clamp(17px,2vw,22px)}
 @media(max-width:680px){.youth-globalbar{grid-template-columns:auto 1fr auto!important;gap:7px!important;min-height:62px!important;padding:7px 9px!important}.youth-brand{font-size:11px;max-width:42vw}.youth-global-actions{gap:5px}.youth-global-actions button,.youth-global-actions .youth-logout{padding:8px 9px!important;font-size:11px}.youth-account,.youth-avatar{width:38px;height:38px}.youth-global-actions .youth-logout{font-size:0!important}.youth-global-actions .youth-logout:after{content:"خروج";font-size:11px}}
 
 
-/* Keep the unified site bar and restore each page's own headline below it. */
-body>header:not(.youth-globalbar){
- display:flex!important;
- position:relative!important;
- top:auto!important;
- z-index:4!important;
- visibility:visible!important;
- opacity:1!important;
-}
+/* Keep the single unified top headline; hide duplicate legacy page headers. */
+body>header:not(.youth-globalbar){display:none!important}
 
 
 /* Match the admin dashboard card hover animation on servant and member dashboards */
