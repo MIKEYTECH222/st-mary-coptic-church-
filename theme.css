@@ -470,3 +470,22 @@ html[data-theme="light"] body.admin-dashboard .card:hover,html[data-theme="light
 @media(max-width:700px){.youth-globalbar{min-height:58px!important;padding:7px 9px!important;gap:7px!important}.youth-home{gap:7px!important;font-size:11px!important}.youth-home img{width:34px!important;height:34px!important;flex-basis:34px!important}.youth-home span{max-width:30vw!important}.youth-account,.youth-avatar{width:38px!important;height:38px!important;flex-basis:38px!important}.youth-global-actions{gap:4px!important}.youth-global-actions button{padding:7px 8px!important;font-size:10px!important}.youth-dock{bottom:8px!important;gap:4px!important;padding:7px!important;border-radius:18px!important}.youth-dock-item{width:37px!important;height:39px!important;flex-basis:37px!important;font-size:19px!important}.dock-tip{display:none!important}body{padding-bottom:70px!important}}
 @media(max-width:390px){.youth-home span{display:none!important}.youth-global-actions button span{display:none!important}.youth-dock{gap:2px!important}.youth-dock-item{width:34px!important;height:37px!important;flex-basis:34px!important}}
 @media(prefers-reduced-motion:reduce){.youth-dock-item,.youth-dock-item:hover{transition:none!important;transform:none!important}}
+
+
+/* Bible text selection: high-contrast inverted highlight */
+#verses ::selection,
+#verses::selection,
+#verses *::selection{
+  background:#171923!important;
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+  text-shadow:none!important;
+}
+html[data-theme="dark"] #verses ::selection,
+html[data-theme="dark"] #verses::selection,
+html[data-theme="dark"] #verses *::selection{
+  background:#ffffff!important;
+  color:#101321!important;
+  -webkit-text-fill-color:#101321!important;
+}
+#verses .verse{user-select:text;-webkit-user-select:text}
