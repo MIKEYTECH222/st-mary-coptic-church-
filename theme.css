@@ -136,3 +136,38 @@ html[data-theme="light"] .member-dashboard .item:hover{
  .servant-dashboard .item,.member-dashboard .item{transition:none!important}
  .servant-dashboard .item:hover,.member-dashboard .item:hover{transform:none!important}
 }
+
+
+/* Identical dashboard cards and hover motion across admin, servant and member pages */
+body.admin-dashboard .card,
+body.servant-dashboard .item,
+body.member-dashboard .item{
+  transition:transform .25s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease!important;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  transform-origin:center;
+}
+body.admin-dashboard .card:hover,
+body.servant-dashboard .item:hover,
+body.member-dashboard .item:hover{
+  transform:translateY(-7px) scale(1.025)!important;
+  border-color:#8795ff!important;
+  background:rgba(43,54,88,.95)!important;
+  box-shadow:0 18px 38px rgba(0,0,0,.32)!important;
+  z-index:2;
+}
+html[data-theme="light"] body.admin-dashboard .card:hover,
+html[data-theme="light"] body.servant-dashboard .item:hover,
+html[data-theme="light"] body.member-dashboard .item:hover{
+  background:#f0efff!important;
+  border-color:#6256c8!important;
+  box-shadow:0 18px 38px rgba(57,52,125,.20)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body.admin-dashboard .card,
+  body.servant-dashboard .item,
+  body.member-dashboard .item{transition:none!important}
+  body.admin-dashboard .card:hover,
+  body.servant-dashboard .item:hover,
+  body.member-dashboard .item:hover{transform:none!important}
+}
