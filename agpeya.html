@@ -102,7 +102,12 @@ async function checkAccess(){
   }
   const {data:p,error:pe}=await supabase.from("profiles")
     .select("role,approval_status").eq("id",user.id).maybeSingle();
-  if(pe || !p || (p.role!=="admin" && p.approval_status!=="approved")){
+  if(pe || !p){
+    if(localStorage.getItem("shababna:agpeya-approved:"+user.id)==="1") return true;
+    $("status").textContent="تعذر التحقق من اعتماد الحساب. اتصل بالإنترنت مرة واحدة أولًا.";
+    return false;
+  }
+  if(p.role!=="admin" && p.approval_status!=="approved"){
     $("status").textContent="الحساب غير معتمد.";
     return false;
   }
