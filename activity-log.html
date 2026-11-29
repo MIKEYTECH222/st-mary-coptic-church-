@@ -17,7 +17,8 @@ async function load(){
  if(authError||!user){location.replace("account.html");return;}
  const {data:p,error:pe}=await supabase.from("profiles").select("role,approval_status").eq("id",user.id).maybeSingle();
  if(pe||!p||p.role!=="admin"||p.approval_status!=="approved"){location.replace("dashboard.html");return;}
- await pageViewLogged;\n const box=$("list");box.replaceChildren();$("message").textContent="جاري تحميل السجل...";
+ await pageViewLogged;
+ const box=$("list");box.replaceChildren();$("message").textContent="جاري تحميل السجل...";
  let q=supabase.from("activity_logs").select("id,actor_id,action,table_name,record_id,old_data,new_data,created_at").order("created_at",{ascending:false}).limit(500);
  const table=$("tableFilter").value;if(table)q=q.eq("table_name",table);
  const {data,error}=await q;
