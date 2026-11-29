@@ -95,37 +95,6 @@ html[data-theme="light"] .youth-dock{background:rgba(255,255,255,.84);border-col
 html[data-theme="light"] .dock-tip{background:#252b46;color:#fff}
 @media(max-width:600px){.youth-globalbar{min-height:60px;padding:8px 12px}.youth-account-label{display:none}.youth-global-actions button{padding:9px 11px;font-size:12px}.youth-dock{bottom:10px;gap:5px;padding:8px;border-radius:20px;max-width:calc(100vw - 18px)}.youth-dock-item{width:40px;height:42px;font-size:22px}}
 
-/* Keep legacy page headers below the new global control bar */
-body>header{position:relative!important;top:auto!important;z-index:2}
-
-
-/* Final unified UI: no field/pitch visuals, no dock, animated dashboard tiles */
-html,body{background-image:none!important}
-body:before,body:after{display:none!important;content:none!important;background:none!important}
-.youth-dock,.youth-dock-item,.dock-tip{display:none!important}
-.youth-theme-toggle{display:none!important}
-:root{--tile-motion:cubic-bezier(.2,.75,.25,1)}
-html[data-theme="dark"] body{background:#0b1020!important;color:#f3f6ff!important}
-html[data-theme="light"] body{background:#f3f5fb!important;color:#20263a!important}
-html[data-theme="dark"] .item,html[data-theme="dark"] .card,html[data-theme="dark"] .panel,html[data-theme="dark"] .form-card,html[data-theme="dark"] .glass,html[data-theme="dark"] .stat,html[data-theme="dark"] .welcome{background:#151e32!important;color:#f3f6ff!important;border:1px solid rgba(164,181,226,.22)!important;box-shadow:0 12px 32px rgba(0,0,0,.22)!important}
-html[data-theme="light"] .item,html[data-theme="light"] .card,html[data-theme="light"] .panel,html[data-theme="light"] .form-card,html[data-theme="light"] .glass,html[data-theme="light"] .stat,html[data-theme="light"] .welcome{background:#fff!important;color:#20263a!important;border:1px solid rgba(73,78,125,.16)!important;box-shadow:0 12px 28px rgba(40,48,92,.14),0 3px 8px rgba(40,48,92,.08)!important}
-.item,.card,.section-links a,.stat{position:relative;isolation:isolate;transition:transform .32s var(--tile-motion),box-shadow .32s var(--tile-motion),border-color .32s ease,background .32s ease!important;animation:youthSoftEnter .42s ease both}
-.item:hover,.card:hover,.section-links a:hover,.stat:hover{transform:translateY(-7px) scale(1.018)!important;z-index:2}
-html[data-theme="dark"] .item:hover,html[data-theme="dark"] .card:hover,html[data-theme="dark"] .section-links a:hover,html[data-theme="dark"] .stat:hover{background:#202b49!important;border-color:#9b8cff!important;box-shadow:0 20px 42px rgba(0,0,0,.34),0 0 0 1px rgba(155,140,255,.16)!important}
-html[data-theme="light"] .item:hover,html[data-theme="light"] .card:hover,html[data-theme="light"] .section-links a:hover,html[data-theme="light"] .stat:hover{background:#fafaff!important;border-color:#8276e8!important;box-shadow:0 22px 46px rgba(57,52,125,.22),0 5px 13px rgba(57,52,125,.12)!important}
-html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3,html[data-theme="light"] h4,html[data-theme="light"] label,html[data-theme="light"] strong,html[data-theme="light"] .item h3,html[data-theme="light"] .card h3{color:#252943!important}
-html[data-theme="light"] p,html[data-theme="light"] small,html[data-theme="light"] .item p,html[data-theme="light"] .card p,html[data-theme="light"] .muted,html[data-theme="light"] .welcome p{color:#59627a!important}
-html[data-theme="light"] a:not(.youth-account):not(.profile-avatar-link){color:#5145b5}
-html[data-theme="light"] button,html[data-theme="light"] .btn,html[data-theme="light"] .button,html[data-theme="light"] input[type=submit]{background:#6256c8!important;color:#fff!important;border-color:#6256c8!important}
-html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff!important;color:#20263a!important;border:1px solid #cbd0e2!important;box-shadow:0 2px 7px rgba(40,48,92,.06)}
-html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder{color:#858da3!important;opacity:1}
-html[data-theme="light"] table,html[data-theme="light"] tr,html[data-theme="light"] td{color:#20263a}
-html[data-theme="light"] .profile-notice{background:#fff7e9!important;color:#563b13!important;box-shadow:0 12px 28px rgba(75,54,18,.16)!important}
-html[data-theme="light"] .profile-notice p{color:#70552e!important}
-html[data-theme="light"] .youth-globalbar{box-shadow:0 8px 30px rgba(45,52,92,.16),0 2px 8px rgba(45,52,92,.08)!important}
-.youth-globalbar{position:sticky!important;top:0!important}
-@media(prefers-reduced-motion:reduce){.item,.card,.section-links a,.stat{animation:none!important;transition:none!important}}
-
 
 /* Header refinement: account avatar, church identity, logout and controls in one top line */
 .youth-globalbar{display:grid!important;grid-template-columns:auto minmax(150px,1fr) auto!important;align-items:center!important;gap:clamp(10px,2vw,26px)!important;direction:rtl!important;padding:9px clamp(12px,3vw,36px)!important;min-height:72px!important}
@@ -139,13 +108,7 @@ html[data-theme="dark"] .youth-global-actions .youth-logout{background:#4b2435!i
 .youth-global-actions button{white-space:nowrap}
 header h2{font-size:clamp(17px,2vw,22px)}
 @media(max-width:680px){.youth-globalbar{grid-template-columns:auto 1fr auto!important;gap:7px!important;min-height:62px!important;padding:7px 9px!important}.youth-brand{font-size:11px;max-width:42vw}.youth-global-actions{gap:5px}.youth-global-actions button,.youth-global-actions .youth-logout{padding:8px 9px!important;font-size:11px}.youth-account,.youth-avatar{width:38px;height:38px}.youth-global-actions .youth-logout{font-size:0!important}.youth-global-actions .youth-logout:after{content:"خروج";font-size:11px}}
-/* More fluid, less abrupt card animation */
-:root{--tile-motion:cubic-bezier(.22,.68,.2,1)}
-.item,.card,.panel,.form-card,.glass,.stat,.section-links a{transition:transform .48s cubic-bezier(.22,.68,.2,1),box-shadow .48s cubic-bezier(.22,.68,.2,1),border-color .4s ease,background-color .4s ease!important}
-.item:hover,.card:hover,.section-links a:hover,.stat:hover{transform:translateY(-5px) scale(1.012)!important}
-@keyframes youthSoftEnter{0%{opacity:0;transform:translateY(12px) scale(.99)}100%{opacity:1;transform:translateY(0) scale(1)}}
-html[dir="ltr"] .youth-globalbar{direction:ltr!important}
 
 
-/* Keep a single top headline: hide legacy per-page header bars. */
+/* Keep the single unified top headline; hide duplicate legacy page headers. */
 body>header:not(.youth-globalbar){display:none!important}
