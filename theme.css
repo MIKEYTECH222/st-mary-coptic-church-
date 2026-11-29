@@ -145,3 +145,7 @@ header h2{font-size:clamp(17px,2vw,22px)}
 .item:hover,.card:hover,.section-links a:hover,.stat:hover{transform:translateY(-5px) scale(1.012)!important}
 @keyframes youthSoftEnter{0%{opacity:0;transform:translateY(12px) scale(.99)}100%{opacity:1;transform:translateY(0) scale(1)}}
 html[dir="ltr"] .youth-globalbar{direction:ltr!important}
+
+
+/* Keep a single top headline: hide legacy per-page header bars. */
+body>header:not(.youth-globalbar){display:none!important}
