@@ -207,3 +207,84 @@ button,.btn,.button,input,select,textarea{font-size:13px}
 .avatar-upload-panel img{width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid var(--ui-primary);background:var(--ui-surface)}
 .avatar-upload-panel .avatar-help{flex:1;min-width:180px;color:var(--ui-muted);font-size:12px;line-height:1.7}
 .avatar-upload-panel input[type=file]{max-width:220px;font-size:12px}
+
+
+/* === One consistent dashboard design: admin, servant and member === */
+html[data-theme="dark"] body.admin-dashboard,
+html[data-theme="dark"] body.servant-dashboard,
+html[data-theme="dark"] body.member-dashboard{
+ background:radial-gradient(ellipse at 10% 0%,#25234b 0%,transparent 42%),radial-gradient(ellipse at 90% 18%,#172b4d 0%,transparent 38%),#0b1020!important;
+ color:#f3f6ff!important;
+}
+html[data-theme="light"] body.admin-dashboard,
+html[data-theme="light"] body.servant-dashboard,
+html[data-theme="light"] body.member-dashboard{
+ background:radial-gradient(ellipse at 10% 0%,#e4e8ff 0%,transparent 42%),radial-gradient(ellipse at 90% 15%,#e4f0ff 0%,transparent 38%),#f3f5fb!important;
+ color:#20263a!important;
+}
+body.admin-dashboard main,body.servant-dashboard main,body.member-dashboard main{
+ width:min(1100px,calc(100% - 30px))!important;margin:30px auto!important;
+}
+body.admin-dashboard .welcome,body.servant-dashboard .welcome,body.member-dashboard .welcome{
+ padding:28px!important;border-radius:24px!important;margin-bottom:25px!important;
+ background:linear-gradient(125deg,rgba(91,78,165,.55),rgba(25,39,67,.92))!important;
+ border:1px solid rgba(164,181,226,.2)!important;color:#f3f6ff!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.12)!important;
+}
+body.admin-dashboard .grid,body.servant-dashboard .grid,body.member-dashboard .grid{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;gap:17px!important;
+}
+body.admin-dashboard .card,body.servant-dashboard .item,body.member-dashboard .item{
+ display:block!important;min-width:0!important;min-height:155px!important;padding:22px!important;
+ border:1px solid rgba(164,181,226,.18)!important;border-radius:19px!important;
+ background:rgba(21,30,50,.88)!important;color:#f3f6ff!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.16)!important;
+ transition:transform .25s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease!important;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+body.admin-dashboard .card:hover,body.servant-dashboard .item:hover,body.member-dashboard .item:hover{
+ transform:translateY(-7px) scale(1.025)!important;border-color:#8795ff!important;
+ background:rgba(43,54,88,.95)!important;box-shadow:0 18px 38px rgba(0,0,0,.32)!important;z-index:2;
+}
+body.admin-dashboard .card h3,body.servant-dashboard .item h3,body.member-dashboard .item h3{color:#b7c4ff!important;font-size:16px!important}
+body.admin-dashboard .card p,body.servant-dashboard .item p,body.member-dashboard .item p{color:#aab6cf!important;font-size:13px!important;line-height:1.8!important}
+body.admin-dashboard .emoji,body.servant-dashboard .emoji,body.member-dashboard .emoji{font-size:28px!important;margin-bottom:12px!important}
+html[data-theme="light"] body.admin-dashboard .welcome,
+html[data-theme="light"] body.servant-dashboard .welcome,
+html[data-theme="light"] body.member-dashboard .welcome{
+ background:linear-gradient(125deg,#e7e5ff,#e4efff)!important;border-color:rgba(98,86,200,.18)!important;color:#20263a!important;box-shadow:0 12px 32px rgba(57,52,125,.12)!important;
+}
+html[data-theme="light"] body.admin-dashboard .card,
+html[data-theme="light"] body.servant-dashboard .item,
+html[data-theme="light"] body.member-dashboard .item{
+ background:#fff!important;color:#20263a!important;border-color:rgba(65,78,115,.16)!important;box-shadow:0 12px 30px rgba(43,52,91,.10)!important;
+}
+html[data-theme="light"] body.admin-dashboard .card:hover,
+html[data-theme="light"] body.servant-dashboard .item:hover,
+html[data-theme="light"] body.member-dashboard .item:hover{
+ background:#f0efff!important;border-color:#6256c8!important;box-shadow:0 18px 38px rgba(57,52,125,.20)!important;
+}
+html[data-theme="light"] body.admin-dashboard .card h3,
+html[data-theme="light"] body.servant-dashboard .item h3,
+html[data-theme="light"] body.member-dashboard .item h3{color:#5145a8!important}
+html[data-theme="light"] body.admin-dashboard .card p,
+html[data-theme="light"] body.servant-dashboard .item p,
+html[data-theme="light"] body.member-dashboard .item p{color:#68718a!important}
+html[data-theme="light"] body.admin-dashboard #status,
+html[data-theme="light"] body.servant-dashboard #status,
+html[data-theme="light"] body.member-dashboard #status{color:#68718a!important;background:#fff!important}
+html[data-theme="light"] body.admin-dashboard .section-title,
+html[data-theme="light"] body.servant-dashboard .section-title,
+html[data-theme="light"] body.member-dashboard .section-title{color:#5145a8!important}
+html[data-theme="light"] body.admin-dashboard button,
+html[data-theme="light"] body.servant-dashboard button,
+html[data-theme="light"] body.member-dashboard button{background:#6256c8!important;color:#fff!important;border-color:#6256c8!important}
+html[data-theme="light"] body.admin-dashboard .card a{background:#eeecff!important;color:#5145a8!important;border-color:#d5d0ff!important}
+@media(max-width:550px){body.admin-dashboard main,body.servant-dashboard main,body.member-dashboard main{margin-top:18px!important}.admin-dashboard .welcome,.servant-dashboard .welcome,.member-dashboard .welcome{padding:20px!important}.admin-dashboard .grid,.servant-dashboard .grid,.member-dashboard .grid{grid-template-columns:1fr!important}.admin-dashboard .card,.servant-dashboard .item,.member-dashboard .item{min-height:auto!important}}
+/* Profile page and other light-mode legacy inline styles */
+html[data-theme="light"] body:not(.admin-dashboard):not(.servant-dashboard):not(.member-dashboard){background:var(--ui-bg)!important;color:var(--ui-text)!important}
+html[data-theme="light"] .card,html[data-theme="light"] .member,html[data-theme="light"] .panel{background:#fff!important;color:#20263a!important;border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)!important}
+html[data-theme="light"] .profile-edit-grid label,html[data-theme="light"] .intro{color:#39415a!important}
+html[data-theme="light"] #status{color:#39415a!important}
+.profile-avatar-link img,.role-avatar img,.youth-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-avatar-link span,.role-avatar span{font-weight:800;letter-spacing:.3px}
