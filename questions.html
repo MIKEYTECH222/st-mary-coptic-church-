@@ -44,5 +44,5 @@ function render(){
 }
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");filter=b.dataset.filter;render()});
 $("refresh").onclick=load;$("logout").onclick=async()=>{await supabase.auth.signOut();location.replace("account.html")};await init();
-</script><script src="./install.js"></script>  <script src="./theme.js?v=9"></script>
+</script><script src="./install.js"></script>  <script src="./theme.js?v=10"></script>
 </body></html>
