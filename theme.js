@@ -120,4 +120,34 @@
  };
  applyTheme();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBar,{once:true});else addBar();
+
+ /* First-visit welcome tour: shared for new and existing accounts */
+ const tourKey='shababna-welcome-tour-v1';
+ const addWelcomeTour=()=>{
+  const page=(location.pathname.split('/').pop()||'').toLowerCase();
+  if(['index.html','account.html','offline.html'].includes(page))return;
+  try{if(localStorage.getItem(tourKey)==='done')return}catch(e){}
+  if(document.querySelector('.shababna-tour'))return;
+  const steps=[
+   {icon:'👋',title:'أهلاً بيك في شبابنا',body:'دي مساحة خدمة الشباب، تجمع كل احتياجاتك وأنشطة الخدمة في مكان واحد. خلينا ناخد جولة سريعة تعرفك على أهم الحاجات.'},
+   {icon:'🏠',title:'الصفحة الرئيسية',body:'من الصفحة الرئيسية تقدر تتابع ملخص حسابك، آخر الأخبار والأنشطة، والاختصارات المتاحة حسب نوع حسابك.'},
+   {icon:'🧭',title:'التنقل السريع',body:'الشريط اللي تحت بيوصلك بسرعة لأهم صفحاتك. تقدر تضغط على ⚙️ وتختار الاختصارات اللي تحب تظهر فيه.'},
+   {icon:'👤',title:'حسابك الشخصي',body:'من أيقونة الحساب أعلى الصفحة تقدر تفتح بروفايلك، تكمل بياناتك، وتراجع معلوماتك وصورتك الشخصية.'},
+   {icon:'📖',title:'الكتاب المقدس والأجبية',body:'اقرأ الكتاب المقدس أو صلوات الأجبية من الموقع، وتقدر تستفيد من نسخة الأوفلاين بعد تجهيزها وأنت متصل بالإنترنت.'},
+   {icon:'✨',title:'أنشطة الخدمة',body:'حسب صلاحيات حسابك، هتلاقي الدروس، الأهداف، الامتحانات، النقاط، الحضور، الرحلات، الأسئلة والإشعارات. كل حساب بيظهر له الأدوات المناسبة لدوره.'},
+   {icon:'⬇️',title:'نسخة أوفلاين',body:'استخدم زر «نسخة أوفلاين» لتحميل الصفحات والمواد المتاحة مسبقًا على جهازك. التحميل بيحتاج إنترنت، وبعدها تقدر تفتح المحتوى المدعوم بدون اتصال.'}
+  ];
+  let current=0;
+  const overlay=document.createElement('div');overlay.className='shababna-tour';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','شرح الموقع');
+  overlay.innerHTML='<div class="shababna-tour-card"><button class="shababna-tour-close" type="button" aria-label="إغلاق">×</button><div class="shababna-tour-icon"></div><div class="shababna-tour-progress"></div><h2 class="shababna-tour-title"></h2><p class="shababna-tour-body"></p><div class="shababna-tour-actions"><button type="button" class="shababna-tour-skip">تخطي الجولة</button><button type="button" class="shababna-tour-next">التالي ←</button></div></div>';
+  const style=document.createElement('style');style.textContent='.shababna-tour{position:fixed;inset:0;z-index:1000000;background:rgba(3,6,15,.72);backdrop-filter:blur(12px);display:grid;place-items:center;padding:18px;font-family:Arial,sans-serif}.shababna-tour-card{position:relative;width:min(100%,480px);padding:30px 24px 22px;border-radius:26px;border:1px solid rgba(160,174,220,.25);background:linear-gradient(145deg,#19243d,#101728);color:#f5f7ff;box-shadow:0 28px 90px rgba(0,0,0,.45);text-align:center}.shababna-tour-close{position:absolute;top:12px;left:12px;border:0;background:transparent!important;color:#cbd5ee!important;font-size:27px;cursor:pointer}.shababna-tour-icon{font-size:54px;margin:6px 0 16px}.shababna-tour-progress{height:5px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-bottom:20px}.shababna-tour-progress:after{content:"";display:block;height:100%;width:var(--tour-progress,14%);border-radius:99px;background:linear-gradient(90deg,#8e83f4,#63b5ff);transition:width .25s}.shababna-tour-title{font-size:22px;margin:0 0 12px;color:#fff}.shababna-tour-body{min-height:90px;line-height:1.9;color:#c6d0e7;font-size:15px;margin:0 0 22px}.shababna-tour-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}.shababna-tour-actions button{border-radius:13px;padding:11px 16px;border:1px solid rgba(160,174,220,.22);cursor:pointer;font-weight:700}.shababna-tour-skip{background:transparent!important;color:#b9c5df!important}.shababna-tour-next{background:#6558cb!important;color:white!important;min-width:115px}.shababna-tour-next:hover{filter:brightness(1.12)}html[data-theme="light"] .shababna-tour-card{background:linear-gradient(145deg,#fff,#f0f3ff);color:#20263a;border-color:rgba(70,80,130,.2)}html[data-theme="light"] .shababna-tour-title{color:#20263a}html[data-theme="light"] .shababna-tour-body{color:#5d6680}html[data-theme="light"] .shababna-tour-close{color:#46516e!important}@media(max-width:480px){.shababna-tour-card{padding:27px 18px 19px}.shababna-tour-title{font-size:20px}.shababna-tour-body{min-height:115px;font-size:14px}}';
+  document.head.append(style);document.body.append(overlay);
+  const icon=$('.shababna-tour-icon',overlay),progress=$('.shababna-tour-progress',overlay),title=$('.shababna-tour-title',overlay),body=$('.shababna-tour-body',overlay),next=$('.shababna-tour-next',overlay);
+  const finish=()=>{try{localStorage.setItem(tourKey,'done')}catch(e){}overlay.remove();style.remove()};
+  const render=()=>{const s=steps[current];icon.textContent=s.icon;title.textContent=s.title;body.textContent=s.body;progress.style.setProperty('--tour-progress',((current+1)/steps.length*100)+'%');next.textContent=current===steps.length-1?'ابدأ استخدام الموقع ✓':'التالي ←'};
+  next.addEventListener('click',()=>{if(current>=steps.length-1){finish();return}current++;render()});
+  $('.shababna-tour-skip',overlay).addEventListener('click',finish);$('.shababna-tour-close',overlay).addEventListener('click',finish);
+  render();
+ };
+ setTimeout(addWelcomeTour,900);
 })();
