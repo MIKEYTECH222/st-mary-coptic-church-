@@ -766,26 +766,3 @@ button.demo-danger:hover {
   margin-top: -6px;
   margin-bottom: 14px;
 }
-
-/* شبابنا • لمسة ملعب */
-:root{--pitch:#0a241b;--field:#123b2b;--accent:#a6f05d;--primary:#77d24a;--surface:#12281f;--surface-2:#183529;--border:#28533d;--text:#f4fff7;--muted:#b7d2c0}
-body{background:radial-gradient(ellipse at 50% -10%,#1c593a 0,transparent 44%),radial-gradient(ellipse at 90% 70%,#123728 0,transparent 40%),linear-gradient(145deg,#07140f,#0b2117 58%,#06130d)!important;color:#f4fff7!important}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:linear-gradient(90deg,transparent 49.8%,#c8ffd8 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#c8ffd8 50%,transparent 50.2%);background-size:100% 100%;z-index:0}
-header,nav,.topbar{background:rgba(5,19,13,.9)!important;border-color:#28533d!important;backdrop-filter:blur(18px)}
-button,.btn,input[type=submit],a.button{background:linear-gradient(135deg,#8ee34e,#4cae32)!important;color:#082012!important;border:1px solid #b5f37b!important;border-radius:13px!important;font-weight:800!important}
-.card,.item,.welcome,.panel,.auth-container,.account-container,.quiz-question-card{background:linear-gradient(145deg,rgba(20,53,36,.93),rgba(10,31,21,.92))!important;border-color:#2a6142!important;box-shadow:0 12px 32px #0003}
-.card:hover,.item:hover{border-color:#9ce85b!important;box-shadow:0 14px 35px #0005,0 0 0 1px #9ce85b22!important}
-h1,h2,h3,.section-title{color:#e6ffda!important}
-.emoji,.icon,.badge{filter:drop-shadow(0 2px 3px #0003)}
-.profile-avatar-link{border-color:#9ce85b!important;background:linear-gradient(135deg,#376d45,#163c28)!important}
-.profile-notice{background:linear-gradient(120deg,#284d2b,#1a3727)!important;border-color:#a6f05d88!important}
-
-/* Football pitch-inspired site-wide theme */
-:root{--bg:#07140e;--card:#123322;--surface:#123322;--surface-2:#1b3c29;--border:#28543a;--text:#f3fff5;--muted:#b7d2c0;--accent:#9de657;--primary:#79d244}
-body{background:radial-gradient(ellipse at 50% -10%,#1d5a39 0,transparent 43%),radial-gradient(ellipse at 95% 85%,#133e2b 0,transparent 38%),linear-gradient(140deg,#06130d,#0b2116 60%,#05120b)!important;color:#f3fff5!important}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.04;background-image:linear-gradient(90deg,transparent 49.7%,#e7ffec 50%,transparent 50.3%),linear-gradient(transparent 49.7%,#e7ffec 50%,transparent 50.3%);z-index:0}
-header,nav,.topbar{background:rgba(4,17,11,.92)!important;border-color:#28543a!important;backdrop-filter:blur(18px)}
-button,.btn,input[type=submit],a.button{background:linear-gradient(135deg,#a2ed59,#55b73b)!important;color:#082012!important;border:1px solid #b7f579!important;border-radius:13px!important;font-weight:800!important}
-.card,.item,.welcome,.panel,.auth-container,.account-container,.quiz-question-card,.modal,.container-box{background:linear-gradient(145deg,rgba(20,53,36,.94),rgba(9,29,19,.94))!important;border-color:#2a6142!important;box-shadow:0 12px 32px #0003}
-.card:hover,.item:hover{border-color:#9ce85b!important;box-shadow:0 14px 35px #0005,0 0 0 1px #9ce85b22!important}
-h1,h2,h3,.section-title{color:#e6ffda!important}
