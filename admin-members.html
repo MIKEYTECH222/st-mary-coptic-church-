@@ -44,7 +44,7 @@ label{display:block;color:#c7d2e9;font-size:14px}
 <section id="list"></section>
 </main>
 <script type="module">
-import {supabase} from "./supabase.js";
+import { supabase, logUserEvent } from "./supabase.js";
 const $=id=>document.getElementById(id);
 let profiles=[],groups=[],busy=false,isSuperAdmin=false;
 const statusNames={pending:"معلق",approved:"مقبول",rejected:"مرفوض"};
@@ -108,7 +108,7 @@ function render(){
  say("تم تحميل الحسابات.");
 }
 $("filter").addEventListener("change",render);$("search").addEventListener("input",render);
-$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();location.replace("account.html");});
+$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT"); await supabase.auth.signOut();location.replace("account.html");});
 await init();
 </script>
 <script src="./install.js"></script>
