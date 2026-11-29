@@ -111,7 +111,7 @@
    document.body.prepend(bar);
   }
   const actions=$('.youth-global-actions',bar),logout=$('#logoutBtn')||$('#logout');
-  const replay=$('.youth-tour-replay',bar);if(replay&&!replay.dataset.bound){replay.dataset.bound='1';replay.addEventListener('click',()=>{try{localStorage.removeItem('shababna-welcome-tour-v2')}catch(e){};addWelcomeTour()})}
+  const replay=$('.youth-tour-replay',bar);if(replay&&!replay.dataset.bound){replay.dataset.bound='1';replay.addEventListener('click',()=>{try{localStorage.removeItem('shababna-welcome-tour-v3')}catch(e){};addWelcomeTour()})}
   if(replay){replay.style.cssText='padding:9px 12px;border-radius:999px;border:1px solid var(--ui-border);background:var(--ui-surface)!important;color:var(--ui-text)!important;font-weight:700;cursor:pointer;font-size:12px';}
   if(logout&&!bar.contains(logout)){logout.classList.add('youth-logout');actions.append(logout)}
   const theme=$('.youth-theme',bar),language=$('.youth-lang',bar);
@@ -124,7 +124,7 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBar,{once:true});else addBar();
 
  /* Interactive spotlight tour for first-time and existing visitors */
- const tourKey='shababna-welcome-tour-v2';
+ const tourKey='shababna-welcome-tour-v3';
  const addWelcomeTour=()=>{
   const page=(location.pathname.split('/').pop()||'').toLowerCase();
   if(['index.html','account.html','offline.html'].includes(page))return;
