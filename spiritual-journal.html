@@ -84,6 +84,6 @@ async function syncPending(){
 window.addEventListener("online",()=>{setTimeout(syncPending,1200);});
 
 $("save").onclick=saveDaily;
-window.addEventListener('online',syncPending);$("saveProfile").onclick=saveSpiritProfile;$("prev").onclick=()=>{selected=new Date(selected.getFullYear(),selected.getMonth()-1,1);loadMonth()};$("next").onclick=()=>{selected=new Date(selected.getFullYear(),selected.getMonth()+1,1);loadMonth()};$("reload").onclick=()=>{loadMonth();loadFasts();reminders()};await init();
+window.addEventListener('online',syncPending);$("saveProfile").onclick=saveSpiritProfile;$("prev").onclick=()=>{selected=new Date(selected.getFullYear(),selected.getMonth()-1,1);loadMonth()};$("next").onclick=()=>{selected=new Date(selected.getFullYear(),selected.getMonth()+1,1);loadMonth()};$("reload").onclick=()=>{loadMonth();loadFasts();reminders()};await init();if(navigator.onLine)await syncPending();
 </script><script src="./install.js"></script>  <script src="./theme.js?v=14"></script>
 </body></html>
