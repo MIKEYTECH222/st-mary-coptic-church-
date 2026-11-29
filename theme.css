@@ -20,3 +20,11 @@ html[data-theme="light"] .youth-theme-toggle{background:rgba(255,255,255,.94);co
 html,body,.panel,.form-card,.glass,.item,button,input,select,textarea{transition:background-color .28s ease,color .28s ease,border-color .28s ease,box-shadow .28s ease}
 @media(max-width:600px){.youth-theme-toggle{left:12px;bottom:12px;padding:11px 14px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Soft rounded components and subtle motion */
+.panel,.form-card,.glass,.item,.stat,.section-links a,.quiz-question-card,.quiz-review-attempt,.quiz-review-question{border-radius:22px;transition:transform .28s cubic-bezier(.2,.7,.2,1),border-color .28s ease,box-shadow .28s ease,background-color .28s ease}
+button,.btn,.button,input,select,textarea{border-radius:15px;transition:transform .2s ease,background-color .25s ease,border-color .25s ease,box-shadow .25s ease}
+button:active,.btn:active,.button:active{transform:scale(.97)}
+.panel:hover,.form-card:hover,.item:hover,.stat:hover{transform:translateY(-2px);box-shadow:var(--ui-shadow)}
+@keyframes youthSoftEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.panel,.form-card,.section-links a,.item,.stat{animation:youthSoftEnter .38s ease both}
