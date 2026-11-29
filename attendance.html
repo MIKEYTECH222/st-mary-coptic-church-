@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الحضور والغياب | شبابنا</title>
+<title>الحضور والغياب | كنيسة العذراء مريم والبابا كيرلس السادس – باغخان</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}
 header{padding:16px max(18px,calc((100% - 1000px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#11182a;border-bottom:1px solid #30394d}
@@ -20,7 +20,7 @@ button:disabled{opacity:.5}.primary{background:#23865b}
 #message{min-height:25px;color:#ffd36a}
 @media(max-width:650px){.person{grid-template-columns:1fr 1fr}.person>div:first-child{grid-column:1/-1}.person button{width:100%}}
 </style>
-  <link rel="stylesheet" href="./theme.css?v=3">
+  <link rel="stylesheet" href="./theme.css?v=4">
 </head>
 <body>
 <header><h2>📋 الحضور والغياب</h2><nav><a href="servant.html">لوحة الخادم</a> <button id="logout">خروج</button></nav></header>
@@ -152,6 +152,6 @@ $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();loc
 await init();
 </script>
 <script src="./install.js"></script>
-  <script src="./theme.js?v=4"></script>
+  <script src="./theme.js?v=5"></script>
 </body>
 </html>
