@@ -43,7 +43,7 @@ button:disabled{opacity:.5}
 </main>
 
 <script type="module">
-import { supabase } from "./supabase.js";
+import { supabase, logUserEvent } from "./supabase.js";
 
 const $ = id => document.getElementById(id);
 let user;
@@ -210,7 +210,7 @@ async function loadNotifications(){
 $("enableNotifications").addEventListener("click",enableMobileNotifications);
 
 $("logout").addEventListener("click",async()=>{
-  await supabase.auth.signOut();
+  await logUserEvent("LOGOUT"); await supabase.auth.signOut();
   location.replace("account.html");
 });
 
