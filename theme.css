@@ -503,3 +503,9 @@ html[data-theme="dark"] #verses *::selection{
 .youth-dock-option input{width:16px;height:16px;flex:0 0 16px;accent-color:#7164d7}
 .youth-dock-reset{display:block;width:100%;margin-top:13px;padding:10px 12px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-surface2)!important;color:var(--ui-text)!important;font-weight:800;cursor:pointer}
 @media(max-width:600px){.youth-dock-panel{bottom:72px;padding:13px}.youth-dock-options{gap:6px}.youth-dock-option{padding:9px;font-size:11px}.youth-dock{max-width:calc(100vw - 12px)!important;gap:3px!important}.youth-dock-item{flex:0 1 39px!important}}
+
+
+/* Final visibility override: the legacy theme rule hid the dock globally. */
+.youth-dock{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.youth-dock-panel{display:block}
+.youth-dock-panel[hidden]{display:none!important}
