@@ -270,7 +270,7 @@ async function init(){
   return;
  }
 
- $("servantName").textContent=p.full_name||"خادم";
+ $("servantName").textContent=p.full_name||"خادم";\n const avatar=$("roleAvatarImage"),fallback=$("roleAvatarFallback");const photo=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture;if(fallback)fallback.textContent=Array.from((p.full_name||"").trim()).slice(0,2).join("")||"👤";if(avatar&&photo){avatar.src=photo;avatar.style.display="block";if(fallback)fallback.style.display="none";}
 
  await loadUnreadNotifications(user.id);
  watchUnreadNotifications(user.id);
@@ -333,6 +333,6 @@ await init();
 </script>
 
 <script src="./install.js"></script>
-  <script src="./theme.js?v=5"></script>
+  <script src="./theme.js?v=6"></script>
 </body>
 </html>
