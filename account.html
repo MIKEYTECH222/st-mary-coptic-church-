@@ -61,5 +61,5 @@ $("loginForm").addEventListener("submit",async e=>{
 const {data:sessionData}=await supabase.auth.getSession();
 if(new URLSearchParams(location.search).get("logged_out")==="1")showMessage("تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مرة أخرى في أي وقت.","#4ade80");
 if(sessionData.session)checkProfile();
-</script><script src="./install.js"></script>  <script src="./theme.js?v=12"></script>
+</script><script src="./install.js"></script>  <script src="./theme.js?v=13"></script>
 </body></html>
