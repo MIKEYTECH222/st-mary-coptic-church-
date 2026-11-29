@@ -22,28 +22,77 @@
   }else if(image){image.remove();target.textContent=initials()}
   else if(target.textContent!==initials())target.textContent=initials();
  };
- const linksForPage=()=>{
-  const path=(location.pathname.split('/').pop()||'dashboard.html').toLowerCase();
-  const admin=document.body.classList.contains('admin-dashboard');
-  const servant=document.body.classList.contains('servant-dashboard');
-  const member=document.body.classList.contains('member-dashboard');
-  let links;
-  if(admin)links=[['🏠','الرئيسية','admin.html'],['👥','الأعضاء','admin-members.html'],['📋','الحضور','attendance.html'],['⭐','النقاط','points.html'],['📝','الامتحانات','quiz-manage.html'],['🚌','الرحلات','events.html'],['👤','حسابي','profile.html']];
-  else if(servant)links=[['🏠','الرئيسية','servant.html'],['👥','المخدومين','servant-members.html'],['📋','الحضور','attendance.html'],['📚','الدروس','lessons.html'],['📝','الامتحانات','quizzes.html'],['💬','الأسئلة','questions.html'],['👤','حسابي','profile.html']];
-  else if(member)links=[['🏠','الرئيسية','dashboard.html'],['✝️','الكتاب المقدس','bible.html'],['📖','الأجبية','agpeya.html'],['💬','الأسئلة','questions.html'],['🎯','الأهداف','goals.html'],['📝','الامتحانات','quizzes.html'],['🚌','الرحلات','events.html'],['👤','حسابي','profile.html']];
-  else links=[['🏠','الرئيسية','dashboard.html'],['✝️','الكتاب المقدس','bible.html'],['📖','الأجبية','agpeya.html'],['📚','الدروس','lessons.html'],['🚌','الرحلات','events.html'],['👤','حسابي','profile.html']];
-  return links.map(item=>({icon:item[0],label:item[1],href:item[2],active:item[2].split('/').pop()===path}));
+ const roleForPage=()=>{
+  const body=document.body;
+  if(body.classList.contains('admin-dashboard'))return 'admin';
+  if(body.classList.contains('servant-dashboard'))return 'servant';
+  if(body.classList.contains('member-dashboard'))return 'member';
+  try{const cached=localStorage.getItem('youth-user-role');if(['admin','servant','member'].includes(cached))return cached}catch(e){}
+  const path=(location.pathname.split('/').pop()||'').toLowerCase();
+  if(path.startsWith('admin-')||['admin.html','quiz-manage.html','activity-log.html','goal-reviews.html','goals-manage.html','member-details.html','points.html'].includes(path))return 'admin';
+  if(['servant.html','servant-members.html','attendance.html','lessons.html','essay-review.html','exam-review.html'].includes(path))return 'servant';
+  return 'member';
+ };
+ const dockCatalog={
+  admin:[
+   ['🏠','الرئيسية','admin.html'],['👥','إدارة الأعضاء','admin-members.html'],['🧑‍🤝‍🧑','المخدومون','servant-members.html'],['📋','الحضور','attendance.html'],['⭐','النقاط','points.html'],['📝','إدارة الامتحانات','quiz-manage.html'],['📚','الامتحانات','quizzes.html'],['✍️','تصحيح الامتحانات','essay-review.html'],['🚌','الرحلات','events.html'],['🎯','إدارة الأهداف','goals-manage.html'],['📖','الأهداف','goals.html'],['📘','الدروس','lessons.html'],['💬','الأسئلة','questions.html'],['✝️','الكتاب المقدس','bible.html'],['📖','الأجبية','agpeya.html'],['🔔','الإشعارات','notifications.html'],['👤','حسابي','profile.html']
+  ],
+  servant:[
+   ['🏠','الرئيسية','servant.html'],['👥','المخدومون','servant-members.html'],['📋','الحضور','attendance.html'],['📚','الدروس','lessons.html'],['📝','الامتحانات','quizzes.html'],['✍️','تصحيح الامتحانات','essay-review.html'],['💬','الأسئلة','questions.html'],['🎯','الأهداف','goals.html'],['✝️','الكتاب المقدس','bible.html'],['📖','الأجبية','agpeya.html'],['🚌','الرحلات','events.html'],['🔔','الإشعارات','notifications.html'],['👤','حسابي','profile.html']
+  ],
+  member:[
+   ['🏠','الرئيسية','dashboard.html'],['✝️','الكتاب المقدس','bible.html'],['📖','الأجبية','agpeya.html'],['🎯','الأهداف','goals.html'],['📝','الامتحانات','quizzes.html'],['💬','الأسئلة','questions.html'],['🚌','الرحلات','events.html'],['📔','نوّتي الروحية','spiritual-journal.html'],['🔔','الإشعارات','notifications.html'],['👤','حسابي','profile.html']
+  ]
+ };
+ const defaultDock={
+  admin:['admin.html','admin-members.html','attendance.html','points.html','quiz-manage.html','events.html','profile.html'],
+  servant:['servant.html','servant-members.html','attendance.html','lessons.html','quizzes.html','questions.html','profile.html'],
+  member:['dashboard.html','bible.html','agpeya.html','questions.html','goals.html','quizzes.html','events.html','profile.html']
+ };
+ const getDockLinks=role=>{
+  const catalog=dockCatalog[role]||dockCatalog.member,key='youth-dock-links-'+role;
+  let selected=defaultDock[role]||defaultDock.member;
+  try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(saved))selected=saved.filter(href=>catalog.some(item=>item[2]===href))}catch(e){}
+  const path=(location.pathname.split('/').pop()||'').toLowerCase();
+  if(!selected.length)selected=[...(defaultDock[role]||defaultDock.member)];
+  if(catalog.some(item=>item[2]===path)&&!selected.includes(path))selected.push(path);
+  return catalog.filter(item=>selected.includes(item[2])).map(item=>({icon:item[0],label:item[1],href:item[2],active:item[2]===path}));
  };
  const addDock=()=>{
   const page=(location.pathname.split('/').pop()||'').toLowerCase();
   if(page==='account.html'||page==='index.html'||$('.youth-dock'))return;
+  const role=roleForPage(),catalog=dockCatalog[role]||dockCatalog.member;
   const dock=document.createElement('nav');dock.className='youth-dock';dock.setAttribute('aria-label','التنقل السريع');
-  linksForPage().forEach(item=>{
-   const a=document.createElement('a');a.className='youth-dock-item';a.href=item.href;a.textContent=item.icon;a.setAttribute('aria-label',item.label);a.title=item.label;
-   if(item.active)a.setAttribute('aria-current','page');
-   const tip=document.createElement('span');tip.className='dock-tip';tip.textContent=item.label;a.append(tip);dock.append(a);
+  const render=()=>{
+   dock.querySelectorAll('.youth-dock-item').forEach(el=>el.remove());
+   getDockLinks(role).forEach(item=>{
+    const a=document.createElement('a');a.className='youth-dock-item';a.href=item.href;a.textContent=item.icon;a.setAttribute('aria-label',item.label);a.title=item.label;
+    if(item.active)a.setAttribute('aria-current','page');
+    const tip=document.createElement('span');tip.className='dock-tip';tip.textContent=item.label;a.append(tip);dock.insertBefore(a,customize);
+   });
+  };
+  const customize=document.createElement('button');customize.type='button';customize.className='youth-dock-item youth-dock-customize';customize.textContent='⚙️';customize.setAttribute('aria-label','تخصيص الاختصارات');customize.title='تخصيص الاختصارات';
+  const tip=document.createElement('span');tip.className='dock-tip';tip.textContent='تخصيص الاختصارات';customize.append(tip);
+  const panel=document.createElement('section');panel.className='youth-dock-panel';panel.hidden=true;panel.setAttribute('aria-label','تخصيص شريط الاختصارات');
+  const heading=document.createElement('div');heading.className='youth-dock-panel-heading';heading.textContent='اختار الاختصارات اللي تظهر في الشريط';
+  const list=document.createElement('div');list.className='youth-dock-options';
+  const save=(items)=>{try{localStorage.setItem('youth-dock-links-'+role,JSON.stringify(items))}catch(e){}};
+  catalog.forEach(item=>{
+   const label=document.createElement('label');label.className='youth-dock-option';
+   const check=document.createElement('input');check.type='checkbox';check.value=item[2];check.checked=getDockLinks(role).some(x=>x.href===item[2]);
+   check.addEventListener('change',()=>{
+    const current=getDockLinks(role).map(x=>x.href),next=check.checked?[...current,item[2]]:current.filter(h=>h!==item[2]);
+    if(!next.length){check.checked=true;return}
+    save([...new Set(next)]);render();
+   });
+   const name=document.createElement('span');name.textContent=item[0]+' '+item[1];label.append(check,name);list.append(label);
   });
-  document.body.append(dock);
+  const reset=document.createElement('button');reset.type='button';reset.className='youth-dock-reset';reset.textContent='استعادة الاختصارات الافتراضية';
+  reset.addEventListener('click',()=>{try{localStorage.removeItem('youth-dock-links-'+role)}catch(e){};panel.hidden=true;render();});
+  panel.append(heading,list,reset);
+  customize.addEventListener('click',()=>{panel.hidden=!panel.hidden});
+  document.addEventListener('click',event=>{if(!panel.contains(event.target)&&!customize.contains(event.target))panel.hidden=true});
+  dock.append(customize);document.body.append(dock,panel);render();
  };
  const paint=()=>{
   applyTheme();
