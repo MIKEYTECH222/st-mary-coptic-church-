@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مقترحات التطوير | شبابنا</title>
+<link rel="stylesheet" href="./theme.css?v=16">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0,#253864 0,transparent 38%),radial-gradient(ellipse at 90% 10%,#17433e 0,transparent 27%),var(--bg,#080b16);color:var(--text,#f4f6ff);font-family:Arial,Tahoma,sans-serif}
+main{width:min(1040px,calc(100% - 28px));margin:28px auto 90px}
+.hero{padding:26px;border:1px solid var(--border,rgba(150,170,255,.18));border-radius:24px;background:linear-gradient(125deg,rgba(49,67,130,.72),rgba(28,39,72,.58));box-shadow:0 18px 44px #0002;margin-bottom:20px}
+.hero h1{font-size:clamp(25px,4vw,34px);margin:0 0 10px}.hero p{margin:0;color:var(--muted,#aab4cc);line-height:1.9}
+.panel{padding:22px;border:1px solid var(--border,rgba(150,170,255,.18));border-radius:21px;background:var(--card,rgba(23,30,49,.84));backdrop-filter:blur(15px);margin:18px 0;box-shadow:0 14px 36px #0002}
+.panel h2{margin:0 0 8px;font-size:21px}.muted{color:var(--muted,#aab4cc);line-height:1.8;font-size:14px}
+.field{display:grid;gap:8px;margin:15px 0}.field label{font-weight:bold;color:var(--text,#f4f6ff)}
+input,select,textarea{width:100%;padding:13px 14px;border-radius:13px;border:1px solid var(--border,rgba(150,170,255,.2));background:rgba(5,10,23,.38);color:var(--text,#f4f6ff);font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#8795ff;box-shadow:0 0 0 3px #8795ff20}
+textarea{min-height:145px;resize:vertical;line-height:1.8}
+button{border:0;border-radius:13px;padding:12px 18px;background:linear-gradient(130deg,#6678d9,#4a5cab);color:#fff;font:inherit;font-weight:bold;cursor:pointer;transition:.2s}
+button:hover{filter:brightness(1.1);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
+.primary{display:flex;align-items:center;gap:9px}.message{display:none;padding:12px 14px;border-radius:12px;margin-top:13px;line-height:1.7}.message.show{display:block}.success{background:#1b68452b;border:1px solid #51c58a66;color:#8de0b1}.error{background:#8b30302b;border:1px solid #e06b6b77;color:#ffaaaa}
+.list{display:grid;gap:13px;margin-top:17px}.suggestion{border:1px solid var(--border,rgba(150,170,255,.16));border-radius:16px;padding:17px;background:rgba(6,12,27,.25);min-width:0}
+.suggestion-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.suggestion h3{font-size:17px;margin:0 0 8px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted,#aab4cc);display:flex;gap:9px;flex-wrap:wrap}
+.description{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;margin:14px 0;color:var(--text,#e9edff)}
+.status{display:inline-flex;padding:6px 10px;border-radius:999px;background:#7283a522;border:1px solid #7283a555;font-size:12px;white-space:nowrap;color:var(--text,#e9edff)}
+.status.new{background:#d9a44120;border-color:#d9a44166;color:#f2ce80}.status.reviewing{background:#637be522;border-color:#637be566;color:#b9c8ff}.status.implemented{background:#38a87520;border-color:#38a87566;color:#8ce0b5}.status.declined{background:#c75d5d20;border-color:#c75d5d66;color:#ffaaaa}
+.admin-tools{border-top:1px solid var(--border,rgba(150,170,255,.16));padding-top:13px;margin-top:12px;display:grid;grid-template-columns:minmax(0,180px) 1fr auto;gap:10px;align-items:end}
+.admin-tools label{font-size:12px;color:var(--muted,#aab4cc);display:grid;gap:6px}.admin-tools textarea{min-height:43px;height:43px}.admin-tools select{padding:10px}.admin-tools button{padding:10px 14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.stat{padding:9px 12px;border:1px solid var(--border,rgba(150,170,255,.16));border-radius:12px;font-size:13px;color:var(--muted,#aab4cc)}
+.empty{padding:22px;text-align:center;border:1px dashed var(--border,rgba(150,170,255,.25));border-radius:15px;color:var(--muted,#aab4cc);line-height:1.8}
+#pageStatus{margin-top:16px;color:var(--muted,#aab4cc);font-size:13px;line-height:1.7}
+html[data-theme="light"] .panel{background:rgba(255,255,255,.82);box-shadow:0 14px 34px #26345a12}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#f7f8ff;color:#20263a;border-color:#d9deef}
+html[data-theme="light"] .suggestion{background:#f7f8ff;border-color:#e0e5f3}
+html[data-theme="light"] .description{color:#343c52}
+@media(max-width:650px){main{margin:17px auto 100px}.hero{padding:20px}.panel{padding:17px}.admin-tools{grid-template-columns:1fr}.admin-tools textarea{height:75px}.suggestion{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<h1>💡 مقترحات التطوير</h1>
+<p>عندك فكرة تخلي الموقع أفضل؟ شاركنا اقتراحك. كل اقتراح بيوصل للإدارة مباشرة، وتقدر تتابع حالته من نفس الصفحة.</p>
+</section>
+
+<section class="panel">
+<h2>✍️ ابعت اقتراحك</h2>
+<p class="muted">اكتب الفكرة بشكل واضح، ووضح هتساعد المستخدمين إزاي. تقدر تقترح ميزة جديدة أو تحسين أو الإبلاغ عن مشكلة في الموقع.</p>
+<form id="suggestionForm">
+<div class="field"><label for="category">نوع الاقتراح</label><select id="category" required><option value="عام">عام</option><option value="إضافة ميزة جديدة">إضافة ميزة جديدة</option><option value="تحسين التصميم">تحسين التصميم</option><option value="إصلاح مشكلة">إصلاح مشكلة</option><option value="تطوير المحتوى">تطوير المحتوى</option><option value="أخرى">أخرى</option></select></div>
+<div class="field"><label for="title">عنوان الاقتراح</label><input id="title" maxlength="120" minlength="4" placeholder="مثلاً: إضافة خاصية البحث في الدروس" required></div>
+<div class="field"><label for="description">اشرح اقتراحك</label><textarea id="description" maxlength="3000" minlength="10" placeholder="اكتب الفكرة والتفاصيل أو المشكلة اللي حابب تتحل..." required></textarea></div>
+<button class="primary" id="submitBtn" type="submit">📨 إرسال الاقتراح</button>
+<div id="formMessage" class="message" role="status" aria-live="polite"></div>
+</form>
+</section>
+
+<section class="panel" id="mySuggestionsPanel">
+<h2>📌 اقتراحاتي</h2>
+<p class="muted">الاقتراحات اللي أرسلتها وحالتها الحالية.</p>
+<div id="mySuggestions" class="list"><div class="empty">جاري تحميل اقتراحاتك...</div></div>
+</section>
+
+<section class="panel" id="adminPanel" hidden>
+<h2>🛠️ كل مقترحات المستخدمين</h2>
+<p class="muted">القائمة دي ظاهرة للادمن فقط. تقدر تغيّر حالة كل اقتراح وتكتب ملاحظة أو رد للمستخدم.</p>
+<div id="adminStats" class="stats"></div>
+<div id="allSuggestions" class="list"><div class="empty">جاري تحميل المقترحات...</div></div>
+</section>
+
+<div id="pageStatus" role="status">جاري التحقق من الحساب...</div>
+</main>
+
+<script type="module">
+import { supabase } from "./supabase.js";
+
+const $=id=>document.getElementById(id);
+const labels={new:"جديد",reviewing:"قيد المراجعة",implemented:"تم التنفيذ",declined:"مؤجل / لن يتم التنفيذ"};
+const dateText=value=>{try{return new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})}catch(e){return value||""}};
+const showMessage=(message,kind)=>{const box=$("formMessage");box.textContent=message;box.className="message show "+kind};
+const make=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el};
+let currentUser=null,isAdmin=false,profileName="عضو";
+
+function suggestionCard(item,admin){
+ const card=make("article","suggestion");
+ const top=make("div","suggestion-head"),left=make("div","");
+ left.append(make("h3","",item.title),make("div","meta",(item.author_name||"عضو")+" · "+(item.category||"عام")+" · "+dateText(item.created_at)));
+ const badge=make("span","status "+item.status,labels[item.status]||item.status);
+ top.append(left,badge);card.append(top,make("p","description",item.description));
+ if(item.admin_reply)card.append(make("div","muted","رد الإدارة: "+item.admin_reply));
+ if(admin){
+  const tools=make("div","admin-tools"),statusWrap=make("label","","الحالة"),replyWrap=make("label","","رد أو ملاحظة للإدارة");
+  const status=document.createElement("select");
+  Object.keys(labels).forEach(key=>{const option=document.createElement("option");option.value=key;option.textContent=labels[key];status.append(option)});
+  status.value=item.status;
+  const reply=document.createElement("textarea");reply.value=item.admin_reply||"";reply.placeholder="اكتب رد الإدارة (اختياري)...";
+  statusWrap.append(status);replyWrap.append(reply);
+  const save=make("button","","حفظ التعديل");
+  save.addEventListener("click",async()=>{
+   save.disabled=true;save.textContent="جاري الحفظ...";
+   const {error}=await supabase.from("development_suggestions").update({status:status.value,admin_reply:reply.value.trim()||null,updated_at:new Date().toISOString()}).eq("id",item.id);
+   if(error){save.disabled=false;save.textContent="حفظ التعديل";alert("تعذر حفظ التعديل: "+error.message);return}
+   await loadSuggestions();
+  });
+  tools.append(statusWrap,replyWrap,save);card.append(tools);
+ }
+ return card;
+}
+
+async function loadSuggestions(){
+ const host=$(isAdmin?"allSuggestions":"mySuggestions");
+ host.replaceChildren(make("div","empty","جاري تحميل المقترحات..."));
+ let query=supabase.from("development_suggestions").select("*").order("created_at",{ascending:false}).limit(isAdmin?300:50);
+ if(!isAdmin)query=query.eq("user_id",currentUser.id);
+ const {data,error}=await query;
+ if(error){host.replaceChildren(make("div","empty","حصلت مشكلة أثناء تحميل المقترحات: "+error.message));return}
+ const rows=data||[];
+ if(!rows.length){host.replaceChildren(make("div","empty",isAdmin?"مفيش اقتراحات لسه. أول ما أي مستخدم يبعت اقتراح هيظهر هنا.":"لسه مبعتش أي اقتراحات. ابعت أول فكرة ليك من النموذج اللي فوق."))}
+ else{host.replaceChildren(...rows.map(row=>suggestionCard(row,isAdmin)))}
+ if(isAdmin){
+  const counts={new:0,reviewing:0,implemented:0,declined:0};rows.forEach(row=>{if(counts[row.status]!==undefined)counts[row.status]++});
+  const stats=$("adminStats");stats.replaceChildren();
+  [["الإجمالي",rows.length],["جديد",counts.new],["قيد المراجعة",counts.reviewing],["تم التنفيذ",counts.implemented],["مؤجل",counts.declined]].forEach(item=>stats.append(make("span","stat",item[0]+": "+item[1])));
+ }
+}
+
+$("suggestionForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=$("submitBtn");button.disabled=true;button.textContent="جاري إرسال الاقتراح...";
+ const payload={user_id:currentUser.id,author_name:profileName,category:$("category").value,title:$("title").value.trim(),description:$("description").value.trim()};
+ const {error}=await supabase.from("development_suggestions").insert(payload);
+ button.disabled=false;button.textContent="📨 إرسال الاقتراح";
+ if(error){showMessage("ملحقناش نبعت الاقتراح: "+error.message,"error");return}
+ $("suggestionForm").reset();showMessage("تم إرسال اقتراحك بنجاح، وهيظهر للإدارة للمراجعة. شكرًا لمساهمتك ❤️","success");await loadSuggestions();
+});
+
+async function init(){
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user){location.replace("./account.html?next=suggestions.html");return}
+ currentUser=user;
+ const {data:profile}=await supabase.from("profiles").select("full_name,role,approval_status").eq("id",user.id).maybeSingle();
+ profileName=(profile?.full_name||user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split("@")[0]||"عضو").trim();
+ isAdmin=profile?.role==="admin"&&profile?.approval_status==="approved";
+ if(profile?.role){try{localStorage.setItem("youth-user-role",profile.role)}catch(e){}}
+ if(isAdmin){$("adminPanel").hidden=false;$("mySuggestionsPanel").hidden=true}
+ $("pageStatus").textContent=isAdmin?"تم التحقق من صلاحيات الإدارة. تقدر تراجع كل المقترحات من هنا.":"تقدر ترسل اقتراحاتك وتتابع حالتها من الصفحة دي.";
+ await loadSuggestions();
+}
+init().catch(error=>{$("pageStatus").textContent="تعذر فتح الصفحة: "+error.message});
+</script>
+<script src="./theme.js?v=14"></script>
+</body>
+</html>
