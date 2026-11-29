@@ -26,10 +26,21 @@ async function load(){
  if(!data?.length){$("message").textContent="لا توجد نشاطات مسجلة حتى الآن.";return;}
  const ids=[...new Set(data.map(x=>x.actor_id).filter(Boolean))];
  if(ids.length){const actors=await supabase.from("profiles").select("id,full_name").in("id",ids);if(!actors.error)(actors.data||[]).forEach(a=>actorNames[a.id]=a.full_name||"بدون اسم");}
+ const tableLabels={
+  profiles:"الحسابات والبيانات الشخصية",servant_group_assignments:"تعيين الخدام",member_family_details:"بيانات الأسرة",
+  attendance_records:"سجل الحضور والغياب",attendance_sessions:"لقاءات الحضور",point_transactions:"حركة النقاط",
+  quizzes:"الامتحانات",quiz_questions:"أسئلة الامتحانات",quiz_attempts:"محاولات الامتحان",quiz_submissions:"إجابات الامتحانات",
+  quiz_answer_keys:"مفاتيح الإجابة",quiz_essay_answer_keys:"إجابات الأسئلة المقالية",quiz_answer_reviews:"مراجعة الإجابات",
+  ministry_goals:"الأهداف",goal_read_attempts:"محاولات قراءة الأهداف",goal_completions:"إنجاز الأهداف",ministry_groups:"المجموعات",
+  events:"الرحلات",lessons:"الدروس",servant_questions:"أسئلة الكتاب المقدس",servant_question_messages:"محادثات الأسئلة",
+  trip_payments:"مدفوعات الرحلات",trip_programs:"برامج الرحلات",spiritual_journal_daily:"النوتة الروحية",
+  spiritual_journal_profile:"إعدادات النوتة الروحية",spiritual_journal_fast_options:"أنواع الصيام",agpeya_sections:"أقسام الأجبية",
+  agpeya_hours:"ساعات الأجبية",servant_notifications:"الإشعارات"
+ };
  data.forEach(x=>{
   const card=node("article","entry");
   const action={INSERT:"إضافة",UPDATE:"تعديل",DELETE:"حذف",PAGE_VIEW:"فتح صفحة",LOGIN:"تسجيل دخول",LOGOUT:"تسجيل خروج",SIGNUP:"إنشاء حساب"}[x.action?.toUpperCase()]||x.action;
-  const pageName=x.table_name==="page_views"?(x.new_data?.title||x.record_id||"صفحة") : (x.table_name==="auth_events"?"الحساب":x.table_name);
+  const pageName=x.table_name==="page_views"?(x.new_data?.title||x.record_id||"صفحة") : (x.table_name==="auth_events"?"الحساب":(tableLabels[x.table_name]||x.table_name));
   const title=node("strong","",action+" • "+pageName);
   const date=node("div","meta",new Date(x.created_at).toLocaleString("ar-EG"));
   const actor=node("div","meta","المنفذ: "+(actorNames[x.actor_id]||"غير محدد")+" • السجل: "+(x.record_id||"—"));
