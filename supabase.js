@@ -9,3 +9,26 @@ export const supabase = createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
+
+// سجل زيارة الصفحات للمستخدمين المسجلين فقط.
+// لا يتم تخزين query strings أو أي بيانات شخصية من الرابط.
+export const pageViewLogged = (async () => {
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error || !user) return { skipped: true };
+    const path = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    const pageTitle = document.title || path;
+    const { error: logError } = await supabase.from("activity_logs").insert({
+      actor_id: user.id,
+      action: "PAGE_VIEW",
+      table_name: "page_views",
+      record_id: path,
+      new_data: { page: path, title: pageTitle }
+    });
+    if (logError) console.warn("Page view logging failed:", logError.message);
+    return { error: logError || null };
+  } catch (error) {
+    console.warn("Page view logging failed:", error);
+    return { error };
+  }
+})();
