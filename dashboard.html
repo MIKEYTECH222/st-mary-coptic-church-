@@ -208,6 +208,8 @@ async function load(){
   return;
  }
 
+ try{localStorage.setItem("youth-user-role",p.role)}catch(e){}
+
  if(p.role==="admin"){
   location.replace("admin.html");
   return;
