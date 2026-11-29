@@ -10,6 +10,25 @@ export const supabase = createClient(
   SUPABASE_PUBLISHABLE_KEY
 );
 
+export async function logUserEvent(action, details = {}) {
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error || !user) return { skipped: true };
+    const { error: logError } = await supabase.from("activity_logs").insert({
+      actor_id: user.id,
+      action,
+      table_name: "auth_events",
+      record_id: location.pathname.split("/").pop() || "account.html",
+      new_data: { event: action, ...details }
+    });
+    if (logError) console.warn("Auth activity logging failed:", logError.message);
+    return { error: logError || null };
+  } catch (error) {
+    console.warn("Auth activity logging failed:", error);
+    return { error };
+  }
+}
+
 // سجل زيارة الصفحات للمستخدمين المسجلين فقط.
 // لا يتم تخزين query strings أو أي بيانات شخصية من الرابط.
 export const pageViewLogged = (async () => {
