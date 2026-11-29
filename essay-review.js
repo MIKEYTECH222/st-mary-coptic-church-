@@ -3,6 +3,26 @@ const $ = id => document.getElementById(id);
 let questions = [], attempts = [], quiz = null;
 function say(text){$("message").textContent=text||"";}
 function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;}
+function parseJson(value,fallback=null){try{return typeof value==="string"?JSON.parse(value):value;}catch{return fallback;}}
+function formatAnswer(question,raw,isExpected=false){
+ const subtype=question.options?.subtype;
+ if(subtype==="fill"){
+  const values=parseJson(raw,raw);
+  if(Array.isArray(values))return values.map((v,i)=>"الفراغ "+(i+1)+": "+(v||"بدون إجابة")).join("\\n");
+  return String(values??"لم يسجل إجابة");
+ }
+ if(subtype==="matching"){
+  if(isExpected){
+   const pairs=parseJson(raw,[]);
+   if(Array.isArray(pairs))return pairs.map(pair=>String(pair?.[0]??"")+" ← "+String(pair?.[1]??"")).join("\\n");
+  }
+  const values=parseJson(raw,{});
+  if(values&&typeof values==="object"&&!Array.isArray(values))
+   return (question.options?.pairs||[]).map(pair=>String(pair[0])+" ← "+String(values[pair[0]]??"بدون إجابة")).join("\\n");
+  return String(raw??"لم يسجل إجابة");
+ }
+ return String(raw??"لم يسجل إجابة");
+}
 async function init(){
  const {data:{user},error:ae}=await supabase.auth.getUser();
  if(ae||!user){location.replace("account.html");return;}
@@ -29,15 +49,16 @@ function render(){
  attempts.forEach(attempt=>{
   const card=el("article","attempt");
   card.append(el("h2","",attempt.member_name||"مخدوم"));
-  card.append(el("p","muted","تاريخ التسليم: "+new Date(attempt.submitted_at).toLocaleString("ar-EG")));
+  card.append(el("p","muted","درجة الاختيار من متعدد: "+(attempt.score??0)+" من "+(attempt.max_score??0)+" • تاريخ التسليم: "+new Date(attempt.submitted_at).toLocaleString("ar-EG")));
+  
   const scores={};
   questions.forEach((q,i)=>{
    const block=el("section","essay");
    block.append(el("h3","",`${i+1}. ${q.question_text} • ${q.max_points} درجة`));
    const grid=el("div","grid");
-   const expected=el("div");expected.append(el("strong","","الإجابة النموذجية"),el("div","answer",q.expected_answer||""));
+   const expected=el("div");expected.append(el("strong","","الإجابة النموذجية"),el("div","answer",formatAnswer(q,q.expected_answer,true)));
    const studentAnswer=attempt.answers?.[q.id]??"";
-   const answer=el("div");answer.append(el("strong","","إجابة الطالب"),el("div","answer",studentAnswer||"لم يكتب إجابة"));
+   const answer=el("div");answer.append(el("strong","","إجابة الطالب"),el("div","answer",formatAnswer(q,studentAnswer,false)||"لم يكتب إجابة"));
    grid.append(expected,answer);block.append(grid);
    const suggestion=attempt.essay_suggestions?.[q.id]||{};
    const hint=el("p","muted",`نسبة تشابه الكلمات: ${suggestion.match_percent??0}% • الدرجة المقترحة آليًا: ${suggestion.suggested_score??0} من ${q.max_points}`);
@@ -58,7 +79,7 @@ function render(){
    const {data,error}=await supabase.rpc("finalize_essay_review",{p_attempt_id:attempt.id,p_scores:scores});
    btn.disabled=false;
    if(error){say("تعذر اعتماد الدرجة: "+error.message);return;}
-   card.remove();say(`تم اعتماد ${data.score} من ${data.max_score} وإضافة ${data.points_awarded} نقطة.`);
+   card.remove();say(`تم اعتماد ${data.final_score??data.score} من ${data.max_score} وإضافة ${data.points_delta??data.points_awarded??0} نقطة.`);
    if(!$("attempts").children.length) say("تمت مراجعة كل الإجابات المقالية في هذا الامتحان.");
   });
   card.append(btn);root.append(card);
