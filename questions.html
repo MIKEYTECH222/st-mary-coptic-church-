@@ -8,7 +8,7 @@
 <main><section class="panel welcome"><h1>صندوق الأسئلة والمحادثات</h1><p id="intro">جاري التحقق من الحساب...</p><div class="toolbar"><span id="total" class="meta"></span><span id="pending" class="meta"></span></div></section>
 <section class="panel"><div class="filters"><button class="active" data-filter="all">الكل</button><button data-filter="pending">في انتظار الرد</button><button data-filter="answered">تم الرد</button></div><p id="status" class="status">جاري تحميل المحادثات...</p><div id="threads"></div></section></main>
 <script type="module">
-import{supabase}from"./supabase.js";
+import { supabase, logUserEvent } from "./supabase.js";
 const $=id=>document.getElementById(id),el=(t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v!==undefined)n.textContent=v;return n},fmt=v=>v?new Date(v).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"";
 let user,profile,items=[],filter="all";
 const state=q=>{const last=q.messages[q.messages.length-1];return last?(last.sender_role==="member"?"pending":"answered"):(q.answer&&q.answer.trim()?"answered":"pending")};
@@ -43,6 +43,6 @@ function render(){
  });
 }
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");filter=b.dataset.filter;render()});
-$("refresh").onclick=load;$("logout").onclick=async()=>{await supabase.auth.signOut();location.replace("account.html")};await init();
+$("refresh").onclick=load;$("logout").onclick=async()=>{await logUserEvent("LOGOUT"); await supabase.auth.signOut();location.replace("account.html")};await init();
 </script><script src="./install.js"></script>  <script src="./theme.js?v=14"></script>
 </body></html>
