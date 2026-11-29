@@ -20,11 +20,11 @@
        let img=target.querySelector('img');
        if(!img){img=document.createElement('img');img.alt='';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';target.replaceChildren(img)}
        if(img.src!==source.src)img.src=source.src;
-     }else if(!target.querySelector('img'))target.textContent=initials();
+     }else if(!target.querySelector('img')&&target.textContent!==initials())target.textContent=initials();
    }
-   const b=document.querySelector('.youth-theme');if(b)b.innerHTML=mode==='dark'?'☀️ <span>الوضع الفاتح</span>':'🌙 <span>الوضع الداكن</span>';
-   const l=document.querySelector('.youth-lang span');if(l)l.textContent=lang==='en'?'English':'العربية';
-   const out=document.querySelector('.youth-logout');if(out&&!out.disabled)out.textContent=lang==='en'?'Log out':'تسجيل الخروج';
+   const b=document.querySelector('.youth-theme');if(b&&b.dataset.mode!==mode){b.innerHTML=mode==='dark'?'☀️ <span>الوضع الفاتح</span>':'🌙 <span>الوضع الداكن</span>';b.dataset.mode=mode;}
+   const l=document.querySelector('.youth-lang span');if(l&&l.textContent!==(lang==='en'?'English':'العربية'))l.textContent=lang==='en'?'English':'العربية';
+   const out=document.querySelector('.youth-logout');if(out&&!out.disabled&&out.textContent!==(lang==='en'?'Log out':'تسجيل الخروج'))out.textContent=lang==='en'?'Log out':'تسجيل الخروج';
    document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
  };
  const addBar=()=>{
