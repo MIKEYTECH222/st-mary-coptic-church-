@@ -17,7 +17,7 @@
 <form id="loginForm"><input id="loginIdentifier" type="text" inputmode="text" autocomplete="username" placeholder="رقم الموبايل أو البريد الإلكتروني للحسابات القديمة" required><input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password" required><button type="submit">تسجيل الدخول</button></form>
 <p id="message" role="status"></p><div class="account-links"><a href="index.html">العودة للرئيسية</a></div></main>
 <script type="module">
-import {supabase} from "./supabase.js";
+import {supabase,logUserEvent} from "./supabase.js";
 const $=id=>document.getElementById(id);let pendingPhone="",pendingPassword="";
 function showMessage(text,color="#facc15"){$("message").textContent=text;$("message").style.color=color;}
 function normalizePhone(value){let phone=value.replace(/[\s()-]/g,"");if(phone.startsWith("01"))phone="+20"+phone.slice(1);else if(phone.startsWith("20"))phone="+"+phone;return phone;}
@@ -39,14 +39,14 @@ $("signupForm").addEventListener("submit",async e=>{
  if(error){showMessage("تعذر إنشاء الحساب: "+error.message,"#f87171");return;}
  $("otpSection").style.display="block";$("signupOtp").focus();
  showMessage(data.session?"تم إنشاء الحساب. جاري التحقق...":"تم إرسال كود SMS. أدخل الكود لتأكيد رقمك وإكمال التسجيل.");
- if(data.session)await checkProfile();
+ if(data.session){await logUserEvent("SIGNUP");await checkProfile();}
 });
 $("verifyBtn").addEventListener("click",async()=>{
  const token=$("signupOtp").value.trim();if(!pendingPhone||!token){showMessage("اكتب كود التحقق أولًا.");return;}
  $("verifyBtn").disabled=true;showMessage("جاري تأكيد رقم الموبايل...");
  const {error}=await supabase.auth.verifyOtp({phone:pendingPhone,token,type:"sms"});
  $("verifyBtn").disabled=false;if(error){showMessage("كود التحقق غير صحيح أو انتهت صلاحيته: "+error.message,"#f87171");return;}
- await checkProfile();
+ await logUserEvent("SIGNUP");await checkProfile();
 });
 $("resendBtn").addEventListener("click",async()=>{
  if(!pendingPhone)return;showMessage("جاري إعادة إرسال الكود...");
@@ -56,7 +56,7 @@ $("resendBtn").addEventListener("click",async()=>{
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const identifier=$("loginIdentifier").value.trim();const password=$("loginPassword").value;showMessage("جاري تسجيل الدخول...");
  const credentials=identifier.includes("@")?{email:identifier,password}:{phone:normalizePhone(identifier),password};
- const {error}=await supabase.auth.signInWithPassword(credentials);if(error){showMessage("تعذر تسجيل الدخول: "+error.message,"#f87171");return;}await checkProfile();
+ const {error}=await supabase.auth.signInWithPassword(credentials);if(error){showMessage("تعذر تسجيل الدخول: "+error.message,"#f87171");return;}await logUserEvent("LOGIN");await checkProfile();
 });
 const {data:sessionData}=await supabase.auth.getSession();
 if(new URLSearchParams(location.search).get("logged_out")==="1")showMessage("تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مرة أخرى في أي وقت.","#4ade80");
