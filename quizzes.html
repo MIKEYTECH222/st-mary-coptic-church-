@@ -101,6 +101,34 @@ button:disabled{opacity:.4;cursor:not-allowed}
   accent-color:#719cff;
   flex-shrink:0;
 }
+
+/* Real two-column matching interaction */
+.matching-board{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,6vw,76px);direction:ltr;margin:18px 0 12px;isolation:isolate;min-height:120px}
+.matching-lines{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.matching-column{display:flex;flex-direction:column;gap:13px;min-width:0;position:relative;z-index:2;direction:rtl}
+.matching-heading{font-size:14px;font-weight:800;text-align:center;color:#aebfe7;padding:10px 8px;border:1px solid #7189bd55;border-radius:12px;background:#17243a}
+.matching-node{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(145deg,#1d2d49,#17243a);color:#f5f7ff;text-align:center;line-height:1.65;font:inherit;font-weight:700;cursor:pointer;position:relative;z-index:2;white-space:normal;overflow-wrap:anywhere;transition:border-color .16s,background .16s,transform .16s,box-shadow .16s}
+.matching-node:hover{border-color:#8ca9ff;transform:translateY(-1px)}
+.matching-node.is-selected{border-color:#f1ca70;background:#51401f;box-shadow:0 0 0 2px #f1ca7040}
+.matching-node.is-paired{border-color:#66c9a0;background:#1c443d}
+.matching-node.is-selected.is-paired{border-color:#f1ca70}
+.matching-node .matching-check{display:inline-grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#ffffff18;font-size:12px}
+.matching-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid #ffffff16;border-radius:12px;background:#101d31;color:#b8c7e4;line-height:1.7;font-size:13px}
+.matching-hint button{padding:8px 12px;font-size:12px;background:#344461}
+.matching-line{fill:none;stroke-width:3.5;stroke-linecap:round;opacity:.92;filter:drop-shadow(0 2px 3px #0008)}
+.matching-node:focus-visible{outline:3px solid #f1ca70;outline-offset:3px}
+@media(max-width:520px){
+ .matching-board{gap:17px}
+ .matching-column{gap:10px}
+ .matching-node{font-size:13px;min-height:58px;padding:10px 7px}
+ .matching-heading{font-size:12px}
+ .matching-hint{font-size:12px}
+}
+html[data-theme="light"] .matching-heading{background:#edf1ff;color:#3b4d78;border-color:#cbd5ef}
+html[data-theme="light"] .matching-node{background:linear-gradient(145deg,#fff,#eef2ff);color:#29324a;border-color:#d7deef}
+html[data-theme="light"] .matching-node.is-selected{background:#fff1cf;border-color:#d6ae4d}
+html[data-theme="light"] .matching-node.is-paired{background:#e2f7ed;border-color:#72c5a0}
+html[data-theme="light"] .matching-hint{background:#f2f5ff;color:#4b5875;border-color:#dce3f3}
 textarea{
   display:block;
   width:100%;
@@ -243,6 +271,7 @@ let quizSubmitted = false;
 let presenceStarted = false;
 let presenceQueue = Promise.resolve();
 let heartbeatTimer = null;
+let matchingResizeCleanup = null;
 
 function say(text){
   $("message").textContent = text || "";
@@ -594,6 +623,7 @@ async function startQuiz(id){
 // ===================================
 
 function renderQuestion(){
+  if(matchingResizeCleanup){matchingResizeCleanup();matchingResizeCleanup=null;}
   const questions=getQuestions();
   const total=questions.length;
   const q=questions[currentIndex];
@@ -644,17 +674,103 @@ function renderQuestion(){
     const pairs=Array.isArray(q.options?.pairs)?q.options.pairs:[];
     const saved={};try{Object.assign(saved,JSON.parse(answers[q.id]||"{}"));}catch{}
     const choices=shuffle(pairs.map(pair=>pair[1]));
+    const board=document.createElement("div");board.className="matching-board";
+    const lines=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    lines.classList.add("matching-lines");lines.setAttribute("aria-hidden","true");
+    const leftColumn=document.createElement("div");leftColumn.className="matching-column";
+    const rightColumn=document.createElement("div");rightColumn.className="matching-column";
+    const leftHeading=document.createElement("div");leftHeading.className="matching-heading";leftHeading.textContent="العمود الأول";
+    const rightHeading=document.createElement("div");rightHeading.className="matching-heading";rightHeading.textContent="العمود الثاني";
+    leftColumn.append(leftHeading);rightColumn.append(rightHeading);
+    const leftButtons=new Map(),rightButtons=new Map();
+    let selectedLeft=null;
+    const hint=document.createElement("div");hint.className="matching-hint";
+    const hintText=document.createElement("span");hint.append(hintText);
+    const clearButton=document.createElement("button");clearButton.type="button";clearButton.textContent="مسح التوصيلات";
+    hint.append(clearButton);
+    const persist=()=>{answers[q.id]=JSON.stringify(saved);saveProgress();};
+    const updateMatching=()=>{
+      leftButtons.forEach((button,left)=>{
+        button.classList.toggle("is-selected",selectedLeft===left);
+        button.classList.toggle("is-paired",Boolean(saved[left]));
+        button.setAttribute("aria-pressed",String(selectedLeft===left));
+        const check=button.querySelector(".matching-check");
+        if(check)check.textContent=saved[left]?"✓":(selectedLeft===left?"●":"");
+      });
+      rightButtons.forEach((button,right)=>{
+        const paired=Object.values(saved).includes(right);
+        button.classList.toggle("is-paired",paired);
+        button.classList.toggle("is-selected",Boolean(selectedLeft)&&saved[selectedLeft]===right);
+        button.setAttribute("aria-pressed",String(Boolean(selectedLeft)&&saved[selectedLeft]===right));
+        const check=button.querySelector(".matching-check");
+        if(check)check.textContent=paired?"✓":"";
+      });
+      const count=pairs.filter(pair=>Boolean(saved[pair[0]])).length;
+      hintText.textContent=selectedLeft
+        ? "تم اختيار «"+selectedLeft+"» — اختار العنصر المطابق من العمود الثاني."
+        : "اضغط على عنصر من العمود الأول، ثم اضغط على العنصر المطابق في العمود الثاني. تم توصيل "+count+" من "+pairs.length+".";
+      drawLines();
+    };
     pairs.forEach((pair,idx)=>{
-      const label=document.createElement("label");label.className="option";label.style.display="block";
-      const span=document.createElement("span");span.textContent=pair[0];span.style.display="block";span.style.marginBottom="8px";
-      const select=document.createElement("select");select.style.cssText="width:100%;padding:12px;border-radius:10px;background:#0c1424;color:white;border:1px solid #46536d;font:inherit";
-      select.add(new Option("اختر التوصيل",""));
-      choices.forEach(choice=>select.add(new Option(choice,choice)));
-      select.value=saved[pair[0]]||"";
-      select.addEventListener("change",()=>{saved[pair[0]]=select.value;answers[q.id]=JSON.stringify(saved);saveProgress();});
-      label.append(span,select);area.append(label);
+      const left=String(pair[0]),right=String(pair[1]);
+      const leftButton=document.createElement("button");leftButton.type="button";leftButton.className="matching-node";
+      const leftText=document.createElement("span");leftText.textContent=left;
+      const leftCheck=document.createElement("span");leftCheck.className="matching-check";
+      leftButton.append(leftText,leftCheck);leftButtons.set(left,leftButton);leftColumn.append(leftButton);
+      leftButton.addEventListener("click",()=>{
+        selectedLeft=selectedLeft===left?null:left;
+        updateMatching();
+      });
     });
-  }else if(q.question_type==="essay"){
+    choices.forEach((choice,idx)=>{
+      const right=String(choice);
+      const rightButton=document.createElement("button");rightButton.type="button";rightButton.className="matching-node";
+      const rightText=document.createElement("span");rightText.textContent=right;
+      const rightCheck=document.createElement("span");rightCheck.className="matching-check";
+      rightButton.append(rightText,rightCheck);rightButtons.set(right,rightButton);rightColumn.append(rightButton);
+      rightButton.addEventListener("click",()=>{
+        if(selectedLeft===null){
+          hintText.textContent="اختار الأول عنصرًا من العمود الأول.";
+          return;
+        }
+        for(const key of Object.keys(saved)){if(key!==selectedLeft&&saved[key]===right)delete saved[key];}
+        saved[selectedLeft]=right;
+        selectedLeft=null;
+        persist();
+        updateMatching();
+      });
+    });
+    const drawLines=()=>{
+      const rect=board.getBoundingClientRect();
+      if(!rect.width||!rect.height)return;
+      lines.setAttribute("viewBox","0 0 "+rect.width+" "+rect.height);
+      lines.setAttribute("width",String(rect.width));lines.setAttribute("height",String(rect.height));
+      lines.replaceChildren();
+      pairs.forEach((pair,idx)=>{
+        const left=String(pair[0]),right=String(saved[left]||"");
+        const a=leftButtons.get(left),b=rightButtons.get(right);
+        if(!right||!a||!b)return;
+        const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+        const x1=ar.right-rect.left,y1=ar.top+ar.height/2-rect.top;
+        const x2=br.left-rect.left,y2=br.top+br.height/2-rect.top;
+        const curve=Math.max(18,(x2-x1)*.42);
+        const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+        path.setAttribute("d","M "+x1+" "+y1+" C "+(x1+curve)+" "+y1+", "+(x2-curve)+" "+y2+", "+x2+" "+y2);
+        path.setAttribute("class","matching-line");
+        path.setAttribute("stroke","hsl("+((idx*67+205)%360)+" 78% 68%)");
+        lines.append(path);
+      });
+    };
+    board.append(lines,leftColumn,rightColumn);
+    area.append(board,hint);
+    clearButton.addEventListener("click",()=>{
+      Object.keys(saved).forEach(key=>delete saved[key]);selectedLeft=null;persist();updateMatching();
+    });
+    const resizeObserver=new ResizeObserver(drawLines);resizeObserver.observe(board);
+    window.addEventListener("resize",drawLines);
+    matchingResizeCleanup=()=>{resizeObserver.disconnect();window.removeEventListener("resize",drawLines);};
+    requestAnimationFrame(updateMatching);
+      }else if(q.question_type==="essay"){
     const textarea=document.createElement("textarea");
     textarea.placeholder="اكتب إجابتك هنا...";
     textarea.value=answers[q.id] ?? "";
@@ -737,7 +853,18 @@ async function submitQuiz(){
     const q=questions[i];
     const value=answers[q.id];
 
-    if(q.question_type==="essay"){
+    if(q.question_type==="essay"&&q.options?.subtype==="matching"){
+      let map={};try{map=JSON.parse(value||"{}")||{};}catch{}
+      const pairs=Array.isArray(q.options?.pairs)?q.options.pairs:[];
+      const values=pairs.map(pair=>map[String(pair[0])]).filter(Boolean);
+      const complete=pairs.length>0&&pairs.every(pair=>Boolean(map[String(pair[0])]))&&new Set(values).size===pairs.length;
+      if(!complete){
+        say("وصّل كل العناصر في العمود الأول بالعناصر المطابقة في العمود الثاني قبل التسليم.");
+        currentIndex=i;
+        renderQuestion();
+        return;
+      }
+    }else if(q.question_type==="essay"){
       if(!String(value??"").trim()){
         say("جاوب على كل الأسئلة قبل التسليم.");
         currentIndex=i;
