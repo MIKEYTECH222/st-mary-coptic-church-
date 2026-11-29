@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الحساب | خدمة الشباب</title><link rel="stylesheet" href="style.css">
 <style>
 .account-container{max-width:460px;margin:50px auto;padding:25px;border-radius:16px;background:#1e293b;color:white}.account-container input{display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:white}.account-container button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:8px;cursor:pointer;background:#2563eb;color:white;font-size:16px}#message{margin-top:15px;line-height:1.7;overflow-wrap:anywhere}.account-links{text-align:center;margin-top:20px}.hint{font-size:13px;color:#cbd5e1;line-height:1.7}#otpSection{display:none;padding:12px;border:1px solid #475569;border-radius:10px;margin-top:15px}
-</style>  <link rel="stylesheet" href="./theme.css?v=9">
+</style>  <link rel="stylesheet" href="./theme.css?v=11">
 </head><body>
 <main class="account-container"><h1>حسابك في خدمة الشباب</h1><p>سجّل الدخول أو أنشئ حسابًا جديدًا برقم موبايلك.</p>
 <h2>إنشاء حساب جديد</h2>
@@ -61,5 +61,5 @@ $("loginForm").addEventListener("submit",async e=>{
 const {data:sessionData}=await supabase.auth.getSession();
 if(new URLSearchParams(location.search).get("logged_out")==="1")showMessage("تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مرة أخرى في أي وقت.","#4ade80");
 if(sessionData.session)checkProfile();
-</script><script src="./install.js"></script>  <script src="./theme.js?v=10"></script>
+</script><script src="./install.js"></script>  <script src="./theme.js?v=11"></script>
 </body></html>
