@@ -178,7 +178,7 @@ header{padding:14px}
 </main>
 
 <script type="module">
-import{supabase}from"./supabase.js";
+import { supabase, logUserEvent } from "./supabase.js";
 
 const $=id=>document.getElementById(id);
 let notificationChannel=null;
@@ -317,7 +317,7 @@ async function init(){
 }
 
 $("logoutBtn").addEventListener("click",async()=>{
- const button=$("logoutBtn");button.disabled=true;button.textContent="جاري تسجيل الخروج...";try{await supabase.auth.signOut();}finally{location.replace("./account.html?logged_out=1");}});
+ const button=$("logoutBtn");button.disabled=true;button.textContent="جاري تسجيل الخروج...";try{await logUserEvent("LOGOUT"); await supabase.auth.signOut();}finally{location.replace("./account.html?logged_out=1");}});
 
 await init();
 </script>
