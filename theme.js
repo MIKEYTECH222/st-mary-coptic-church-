@@ -7,7 +7,7 @@
    const el=document.querySelector('#adminName,#servantName,#memberName,#pf_full_name');
    const name=(el?.value||el?.textContent||'').trim();
    if(!name)return '👤';
-   const words=name.split(/\\s+/).filter(Boolean);
+   const words=name.split(' ').filter(Boolean);
    return words.length>1?words.slice(0,2).map(w=>Array.from(w)[0]).join(''):Array.from(name).slice(0,2).join('');
  };
  const create=(tag,cls,html)=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
