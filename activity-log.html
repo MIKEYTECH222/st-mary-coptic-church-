@@ -6,9 +6,9 @@
 </head><body>
 <header><strong>🧾 كنيسة العذراء مريم والبابا كيرلس السادس – باغخان | سجل النشاطات</strong><nav><a href="admin.html">لوحة الأدمن</a> <button id="logout">خروج</button></nav></header>
 <main><section class="panel"><h1>Activity Log</h1><p>سجل العمليات داخل المنصة. يظهر اسم الشخص المنفذ وتوقيت العملية وتفاصيل البيانات قبل وبعد التغيير. الصفحة للأدمن المعتمد فقط.</p>
-<div class="toolbar"><label>القسم <select id="tableFilter"><option value="">كل الأقسام</option><option value="profiles">الحسابات والأعضاء</option><option value="servant_group_assignments">تعيين الخدام</option><option value="member_family_details">بيانات الأسرة</option><option value="attendance_records">الحضور والغياب</option><option value="attendance_sessions">لقاءات الحضور</option><option value="point_transactions">النقاط</option><option value="quizzes">الامتحانات</option><option value="quiz_questions">أسئلة الامتحانات</option><option value="ministry_goals">الأهداف</option><option value="ministry_groups">المجموعات</option><option value="events">الرحلات</option><option value="lessons">الدروس</option><option value="servant_questions">أسئلة الكتاب المقدس</option><option value="servant_question_messages">محادثات الأسئلة</option></select></label><button id="refresh">تحديث</button></div><p id="message">جاري تحميل السجل...</p></section><section id="list"></section></main>
+<div class="toolbar"><label>القسم <select id="tableFilter"><option value="">كل الأقسام</option><option value="page_views">زيارات الصفحات</option><option value="profiles">الحسابات والأعضاء</option><option value="servant_group_assignments">تعيين الخدام</option><option value="member_family_details">بيانات الأسرة</option><option value="attendance_records">الحضور والغياب</option><option value="attendance_sessions">لقاءات الحضور</option><option value="point_transactions">النقاط</option><option value="quizzes">الامتحانات</option><option value="quiz_questions">أسئلة الامتحانات</option><option value="ministry_goals">الأهداف</option><option value="ministry_groups">المجموعات</option><option value="events">الرحلات</option><option value="lessons">الدروس</option><option value="servant_questions">أسئلة الكتاب المقدس</option><option value="servant_question_messages">محادثات الأسئلة</option></select></label><button id="refresh">تحديث</button></div><p id="message">جاري تحميل السجل...</p></section><section id="list"></section></main>
 <script type="module">
-import{supabase}from"./supabase.js";
+import{supabase,pageViewLogged}from"./supabase.js";
 const $=id=>document.getElementById(id);
 const actorNames={};
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
@@ -17,7 +17,7 @@ async function load(){
  if(authError||!user){location.replace("account.html");return;}
  const {data:p,error:pe}=await supabase.from("profiles").select("role,approval_status").eq("id",user.id).maybeSingle();
  if(pe||!p||p.role!=="admin"||p.approval_status!=="approved"){location.replace("dashboard.html");return;}
- const box=$("list");box.replaceChildren();$("message").textContent="جاري تحميل السجل...";
+ await pageViewLogged;\n const box=$("list");box.replaceChildren();$("message").textContent="جاري تحميل السجل...";
  let q=supabase.from("activity_logs").select("id,actor_id,action,table_name,record_id,old_data,new_data,created_at").order("created_at",{ascending:false}).limit(500);
  const table=$("tableFilter").value;if(table)q=q.eq("table_name",table);
  const {data,error}=await q;
@@ -27,8 +27,8 @@ async function load(){
  if(ids.length){const actors=await supabase.from("profiles").select("id,full_name").in("id",ids);if(!actors.error)(actors.data||[]).forEach(a=>actorNames[a.id]=a.full_name||"بدون اسم");}
  data.forEach(x=>{
   const card=node("article","entry");
-  const action={INSERT:"إضافة",UPDATE:"تعديل",DELETE:"حذف"}[x.action?.toUpperCase()]||x.action;
-  const title=node("strong","",action+" • "+x.table_name);
+  const action={INSERT:"إضافة",UPDATE:"تعديل",DELETE:"حذف",PAGE_VIEW:"فتح صفحة"}[x.action?.toUpperCase()]||x.action;
+  const pageName=x.table_name==="page_views"?(x.new_data?.title||x.record_id||"صفحة") : x.table_name;\n  const title=node("strong","",action+" • "+pageName);
   const date=node("div","meta",new Date(x.created_at).toLocaleString("ar-EG"));
   const actor=node("div","meta","المنفذ: "+(actorNames[x.actor_id]||"غير محدد")+" • السجل: "+(x.record_id||"—"));
   const summary=x.new_data||x.old_data||{};
