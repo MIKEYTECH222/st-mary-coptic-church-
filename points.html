@@ -37,7 +37,7 @@ button:disabled{opacity:.5}.primary{background:#23865b}.danger{background:#b8424
 </section>
 </main>
 <script type="module">
-import{supabase}from"./supabase.js";
+import { supabase, logUserEvent } from "./supabase.js";
 const $=id=>document.getElementById(id);
 let user,profile,groups=[],members=[];
 function say(t){$("message").textContent=t}
@@ -98,7 +98,7 @@ $("save").addEventListener("click",async()=>{
  $("amount").value="";$("reason").value="";
  updateMember();say("تم تسجيل النقاط بنجاح.");
 });
-$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();location.replace("account.html")});
+$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT"); await supabase.auth.signOut();location.replace("account.html")});
 init();
 </script>
  <script src="./install.js"></script>
