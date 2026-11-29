@@ -111,7 +111,9 @@
    document.body.prepend(bar);
   }
   const actions=$('.youth-global-actions',bar),logout=$('#logoutBtn')||$('#logout');
-  const replay=$('.youth-tour-replay',bar);if(replay&&!replay.dataset.bound){replay.dataset.bound='1';replay.addEventListener('click',()=>{try{localStorage.removeItem('shababna-welcome-tour-v3')}catch(e){};addWelcomeTour()})}
+  let replay=$('.youth-tour-replay',bar);
+  if(!replay&&actions){replay=document.createElement('button');replay.type='button';replay.className='youth-tour-replay';replay.textContent='✨ شرح الموقع';replay.setAttribute('aria-label','شرح الموقع');actions.prepend(replay)}
+  if(replay&&!replay.dataset.bound){replay.dataset.bound='1';replay.addEventListener('click',()=>{const key=getTourKey();if(key){try{localStorage.removeItem(key)}catch(e){}};addWelcomeTour(true)})}
   if(replay){replay.style.cssText='padding:9px 12px;border-radius:999px;border:1px solid var(--ui-border);background:var(--ui-surface)!important;color:var(--ui-text)!important;font-weight:700;cursor:pointer;font-size:12px';}
   if(logout&&!bar.contains(logout)){logout.classList.add('youth-logout');actions.append(logout)}
   const theme=$('.youth-theme',bar),language=$('.youth-lang',bar);
@@ -124,11 +126,23 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBar,{once:true});else addBar();
 
  /* Interactive spotlight tour for first-time and existing visitors */
- const tourKey='shababna-welcome-tour-v3';
- const addWelcomeTour=()=>{
+ const getTourKey=()=>{
+  try{
+   for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);if(!k||!k.endsWith('-auth-token'))continue;
+    const raw=localStorage.getItem(k);if(!raw)continue;
+    const data=JSON.parse(raw);const uid=data?.currentSession?.user?.id||data?.user?.id;
+    if(uid)return 'shababna-welcome-tour-v4-'+uid;
+   }
+  }catch(e){}
+  return null;
+ };
+ const addWelcomeTour=(force=false)=>{
   const page=(location.pathname.split('/').pop()||'').toLowerCase();
   if(['index.html','account.html','offline.html'].includes(page))return;
-  try{if(localStorage.getItem(tourKey)==='done')return}catch(e){}
+  const tourKey=getTourKey();
+  if(!tourKey){if(!force){const tries=Number(document.body.dataset.tourAuthRetries||0);if(tries<12){document.body.dataset.tourAuthRetries=String(tries+1);setTimeout(()=>addWelcomeTour(),700)}}return}
+  try{if(!force&&localStorage.getItem(tourKey)==='done')return}catch(e){}
   if(document.querySelector('.shababna-tour'))return;
   const steps=[
    {selector:'.youth-globalbar',icon:'🧭',title:'شريط الموقع',body:'من هنا تقدر تتحكم في اللغة والمظهر، وتوصل للبروفايل بتاعك من صورة الحساب.'},
@@ -142,18 +156,18 @@
   let current=0,target=null;
   const overlay=document.createElement('div');overlay.className='shababna-tour';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
   overlay.innerHTML='<div class="shababna-tour-dimmer"></div><div class="shababna-tour-card"><button class="shababna-tour-close" type="button" aria-label="إغلاق">×</button><div class="shababna-tour-icon"></div><div class="shababna-tour-progress"><span></span></div><h2 class="shababna-tour-title"></h2><p class="shababna-tour-body"></p><div class="shababna-tour-actions"><button type="button" class="shababna-tour-skip">تخطي الجولة</button><button type="button" class="shababna-tour-next">التالي ←</button></div></div>';
-  const style=document.createElement('style');style.textContent='.shababna-tour{position:fixed;inset:0;z-index:1000000;font-family:Arial,sans-serif;color:#f5f7ff}.shababna-tour-dimmer{position:absolute;inset:0;background:rgba(2,5,13,.68);backdrop-filter:blur(2px)}.shababna-tour-card{position:fixed;z-index:1000003;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 28px));padding:25px 22px 20px;border-radius:23px;border:1px solid rgba(165,180,225,.28);background:linear-gradient(145deg,#19243d,#101728);box-shadow:0 26px 85px rgba(0,0,0,.48);text-align:center}.shababna-tour-close{position:absolute;top:9px;left:10px;border:0;background:transparent!important;color:#d4def5!important;font-size:26px;cursor:pointer}.shababna-tour-icon{font-size:43px;margin:2px 0 10px}.shababna-tour-progress{height:4px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden;margin-bottom:16px}.shababna-tour-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#9386ff,#64baff);transition:width .25s}.shababna-tour-title{margin:0 0 9px;color:#fff;font-size:21px}.shababna-tour-body{min-height:72px;margin:0 0 18px;color:#c8d3e9;line-height:1.85;font-size:14px}.shababna-tour-actions{display:flex;justify-content:space-between;gap:9px}.shababna-tour-actions button{padding:10px 15px;border-radius:12px;border:1px solid rgba(160,175,220,.2);font-weight:700;cursor:pointer}.shababna-tour-skip{background:transparent!important;color:#bdc9e3!important}.shababna-tour-next{background:#6558cb!important;color:#fff!important}.shababna-tour-highlight{position:relative!important;z-index:1000002!important;outline:2px solid #9b8cff!important;border-radius:15px!important;box-shadow:0 0 0 5px rgba(150,135,255,.3),0 0 28px 9px rgba(120,150,255,.45)!important;transition:box-shadow .2s,outline .2s}.html[data-theme="light"] .shababna-tour-card,html[data-theme="light"] .shababna-tour-card{background:linear-gradient(145deg,#fff,#f0f3ff);color:#20263a}.html[data-theme="light"] .shababna-tour-title,html[data-theme="light"] .shababna-tour-title{color:#20263a}.html[data-theme="light"] .shababna-tour-body,html[data-theme="light"] .shababna-tour-body{color:#5d6680}@media(max-width:480px){.shababna-tour-card{padding:22px 17px 17px}.shababna-tour-title{font-size:19px}.shababna-tour-body{min-height:85px}}';
+  const style=document.createElement('style');style.textContent='.shababna-tour{position:fixed;inset:0;z-index:1000000;font-family:Arial,sans-serif;color:#f5f7ff}.shababna-tour-dimmer{position:absolute;inset:0;background:rgba(2,5,13,.12);backdrop-filter:blur(1px);pointer-events:none}.shababna-tour-card{position:fixed;z-index:1000003;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 28px));padding:25px 22px 20px;border-radius:23px;border:1px solid rgba(165,180,225,.28);background:linear-gradient(145deg,#19243d,#101728);box-shadow:0 26px 85px rgba(0,0,0,.48);text-align:center}.shababna-tour-close{position:absolute;top:9px;left:10px;border:0;background:transparent!important;color:#d4def5!important;font-size:26px;cursor:pointer}.shababna-tour-icon{font-size:43px;margin:2px 0 10px}.shababna-tour-progress{height:4px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden;margin-bottom:16px}.shababna-tour-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#9386ff,#64baff);transition:width .25s}.shababna-tour-title{margin:0 0 9px;color:#fff;font-size:21px}.shababna-tour-body{min-height:72px;margin:0 0 18px;color:#c8d3e9;line-height:1.85;font-size:14px}.shababna-tour-actions{display:flex;justify-content:space-between;gap:9px}.shababna-tour-actions button{padding:10px 15px;border-radius:12px;border:1px solid rgba(160,175,220,.2);font-weight:700;cursor:pointer}.shababna-tour-skip{background:transparent!important;color:#bdc9e3!important}.shababna-tour-next{background:#6558cb!important;color:#fff!important}.shababna-tour-highlight{position:relative!important;z-index:1000002!important;isolation:isolate;outline:2px solid #b8aaff!important;border-radius:15px!important;box-shadow:0 0 0 5px rgba(150,135,255,.38),0 0 28px 9px rgba(120,150,255,.5),0 0 0 100vmax rgba(2,5,13,.78)!important;transition:box-shadow .2s,outline .2s}html[data-theme="light"] .shababna-tour-card{background:linear-gradient(145deg,#fff,#f0f3ff);color:#20263a}html[data-theme="light"] .shababna-tour-title{color:#20263a}html[data-theme="light"] .shababna-tour-body{color:#5d6680}@media(max-width:480px){.shababna-tour-card{padding:22px 17px 17px}.shababna-tour-title{font-size:19px}.shababna-tour-body{min-height:85px}}';
   document.head.append(style);document.body.append(overlay);
   const icon=overlay.querySelector('.shababna-tour-icon'),bar=overlay.querySelector('.shababna-tour-progress span'),title=overlay.querySelector('.shababna-tour-title'),body=overlay.querySelector('.shababna-tour-body'),next=overlay.querySelector('.shababna-tour-next'),card=overlay.querySelector('.shababna-tour-card');
   const clearTarget=()=>{if(target){target.classList.remove('shababna-tour-highlight');target=null}};
   const finish=()=>{clearTarget();try{localStorage.setItem(tourKey,'done')}catch(e){}overlay.remove();style.remove()};
   const render=()=>{
    clearTarget();const s=steps[current];icon.textContent=s.icon;title.textContent=s.title;body.textContent=s.body;bar.style.width=((current+1)/steps.length*100)+'%';next.textContent=current===steps.length-1?'إنهاء الجولة ✓':'التالي ←';
-   target=document.querySelector(s.selector);
+   target=document.querySelector(s.selector)||document.querySelector('.youth-globalbar')||document.querySelector('main')||document.body;
    if(target){target.classList.add('shababna-tour-highlight');target.scrollIntoView({behavior:'smooth',block:'center'});card.style.top='';card.style.bottom='';card.style.left='50%';card.style.transform='translate(-50%,-50%)';}
   };
   next.addEventListener('click',()=>{if(current===steps.length-1){finish();return}current++;render()});
   overlay.querySelector('.shababna-tour-skip').addEventListener('click',finish);overlay.querySelector('.shababna-tour-close').addEventListener('click',finish);
   render();
  };
- setTimeout(addWelcomeTour,900);
+ setTimeout(()=>addWelcomeTour(),1400);
