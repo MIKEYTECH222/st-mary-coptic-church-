@@ -60,7 +60,7 @@ async function load(){
  const p=await q;if(p.error){say("تعذر تحميل المخدومين: "+p.error.message);return;}
  const ids=(p.data||[]).map(x=>x.id);let details=[];
  if(ids.length){const d=await supabase.from("member_family_details").select("member_id,father_phone,mother_phone,child_phone,address,father_job,mother_job,father_confessor,mother_confessor,child_confessor,school_name,street_name,building_number,floor_number,apartment_number,siblings_count,notes,updated_at").in("member_id",ids);if(d.error){say("تعذر تحميل بيانات الأسرة: "+d.error.message);return;}details=d.data||[];}
- const map=new Map(details.map(x=>[x.member_id,x]));rows=(p.data||[]).map(x=>{const family=map.get(x.id)||{};return {...family,...x,father_job:x.father_job??family.father_job,mother_job:x.mother_job??family.mother_job};});render();
+ const map=new Map(details.map(x=>[x.member_id,x]));rows=(p.data||[]).map(x=>{const family=map.get(x.id)||{};return {...family,...x,father_job:family.father_job??x.father_job,mother_job:family.mother_job??x.mother_job};});render();
 }
 async function init(){
  const a=await supabase.auth.getUser();user=a.data.user;if(a.error||!user){location.replace("account.html");return;}
