@@ -251,7 +251,10 @@ self.addEventListener("fetch", event => {
   if (isAgpeyaPublicData) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cacheKey = new Request(url.href, { method: "GET" });
+      const cacheHeaders = new Headers(request.headers);
+      cacheHeaders.delete("authorization");
+      cacheHeaders.delete("apikey");
+      const cacheKey = new Request(url.href, { method: "GET", headers: cacheHeaders });
       try {
         const response = await fetch(request);
         if (response && response.ok && response.type !== "opaque") await cache.put(cacheKey, response.clone());
