@@ -42,6 +42,118 @@
   window.addEventListener("offline", updateConnectionState);
   updateConnectionState();
 
+
+  // زر تحميل نسخة أوفلاين مع شريط تقدم حقيقي حسب الملفات المحفوظة.
+  const offlineButton = document.createElement("button");
+  offlineButton.id = "downloadOfflineVersion";
+  offlineButton.type = "button";
+  offlineButton.textContent = "⬇️ نسخة أوفلاين";
+  Object.assign(offlineButton.style, {
+    position: "fixed", bottom: "20px", right: "20px", zIndex: "100000",
+    padding: "13px 18px", border: "1px solid rgba(255,255,255,.22)",
+    borderRadius: "15px", background: "linear-gradient(135deg,#168b72,#24b99a)",
+    color: "#fff", fontSize: "14px", fontWeight: "bold", cursor: "pointer",
+    boxShadow: "0 8px 25px rgba(20,150,120,.3)", fontFamily: "Arial,Tahoma,sans-serif"
+  });
+
+  const offlinePanel = document.createElement("section");
+  offlinePanel.id = "offlineDownloadPanel";
+  offlinePanel.dir = "rtl";
+  Object.assign(offlinePanel.style, {
+    display: "none", position: "fixed", right: "20px", bottom: "76px",
+    zIndex: "100001", width: "min(340px, calc(100vw - 40px))",
+    padding: "16px", borderRadius: "18px", color: "#f8fafc",
+    background: "rgba(14,23,42,.97)", border: "1px solid rgba(255,255,255,.15)",
+    boxShadow: "0 16px 45px rgba(0,0,0,.35)", fontFamily: "Arial,Tahoma,sans-serif"
+  });
+  offlinePanel.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+      <strong style="font-size:14px">تجهيز النسخة بدون إنترنت</strong>
+      <span id="offlinePercent" style="font-size:13px;font-weight:bold">0%</span>
+    </div>
+    <div style="height:10px;border-radius:20px;background:#334155;overflow:hidden">
+      <div id="offlineProgressFill" style="height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#16a085,#5eead4);transition:width .2s"></div>
+    </div>
+    <div id="offlineProgressText" style="font-size:12px;color:#cbd5e1;margin-top:10px;line-height:1.8">اضغط على الزر لتحميل صفحات وملفات الموقع.</div>
+    <div id="offlineProgressDetails" style="font-size:11px;color:#94a3b8;margin-top:3px"></div>
+  `;
+  document.body.append(offlineButton, offlinePanel);
+
+  const percentEl = offlinePanel.querySelector("#offlinePercent");
+  const fillEl = offlinePanel.querySelector("#offlineProgressFill");
+  const progressText = offlinePanel.querySelector("#offlineProgressText");
+  const detailsEl = offlinePanel.querySelector("#offlineProgressDetails");
+  let offlineDownloadRunning = false;
+
+  function updateOfflineProgress(data) {
+    const percent = Math.max(0, Math.min(100, Number(data.percent) || 0));
+    percentEl.textContent = percent + "%";
+    fillEl.style.width = percent + "%";
+
+    if (data.status === "started") {
+      progressText.textContent = "جاري تجهيز الملفات...";
+      detailsEl.textContent = "إجمالي الملفات: " + data.total;
+    } else if (data.status === "progress") {
+      progressText.textContent = "تم تجهيز " + data.completed + " من " + data.total + " ملف";
+      detailsEl.textContent = "تم تنزيل: " + (data.downloaded || 0) +
+        " • محفوظ مسبقًا: " + (data.alreadySaved || 0) +
+        " • تعذر: " + (data.failed || 0);
+    } else if (data.status === "done") {
+      offlineDownloadRunning = false;
+      offlineButton.disabled = false;
+      offlineButton.textContent = data.failed
+        ? "🔄 إعادة محاولة تحميل النسخة"
+        : "✓ النسخة الأوفلاين جاهزة";
+      progressText.textContent = data.failed
+        ? "اكتمل التحميل مع وجود ملفات لم يتم تنزيلها."
+        : "تم تجهيز النسخة الأوفلاين بنجاح! تقدر تفتح الملفات المحفوظة بدون إنترنت.";
+      detailsEl.textContent = "تم تنزيل: " + (data.downloaded || 0) +
+        " • كان محفوظًا: " + (data.alreadySaved || 0) +
+        " • تعذر: " + (data.failed || 0);
+    }
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", event => {
+      if (event.data?.type === "OFFLINE_DOWNLOAD_PROGRESS") {
+        updateOfflineProgress(event.data);
+      }
+    });
+  }
+
+  offlineButton.addEventListener("click", async () => {
+    if (offlineDownloadRunning) return;
+    if (!("serviceWorker" in navigator)) {
+      offlinePanel.style.display = "block";
+      progressText.textContent = "المتصفح لا يدعم تشغيل النسخة بدون إنترنت.";
+      return;
+    }
+    if (!navigator.onLine) {
+      offlinePanel.style.display = "block";
+      progressText.textContent = "اتصل بالإنترنت أولًا حتى نقدر نحمل النسخة الأوفلاين.";
+      return;
+    }
+
+    offlinePanel.style.display = "block";
+    offlineDownloadRunning = true;
+    offlineButton.disabled = true;
+    offlineButton.textContent = "⏳ جاري التحميل...";
+    progressText.textContent = "جاري الاتصال بخدمة التحميل...";
+    detailsEl.textContent = "";
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const worker = navigator.serviceWorker.controller || registration.active;
+      if (!worker) throw new Error("خدمة التحميل لم تبدأ بعد. حدّث الصفحة وجرب مرة أخرى.");
+      worker.postMessage({ type: "DOWNLOAD_OFFLINE_VERSION" });
+    } catch (error) {
+      offlineDownloadRunning = false;
+      offlineButton.disabled = false;
+      offlineButton.textContent = "🔄 إعادة المحاولة";
+      progressText.textContent = error.message || "حدث خطأ أثناء بدء التحميل.";
+    }
+  });
+
   let installPrompt = null;
 
   const button = document.createElement("button");
