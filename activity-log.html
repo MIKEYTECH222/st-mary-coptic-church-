@@ -28,7 +28,8 @@ async function load(){
  data.forEach(x=>{
   const card=node("article","entry");
   const action={INSERT:"إضافة",UPDATE:"تعديل",DELETE:"حذف",PAGE_VIEW:"فتح صفحة"}[x.action?.toUpperCase()]||x.action;
-  const pageName=x.table_name==="page_views"?(x.new_data?.title||x.record_id||"صفحة") : x.table_name;\n  const title=node("strong","",action+" • "+pageName);
+  const pageName=x.table_name==="page_views"?(x.new_data?.title||x.record_id||"صفحة") : x.table_name;
+  const title=node("strong","",action+" • "+pageName);
   const date=node("div","meta",new Date(x.created_at).toLocaleString("ar-EG"));
   const actor=node("div","meta","المنفذ: "+(actorNames[x.actor_id]||"غير محدد")+" • السجل: "+(x.record_id||"—"));
   const summary=x.new_data||x.old_data||{};
