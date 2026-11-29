@@ -112,3 +112,27 @@ header h2{font-size:clamp(17px,2vw,22px)}
 
 /* Keep the single unified top headline; hide duplicate legacy page headers. */
 body>header:not(.youth-globalbar){display:none!important}
+
+
+/* Match the admin dashboard card hover animation on servant and member dashboards */
+.servant-dashboard .item,.member-dashboard .item{
+ transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s ease,background .25s ease,box-shadow .25s ease!important;
+ transform-origin:center;
+}
+.servant-dashboard .item:hover,.member-dashboard .item:hover{
+ transform:translateY(-7px) scale(1.025)!important;
+ border-color:#8795ff!important;
+ background:#2b3658e6!important;
+ box-shadow:0 18px 38px rgba(0,0,0,.32)!important;
+ z-index:2;
+}
+html[data-theme="light"] .servant-dashboard .item:hover,
+html[data-theme="light"] .member-dashboard .item:hover{
+ background:#f0efff!important;
+ border-color:#6256c8!important;
+ box-shadow:0 18px 38px rgba(57,52,125,.20)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .servant-dashboard .item,.member-dashboard .item{transition:none!important}
+ .servant-dashboard .item:hover,.member-dashboard .item:hover{transform:none!important}
+}
