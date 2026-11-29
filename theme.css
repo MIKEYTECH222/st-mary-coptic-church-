@@ -94,3 +94,6 @@ html[data-theme="light"] .youth-dock{background:rgba(255,255,255,.84);border-col
 .youth-dock-item:hover .dock-tip,.youth-dock-item:focus-visible .dock-tip{opacity:1;transform:translate(-50%,0)}
 html[data-theme="light"] .dock-tip{background:#252b46;color:#fff}
 @media(max-width:600px){.youth-globalbar{min-height:60px;padding:8px 12px}.youth-account-label{display:none}.youth-global-actions button{padding:9px 11px;font-size:12px}.youth-dock{bottom:10px;gap:5px;padding:8px;border-radius:20px;max-width:calc(100vw - 18px)}.youth-dock-item{width:40px;height:42px;font-size:22px}}
+
+/* Keep legacy page headers below the new global control bar */
+body>header{position:relative!important;top:auto!important;z-index:2}
