@@ -27,16 +27,16 @@
   const admin=document.body.classList.contains('admin-dashboard');
   const servant=document.body.classList.contains('servant-dashboard');
   const member=document.body.classList.contains('member-dashboard');
-  const common=[['🏠','الرئيسية','./'+(admin?'admin.html':servant?'servant.html':'dashboard.html')],['👤','الملف الشخصي','profile.html']];
-  let links=common;
+  let links;
   if(admin)links=[['🏠','الرئيسية','admin.html'],['👥','الأعضاء','admin-members.html'],['📋','الحضور','attendance.html'],['⭐','النقاط','points.html'],['📝','الامتحانات','quiz-manage.html'],['🚌','الرحلات','events.html'],['👤','حسابي','profile.html']];
   else if(servant)links=[['🏠','الرئيسية','servant.html'],['👥','المخدومين','servant-members.html'],['📋','الحضور','attendance.html'],['📚','الدروس','lessons.html'],['📝','الامتحانات','quizzes.html'],['💬','الأسئلة','questions.html'],['👤','حسابي','profile.html']];
   else if(member)links=[['🏠','الرئيسية','dashboard.html'],['✝️','الكتاب المقدس','bible.html'],['📖','الأجبية','agpeya.html'],['💬','الأسئلة','questions.html'],['🎯','الأهداف','goals.html'],['📝','الامتحانات','quizzes.html'],['🚌','الرحلات','events.html'],['👤','حسابي','profile.html']];
-  else links=[['🏠','الرئيسية','dashboard.html'],['👥','الأعضاء','admin-members.html'],['📋','الحضور','attendance.html'],['📚','الدروس','lessons.html'],['✝️','الكتاب المقدس','bible.html'],['👤','حسابي','profile.html']];
-  return links.filter((item,i)=>links.findIndex(x=>x[2]===item[2])===i).map(item=>({...{icon:item[0],label:item[1],href:item[2]},active:item[2].split('/').pop()===path}));
+  else links=[['🏠','الرئيسية','dashboard.html'],['✝️','الكتاب المقدس','bible.html'],['📖','الأجبية','agpeya.html'],['📚','الدروس','lessons.html'],['🚌','الرحلات','events.html'],['👤','حسابي','profile.html']];
+  return links.map(item=>({icon:item[0],label:item[1],href:item[2],active:item[2].split('/').pop()===path}));
  };
  const addDock=()=>{
-  if($('.youth-dock'))return;
+  const page=(location.pathname.split('/').pop()||'').toLowerCase();
+  if(page==='account.html'||page==='index.html'||$('.youth-dock'))return;
   const dock=document.createElement('nav');dock.className='youth-dock';dock.setAttribute('aria-label','التنقل السريع');
   linksForPage().forEach(item=>{
    const a=document.createElement('a');a.className='youth-dock-item';a.href=item.href;a.textContent=item.icon;a.setAttribute('aria-label',item.label);a.title=item.label;
