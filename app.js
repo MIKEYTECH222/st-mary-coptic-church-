@@ -1,5 +1,5 @@
 
-import { supabase } from "./supabase.js";
+import { supabase, logUserEvent } from "./supabase.js";
 
 const $ = id => document.getElementById(id);
 
@@ -137,6 +137,7 @@ $("signupForm")?.addEventListener("submit", async event => {
   }
 
   if (data.session) {
+    await logUserEvent("SIGNUP", { method: "email" });
     showMessage("signupMessage", "تم إنشاء الحساب بنجاح. حسابك الآن في انتظار موافقة الإدارة.");
     await routeUser();
   } else {
@@ -174,6 +175,7 @@ $("loginForm")?.addEventListener("submit", async event => {
     return;
   }
 
+  await logUserEvent("LOGIN", { method: "email" });
   showMessage("loginMessage", "تم تسجيل الدخول بنجاح.");
   await routeUser();
 });
@@ -187,6 +189,7 @@ $("googleLoginBtn")?.addEventListener("click", async () => {
 
   setLoading(button, true, "تسجيل الدخول باستخدام Google");
 
+  try { sessionStorage.setItem("youth-oauth-login", "1"); } catch (e) {}
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
@@ -218,7 +221,15 @@ async function logoutIfNeeded() {
 ===================================== */
 
 supabase.auth.onAuthStateChange((event, session) => {
-  if (session && ["SIGNED_IN", "TOKEN_REFRESHED"].includes(event)) {
+  if (event === "SIGNED_IN" && session) {
+    let isGoogleReturn = false;
+    try {
+      isGoogleReturn = sessionStorage.getItem("youth-oauth-login") === "1";
+      if (isGoogleReturn) sessionStorage.removeItem("youth-oauth-login");
+    } catch (e) {}
+    if (isGoogleReturn) setTimeout(() => logUserEvent("LOGIN", { method: "google" }), 0);
+    setTimeout(() => routeUser(), 0);
+  } else if (event === "TOKEN_REFRESHED" && session) {
     setTimeout(() => routeUser(), 0);
   }
 });
