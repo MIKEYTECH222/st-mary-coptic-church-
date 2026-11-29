@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v5";
+const CACHE_NAME = "shababna-app-v6";
 
 const APP_FILES = [
   "./",
@@ -242,7 +242,31 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  // لا نخزن طلبات Supabase أو أي بيانات خاصة أو API.
+  // كاش محدود لمحتوى الأجبية العام فقط، دون تخزين بيانات الحساب أو النوتة.
+  const isAgpeyaPublicData =
+    url.origin === "https://gqbtgkshqjvohezbedcz.supabase.co" &&
+    request.method === "GET" &&
+    (url.pathname === "/rest/v1/agpeya_hours" || url.pathname === "/rest/v1/agpeya_sections");
+
+  if (isAgpeyaPublicData) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
+        if (response && response.ok && response.type !== "opaque") await cache.put(request, response.clone());
+        return response;
+      } catch (_) {
+        const saved = await cache.match(request);
+        if (saved) return saved;
+        return new Response(JSON.stringify({ message: "محتوى الأجبية غير محفوظ على هذا الجهاز بعد." }), {
+          status: 503, headers: { "Content-Type": "application/json; charset=utf-8" }
+        });
+      }
+    })());
+    return;
+  }
+
+  // لا نخزن أي طلبات API أخرى أو جلسات تسجيل الدخول.
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes("/rest/") || url.pathname.includes("/auth/")) return;
 
