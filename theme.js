@@ -17,10 +17,10 @@
    const candidates=['#profileAvatarImage','#roleAvatarImage'];
    const source=candidates.map(s=>document.querySelector(s)).find(img=>img?.getAttribute('src')&&getComputedStyle(img).display!=='none');
    const url=source?.getAttribute('src');
-   if(url){
+   if(url&&target.dataset.failedUrl!==url){
      let img=target.querySelector('img');
      if(!img){img=document.createElement('img');img.alt='';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';target.replaceChildren(img)}
-     if(img.dataset.source!==url){img.dataset.source=url;img.onerror=()=>{target.textContent=getInitials()};img.src=url}
+     if(img.dataset.source!==url){img.dataset.source=url;img.onerror=()=>{target.dataset.failedUrl=url;target.textContent=getInitials()};img.src=url}
    }else if(!target.querySelector('img'))target.textContent=getInitials();
  };
  const paint=()=>{
