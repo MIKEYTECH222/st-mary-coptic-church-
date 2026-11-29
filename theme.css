@@ -125,3 +125,23 @@ html[data-theme="light"] .profile-notice p{color:#70552e!important}
 html[data-theme="light"] .youth-globalbar{box-shadow:0 8px 30px rgba(45,52,92,.16),0 2px 8px rgba(45,52,92,.08)!important}
 .youth-globalbar{position:sticky!important;top:0!important}
 @media(prefers-reduced-motion:reduce){.item,.card,.section-links a,.stat{animation:none!important;transition:none!important}}
+
+
+/* Header refinement: account avatar, church identity, logout and controls in one top line */
+.youth-globalbar{display:grid!important;grid-template-columns:auto minmax(150px,1fr) auto!important;align-items:center!important;gap:clamp(10px,2vw,26px)!important;direction:rtl!important;padding:9px clamp(12px,3vw,36px)!important;min-height:72px!important}
+.youth-brand{font-size:clamp(13px,1.5vw,18px);font-weight:850;letter-spacing:.1px;text-align:center;color:var(--ui-text);line-height:1.5}
+.youth-account{justify-self:start;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;overflow:hidden}
+.youth-avatar{width:44px;height:44px;overflow:hidden;display:grid;place-items:center;font-weight:800}
+.youth-global-actions{justify-self:end;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.youth-global-actions .youth-logout{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:999px;border:1px solid var(--ui-border);background:rgba(217,77,97,.14)!important;color:var(--ui-text)!important;font-weight:750;cursor:pointer;white-space:nowrap}
+html[data-theme="light"] .youth-global-actions .youth-logout{background:#fff0f1!important;color:#a52e42!important;border-color:#f0c4cb!important}
+html[data-theme="dark"] .youth-global-actions .youth-logout{background:#4b2435!important;color:#fff!important;border-color:#7c3b55!important}
+.youth-global-actions button{white-space:nowrap}
+header h2{font-size:clamp(17px,2vw,22px)}
+@media(max-width:680px){.youth-globalbar{grid-template-columns:auto 1fr auto!important;gap:7px!important;min-height:62px!important;padding:7px 9px!important}.youth-brand{font-size:11px;max-width:42vw}.youth-global-actions{gap:5px}.youth-global-actions button,.youth-global-actions .youth-logout{padding:8px 9px!important;font-size:11px}.youth-account,.youth-avatar{width:38px;height:38px}.youth-global-actions .youth-logout{font-size:0!important}.youth-global-actions .youth-logout:after{content:"خروج";font-size:11px}}
+/* More fluid, less abrupt card animation */
+:root{--tile-motion:cubic-bezier(.22,.68,.2,1)}
+.item,.card,.panel,.form-card,.glass,.stat,.section-links a{transition:transform .48s cubic-bezier(.22,.68,.2,1),box-shadow .48s cubic-bezier(.22,.68,.2,1),border-color .4s ease,background-color .4s ease!important}
+.item:hover,.card:hover,.section-links a:hover,.stat:hover{transform:translateY(-5px) scale(1.012)!important}
+@keyframes youthSoftEnter{0%{opacity:0;transform:translateY(12px) scale(.99)}100%{opacity:1;transform:translateY(0) scale(1)}}
+html[dir="ltr"] .youth-globalbar{direction:ltr!important}
