@@ -171,3 +171,39 @@ html[data-theme="light"] body.member-dashboard .item:hover{
   body.servant-dashboard .item:hover,
   body.member-dashboard .item:hover{transform:none!important}
 }
+
+
+/* Refined compact header: clickable church logo, account avatar and smaller typography */
+.youth-globalbar{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:clamp(10px,2vw,24px)!important;min-height:66px!important;
+ padding:8px clamp(12px,3vw,34px)!important;direction:rtl!important;
+}
+.youth-home{display:flex;align-items:center;gap:11px;min-width:0;color:var(--ui-text)!important;text-decoration:none!important;font-size:14px;font-weight:800;line-height:1.45}
+.youth-home img{width:43px;height:43px;flex:0 0 43px;object-fit:contain;border-radius:12px;filter:drop-shadow(0 3px 7px rgba(0,0,0,.18))}
+.youth-home span{max-width:min(42vw,420px)}
+.youth-home:hover{opacity:.88}
+.youth-account{flex:0 0 44px!important;width:44px!important;height:44px!important}
+.youth-avatar{width:44px!important;height:44px!important;border-radius:50%!important;font-size:16px!important;font-weight:850!important;letter-spacing:.2px}
+.youth-global-actions{gap:7px!important}
+.youth-global-actions button,.youth-global-actions .youth-logout{font-size:12px!important;padding:9px 12px!important}
+body{font-size:14px}
+main{font-size:14px}
+h1{font-size:clamp(21px,2.5vw,27px)!important}
+h2{font-size:clamp(17px,2vw,21px)!important}
+h3{font-size:16px!important}
+p,.item p,.card p,label,td,th,small{font-size:13px}
+button,.btn,.button,input,select,textarea{font-size:13px}
+.item,.card,.panel,.form-card,.glass{font-size:13px}
+@media(max-width:600px){
+ .youth-globalbar{min-height:58px!important;padding:7px 9px!important;gap:7px!important}
+ .youth-home{gap:7px;font-size:11px}
+ .youth-home img{width:36px;height:36px;flex-basis:36px}
+ .youth-home span{max-width:38vw}
+ .youth-account,.youth-avatar{width:38px!important;height:38px!important;flex-basis:38px!important}
+ .youth-global-actions button,.youth-global-actions .youth-logout{font-size:10px!important;padding:7px 8px!important}
+}
+.avatar-upload-panel{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:15px;margin:18px 0;border:1px solid var(--ui-border);border-radius:16px;background:var(--ui-surface2)}
+.avatar-upload-panel img{width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid var(--ui-primary);background:var(--ui-surface)}
+.avatar-upload-panel .avatar-help{flex:1;min-width:180px;color:var(--ui-muted);font-size:12px;line-height:1.7}
+.avatar-upload-panel input[type=file]{max-width:220px;font-size:12px}
