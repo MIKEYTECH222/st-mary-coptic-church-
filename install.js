@@ -22,6 +22,26 @@
     });
   }
 
+
+  // مؤشر حالة الاتصال؛ لا يعرض بيانات خاصة ولا يتطلب اتصالًا بالخادم.
+  const offlineNotice = document.createElement("div");
+  offlineNotice.id = "shababnaOfflineNotice";
+  offlineNotice.textContent = "أنت غير متصل بالإنترنت — تعرض الصفحات المحفوظة على جهازك";
+  Object.assign(offlineNotice.style, {
+    position: "fixed", top: "78px", right: "14px", zIndex: "100050",
+    maxWidth: "min(420px, calc(100vw - 28px))", padding: "10px 14px",
+    borderRadius: "13px", background: "#8b4b16", color: "#fff",
+    boxShadow: "0 8px 25px rgba(0,0,0,.22)", font: "bold 12px Arial",
+    lineHeight: "1.7", display: "none", direction: "rtl"
+  });
+  document.body.appendChild(offlineNotice);
+  const updateConnectionState = () => {
+    offlineNotice.style.display = navigator.onLine ? "none" : "block";
+  };
+  window.addEventListener("online", updateConnectionState);
+  window.addEventListener("offline", updateConnectionState);
+  updateConnectionState();
+
   let installPrompt = null;
 
   const button = document.createElement("button");
