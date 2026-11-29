@@ -21,6 +21,64 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 </head>
 <body><main class="wrap">
 <nav><strong>📝 إنشاء الامتحانات</strong><a href="servant.html">لوحة الخادم</a></nav>
+
+<section class="panel" id="adminManagePanel" style="display:none">
+<h2>⚙️ إدارة الامتحانات الحالية</h2>
+<p class="muted">من هنا الأدمن يقدر ينشر أو يخفي أي امتحان، ويضيف أسئلة لامتحان موجود بدون إنشاء امتحان جديد.</p>
+<div class="grid">
+<label>اختار الامتحان
+<select id="managedQuizSelect"><option value="">جاري تحميل الامتحانات...</option></select>
+</label>
+<div>
+<label>حالة الامتحان</label>
+<div id="managedQuizMeta" class="muted" style="padding:10px 0">اختار امتحانًا لعرض حالته.</div>
+<button type="button" id="toggleQuizPublish" class="primary" disabled>نشر / إخفاء الامتحان</button>
+</div>
+</div>
+<div id="managedQuestionEditor" style="display:none;margin-top:20px;border-top:1px solid #ffffff20;padding-top:16px">
+<h3>➕ إضافة سؤال للامتحان المحدد</h3>
+<div class="grid">
+<label>رأس السؤال أو القطعة المشتركة (اختياري)<textarea id="managedSectionTitle"></textarea></label>
+<label>نوع السؤال
+<select id="managedQuestionType">
+<option value="mcq">اختيار من متعدد</option>
+<option value="essay">مقالي</option>
+<option value="fill">أكمل</option>
+<option value="matching">وصل</option>
+</select>
+</label>
+</div>
+<label>نص السؤال (اتركه فارغًا فقط لو هترفق صورة)<textarea id="managedQuestionText"></textarea></label>
+<label>صورة السؤال (اختياري)<input id="managedQuestionImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<div id="managedMcqFields">
+<label>الاختيارات (كل اختيار في سطر)<textarea id="managedOptionsText"></textarea></label>
+<label>الإجابة الصحيحة
+<select id="managedCorrectOption">
+<option value="0">الاختيار الأول</option><option value="1">الاختيار الثاني</option>
+<option value="2">الاختيار الثالث</option><option value="3">الاختيار الرابع</option>
+<option value="4">الاختيار الخامس</option><option value="5">الاختيار السادس</option>
+<option value="6">الاختيار السابع</option><option value="7">الاختيار الثامن</option>
+</select>
+</label>
+</div>
+<div id="managedEssayFields" style="display:none">
+<label>الإجابة النموذجية<textarea id="managedExpectedAnswer"></textarea></label>
+</div>
+<div id="managedFillFields" style="display:none">
+<label>الإجابة الصحيحة للفراغ<input id="managedFillAnswer"></label>
+<p class="muted">ضع ____ في مكان الفراغ داخل نص السؤال.</p>
+</div>
+<div id="managedMatchingFields" style="display:none">
+<p class="muted">اكتب كل عنصر في العمود الأول وما يقابله في العمود الثاني.</p>
+<div id="managedMatchingRows" style="display:grid;gap:8px"></div>
+<button type="button" id="managedAddMatchingRow">+ إضافة صف توصيل</button>
+</div>
+<label>درجة السؤال<input id="managedMaxPoints" type="number" min="1" max="100" value="1"></label>
+<button type="button" class="primary" id="managedAddQuestion">إضافة السؤال للامتحان</button>
+<p id="managedQuestionStatus" role="status" class="muted"></p>
+</div>
+</section>
+
 <section class="panel">
 <h1>إنشاء امتحان جديد</h1>
 <p class="muted">تقدر تضيف أسئلة اختيار من متعدد أو أسئلة مقالية. في السؤال المقالي اكتب الإجابة النموذجية، والموقع يقارنها بإجابة الطالب كتقدير مبدئي، لكن الدرجة لا تعتمد إلا بعد مراجعة الخادم أو الأدمن.</p>
@@ -81,6 +139,7 @@ async function init(){
  let q=supabase.from("ministry_groups").select("id,name").order("name");
  if(p.role!=="admin"){if(!ids.length){say("لم يتم تعيين مجموعات لحسابك.");return;}q=q.in("id",ids);}
  const{data:g,error:ge}=await q;if(ge){say(ge.message);return;}groups=g||[];
+ if(p.role==="admin"){$("adminManagePanel").style.display="block";await loadManagedQuizzes();}
  $("groupId").replaceChildren();
  if(p.role==="admin")$("groupId").add(new Option("كل المجموعات",""));
  groups.forEach(x=>$("groupId").add(new Option(x.name,x.id)));
@@ -120,7 +179,7 @@ $("addQuestion").addEventListener("click",async()=>{
  if(!text&&!file){say("اكتب السؤال أو أرفق صورة.");return;}
  if(file&&(file.size>5*1024*1024||!/^image\/(png|jpeg|webp|gif)$/.test(file.type))){say("الصورة يجب أن تكون PNG أو JPG أو WEBP أو GIF وبحد أقصى 5 ميجابايت.");return;}
  if(!Number.isInteger(points)||points<1||points>100){say("درجة السؤال من 1 إلى 100.");return;}
- const storedType=(type==="fill"||type==="matching")?"essay":type; const q={question_type:storedType,ui_type:type,section_title:$("sectionTitle").value.trim(),question_text:text,max_points:points,options:[],correct_option:0,expected_answer:"",image_url:null};
+ const storedType=(type==="fill"||type==="matching")?"essay":type; const q={question_type:storedType,ui_type:type,section_title:$("sectionTitle").value.trim(),question_text:text,max_points:points,options:(type==="essay"?["",""]:[]),correct_option:0,expected_answer:"",image_url:null};
  if(type==="mcq"){
   q.options=$("optionsText").value.split("\n").map(x=>x.trim()).filter(Boolean);
   q.correct_option=Number($("correctOption").value);
@@ -172,6 +231,105 @@ $("saveQuiz").addEventListener("click",async()=>{
  say("تم إنشاء الامتحان بنجاح. رقم الامتحان: "+data);
  $("quizForm").reset();questions=[];renderQuestions();
 });
+
+let managedQuizzes=[];
+function managedSay(text){$("managedQuestionStatus").textContent=text||"";}
+async function loadManagedQuizzes(){
+ const {data,error}=await supabase.rpc("admin_list_quizzes_for_management");
+ if(error){$("managedQuizMeta").textContent="تعذر تحميل الامتحانات: "+error.message;return;}
+ managedQuizzes=Array.isArray(data)?data:[];
+ const select=$("managedQuizSelect");
+ select.replaceChildren(new Option("اختار الامتحان",""));
+ managedQuizzes.forEach(q=>select.add(new Option(
+  q.title+" • "+(q.question_count||0)+" سؤال • "+(q.is_published?"منشور":"مخفي"),q.id
+ )));
+ updateManagedQuizPanel();
+}
+function updateManagedQuizPanel(){
+ const id=$("managedQuizSelect").value;
+ const quiz=managedQuizzes.find(q=>q.id===id);
+ const button=$("toggleQuizPublish"),editor=$("managedQuestionEditor");
+ button.disabled=!quiz;editor.style.display=quiz?"block":"none";
+ if(!quiz){$("managedQuizMeta").textContent="اختار امتحانًا لعرض حالته.";button.textContent="نشر / إخفاء الامتحان";return;}
+ $("managedQuizMeta").textContent=(quiz.is_published?"🟢 منشور للمخدومين":"⚪ مخفي عن المخدومين")+
+  " • المجموعة: "+(quiz.group_name||"كل المجموعات")+" • عدد الأسئلة: "+(quiz.question_count||0);
+ button.textContent=quiz.is_published?"إخفاء الامتحان":"نشر الامتحان";
+}
+$("managedQuizSelect").addEventListener("change",updateManagedQuizPanel);
+$("toggleQuizPublish").addEventListener("click",async()=>{
+ const id=$("managedQuizSelect").value,quiz=managedQuizzes.find(q=>q.id===id);if(!quiz)return;
+ const button=$("toggleQuizPublish");button.disabled=true;
+ $("managedQuizMeta").textContent="جاري تحديث حالة النشر...";
+ const {data,error}=await supabase.rpc("admin_set_quiz_visibility",{p_quiz_id:id,p_is_published:!quiz.is_published});
+ button.disabled=false;
+ if(error){$("managedQuizMeta").textContent="تعذر تحديث الحالة: "+error.message;return;}
+ await loadManagedQuizzes();$("managedQuizSelect").value=id;updateManagedQuizPanel();
+ $("managedQuizMeta").textContent=data?.is_published?"✅ تم نشر الامتحان وأصبح ظاهرًا للمخدومين.":"✅ تم إخفاء الامتحان ولن يظهر للمخدومين.";
+});
+function addManagedMatchingRow(left="",right=""){
+ const row=document.createElement("div");row.className="grid";row.style.gridTemplateColumns="1fr 1fr";
+ const a=document.createElement("input");a.className="managed-match-left";a.placeholder="الطرف الأول";a.value=left;
+ const b=document.createElement("input");b.className="managed-match-right";b.placeholder="الطرف الثاني";b.value=right;
+ row.append(a,b);$("managedMatchingRows").append(row);
+}
+$("managedAddMatchingRow").addEventListener("click",()=>addManagedMatchingRow());
+addManagedMatchingRow();addManagedMatchingRow();
+$("managedQuestionType").addEventListener("change",()=>{
+ const type=$("managedQuestionType").value;
+ $("managedMcqFields").style.display=type==="mcq"?"block":"none";
+ $("managedEssayFields").style.display=type==="essay"?"block":"none";
+ $("managedFillFields").style.display=type==="fill"?"block":"none";
+ $("managedMatchingFields").style.display=type==="matching"?"block":"none";
+});
+$("managedAddQuestion").addEventListener("click",async()=>{
+ const quizId=$("managedQuizSelect").value;if(!quizId){managedSay("اختار الامتحان أولًا.");return;}
+ const uiType=$("managedQuestionType").value,questionText=$("managedQuestionText").value.trim();
+ const file=$("managedQuestionImage").files[0],points=Number($("managedMaxPoints").value);
+ if(!questionText&&!file){managedSay("اكتب نص السؤال أو أرفق صورة.");return;}
+ if(file&&(file.size>5*1024*1024||!/^image\/(png|jpeg|webp|gif)$/.test(file.type))){managedSay("الصورة يجب أن تكون PNG أو JPG أو WEBP أو GIF وبحد أقصى 5 ميجابايت.");return;}
+ if(!Number.isInteger(points)||points<1||points>100){managedSay("درجة السؤال من 1 إلى 100.");return;}
+ const question={
+  question_type:uiType==="mcq"?"mcq":"essay",question_text:questionText,
+  section_title:$("managedSectionTitle").value.trim(),max_points:points,
+  options:uiType==="essay"?["",""]:[],expected_answer:"",correct_option:0,image_url:null
+ };
+ if(uiType==="mcq"){
+  question.options=$("managedOptionsText").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  question.correct_option=Number($("managedCorrectOption").value);
+  if(question.options.length<2||question.correct_option>=question.options.length){managedSay("اكتب اختيارين على الأقل وحدد إجابة صحيحة موجودة.");return;}
+ }else if(uiType==="essay"){
+  question.expected_answer=$("managedExpectedAnswer").value.trim();if(!question.expected_answer){managedSay("اكتب الإجابة النموذجية.");return;}
+ }else if(uiType==="fill"){
+  const answer=$("managedFillAnswer").value.trim();
+  if(!answer||!questionText.includes("____")){managedSay("اكتب الإجابة وضع ____ داخل نص السؤال.");return;}
+  question.options={subtype:"fill",answers:[answer]};question.expected_answer=JSON.stringify([answer]);
+ }else if(uiType==="matching"){
+  const left=[...$("managedMatchingRows").querySelectorAll(".managed-match-left")].map(x=>x.value.trim());
+  const right=[...$("managedMatchingRows").querySelectorAll(".managed-match-right")].map(x=>x.value.trim());
+  const pairs=left.map((value,i)=>[value,right[i]]).filter(pair=>pair[0]&&pair[1]);
+  if(pairs.length<2||new Set(pairs.map(p=>p[0])).size!==pairs.length||new Set(pairs.map(p=>p[1])).size!==pairs.length){managedSay("أضف زوجين على الأقل بدون تكرار في أي عمود.");return;}
+  question.options={subtype:"matching",pairs};question.expected_answer=JSON.stringify(pairs);
+ }
+ const button=$("managedAddQuestion");button.disabled=true;managedSay("جاري تجهيز السؤال وإضافته...");
+ try{
+  if(file){
+   const ext=(file.name.split(".").pop()||"jpg").toLowerCase(),path=user.id+"/"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await supabase.storage.from("quiz-images").upload(path,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+   question.image_url=supabase.storage.from("quiz-images").getPublicUrl(path).data.publicUrl;
+  }
+  const {data,error}=await supabase.rpc("admin_add_quiz_question",{p_quiz_id:quizId,p_question:question});
+  if(error)throw error;
+  $("managedQuestionText").value="";$("managedSectionTitle").value="";
+  $("managedOptionsText").value="";$("managedExpectedAnswer").value="";
+  $("managedFillAnswer").value="";$("managedQuestionImage").value="";
+  $("managedMatchingRows").replaceChildren();addManagedMatchingRow();addManagedMatchingRow();
+  await loadManagedQuizzes();$("managedQuizSelect").value=quizId;updateManagedQuizPanel();
+  managedSay("✅ تمت إضافة السؤال بنجاح. رقم السؤال: "+data);
+ }catch(error){managedSay("تعذر إضافة السؤال: "+(error?.message||"خطأ غير معروف"));}
+ finally{button.disabled=false;}
+});
+
 await init();
 </script>
 <script src="./install.js"></script>
