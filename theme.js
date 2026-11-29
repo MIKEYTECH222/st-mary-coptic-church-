@@ -107,10 +107,12 @@
   let bar=$('.youth-globalbar');
   if(!bar){
    bar=document.createElement('div');bar.className='youth-globalbar';
-   bar.innerHTML='<a class="youth-home" href="./dashboard.html" title="الصفحة الرئيسية"><img src="./Untitled-1.png" alt="شعار الكنيسة"><span>كنيسة العذراء مريم والبابا كيرلس السادس – باغخان</span></a><div class="youth-global-actions"><button type="button" class="youth-lang" aria-label="تغيير اللغة">🌐 <span>العربية</span></button><button type="button" class="youth-theme" aria-label="تغيير المظهر"></button></div><a class="youth-account" href="./profile.html" title="الملف الشخصي" aria-label="الملف الشخصي"><span class="youth-avatar">👤</span></a>';
+   bar.innerHTML='<a class="youth-home" href="./dashboard.html" title="الصفحة الرئيسية"><img src="./Untitled-1.png" alt="شعار الكنيسة"><span>كنيسة العذراء مريم والبابا كيرلس السادس – باغخان</span></a><div class="youth-global-actions"><button type="button" class="youth-tour-replay" aria-label="شرح الموقع">✨ شرح الموقع</button><button type="button" class="youth-lang" aria-label="تغيير اللغة">🌐 <span>العربية</span></button><button type="button" class="youth-theme" aria-label="تغيير المظهر"></button></div><a class="youth-account" href="./profile.html" title="الملف الشخصي" aria-label="الملف الشخصي"><span class="youth-avatar">👤</span></a>';
    document.body.prepend(bar);
   }
   const actions=$('.youth-global-actions',bar),logout=$('#logoutBtn')||$('#logout');
+  const replay=$('.youth-tour-replay',bar);if(replay&&!replay.dataset.bound){replay.dataset.bound='1';replay.addEventListener('click',()=>{try{localStorage.removeItem('shababna-welcome-tour-v2')}catch(e){};addWelcomeTour()})}
+  if(replay){replay.style.cssText='padding:9px 12px;border-radius:999px;border:1px solid var(--ui-border);background:var(--ui-surface)!important;color:var(--ui-text)!important;font-weight:700;cursor:pointer;font-size:12px';}
   if(logout&&!bar.contains(logout)){logout.classList.add('youth-logout');actions.append(logout)}
   const theme=$('.youth-theme',bar),language=$('.youth-lang',bar);
   if(theme&&!theme.dataset.bound){theme.dataset.bound='1';theme.addEventListener('click',()=>{mode=mode==='dark'?'light':'dark';try{localStorage.setItem(themeKey,mode)}catch(e){}paint()})}
@@ -134,7 +136,7 @@
    {selector:'.youth-dock',icon:'🚀',title:'شريط التنقل السريع',body:'الشريط ده اختصارات لأهم صفحات الموقع. دوس على علامة ⚙️ لتختار الصفحات اللي تحب تظهر هنا.'},
    {selector:'.youth-dock-customize',icon:'⚙️',title:'تخصيص الاختصارات',body:'تقدر تختار بنفسك الاختصارات اللي تظهر في الشريط، وتغيرها في أي وقت.'},
    {selector:'main',icon:'🏠',title:'محتوى الصفحة',body:'هنا بتظهر الصفحة الأساسية والمحتوى الخاص بدورك: مخدوم أو خادم أو أدمن. كل حساب له الأدوات المناسبة.'},
-   {selector:'.youth-offline-button, #offlineDownloadBtn, [data-offline-download]',icon:'⬇️',title:'النسخة الأوفلاين',body:'من زر النسخة أوفلاين تقدر تحمل الصفحات والمحتوى المدعوم مسبقًا، علشان تفتحه بعدين من غير إنترنت.'},
+   {selector:'#downloadOfflineVersion',icon:'⬇️',title:'النسخة الأوفلاين',body:'من زر النسخة أوفلاين تقدر تحمل الصفحات والمحتوى المدعوم مسبقًا، علشان تفتحه بعدين من غير إنترنت.'},
    {selector:'.youth-dock',icon:'✨',title:'جاهز تبدأ!',body:'دي كانت الجولة. جرّب الاختصارات، افتح حسابك، واكتشف صفحات الخدمة. تقدر ترجع للجولة من زر «شرح الموقع» لو احتجت.'}
   ];
   let current=0,target=null;
