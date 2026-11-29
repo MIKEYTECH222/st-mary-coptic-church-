@@ -279,7 +279,8 @@ async function init(){
   return;
  }
 
- document.getElementById("adminName").textContent=p.full_name||"Admin";\n const avatar=document.getElementById("roleAvatarImage"),fallback=document.getElementById("roleAvatarFallback");const photo=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||user.identities?.[0]?.identity_data?.avatar_url||user.identities?.[0]?.identity_data?.picture;if(fallback)fallback.textContent=Array.from((p.full_name||"").trim()).slice(0,2).join("")||"👤";if(avatar&&photo){avatar.src=photo;avatar.style.display="block";if(fallback)fallback.style.display="none";}
+ document.getElementById("adminName").textContent=p.full_name||"Admin";
+ const avatar=document.getElementById("roleAvatarImage"),fallback=document.getElementById("roleAvatarFallback");const photo=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||user.identities?.[0]?.identity_data?.avatar_url||user.identities?.[0]?.identity_data?.picture;if(fallback)fallback.textContent=Array.from((p.full_name||"").trim()).slice(0,2).join("")||"👤";if(avatar&&photo){avatar.src=photo;avatar.style.display="block";if(fallback)fallback.style.display="none";}
 
  status.textContent="تم التحقق من صلاحيات الإدارة.";
 }
