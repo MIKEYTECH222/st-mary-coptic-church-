@@ -176,7 +176,7 @@ header{padding:14px}
 </main>
 
 <script type="module">
-import{supabase}from"./supabase.js";
+import { supabase, logUserEvent } from "./supabase.js";
 
 const $=id=>document.getElementById(id);
 async function setupProfileNotice(profile,user){const required=["full_name","birth_date","school_stage","school_name","member_phone","father_name","father_phone","mother_name","mother_phone","confession_father_name","mother_confession_father_name","address_street","address_building","address_floor","address_apartment"];const complete=required.every(k=>profile[k]!==null&&profile[k]!==undefined&&String(profile[k]).trim()!=="");const f=document.getElementById("profileAvatarFallback"),img=document.getElementById("profileAvatarImage"),dot=document.getElementById("profileIncompleteDot");const initials=Array.from((profile.full_name||"").trim()).slice(0,2).join("")||"👤";if(f)f.textContent=initials;const photo=profile.avatar_url||user?.user_metadata?.avatar_url||user?.user_metadata?.picture||user?.identities?.[0]?.identity_data?.avatar_url||user?.identities?.[0]?.identity_data?.picture;if(img&&photo){img.src=photo;img.style.display="block";if(f)f.style.display="none";img.onerror=()=>{img.style.display="none";if(f)f.style.display="grid";};}if(dot)dot.style.display=complete?"none":"block";const n=document.getElementById("profileNotice");if(n)n.style.display=complete?"none":"flex";}
@@ -203,7 +203,7 @@ async function load(){
  }
 
  if(!p||p.approval_status!=="approved"){
-  await supabase.auth.signOut();
+  await logUserEvent("LOGOUT"); await supabase.auth.signOut();
   location.replace("account.html");
   return;
  }
@@ -229,7 +229,7 @@ async function load(){
 }
 
 $("logoutBtn").addEventListener("click",async()=>{
- const button=$("logoutBtn");button.disabled=true;button.textContent="جاري تسجيل الخروج...";try{await supabase.auth.signOut();}finally{location.replace("./account.html?logged_out=1");}});
+ const button=$("logoutBtn");button.disabled=true;button.textContent="جاري تسجيل الخروج...";try{await logUserEvent("LOGOUT"); await supabase.auth.signOut();}finally{location.replace("./account.html?logged_out=1");}});
 
 await load();
 </script>
