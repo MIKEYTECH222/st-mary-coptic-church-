@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v4";
+const CACHE_NAME = "shababna-app-v5";
 
 const APP_FILES = [
   "./",
@@ -139,6 +139,70 @@ self.addEventListener("activate", event => {
   );
 
   self.clients.claim();
+});
+
+
+self.addEventListener("message", event => {
+  if (event.data?.type !== "DOWNLOAD_OFFLINE_VERSION") return;
+
+  const reply = async payload => {
+    try {
+      const client = event.source?.id
+        ? await self.clients.get(event.source.id)
+        : null;
+      client?.postMessage({ type: "OFFLINE_DOWNLOAD_PROGRESS", ...payload });
+    } catch (_) {}
+  };
+
+  event.waitUntil((async () => {
+    const files = [...new Set([...APP_FILES, ...BIBLE_FILES])];
+    const cache = await caches.open(CACHE_NAME);
+    let completed = 0;
+    let downloaded = 0;
+    let alreadySaved = 0;
+    let failed = 0;
+
+    await reply({ status: "started", total: files.length, completed: 0, percent: 0 });
+
+    for (const file of files) {
+      try {
+        const existing = await cache.match(file);
+        if (existing) {
+          alreadySaved++;
+        } else {
+          const response = await fetch(file, { cache: "no-store" });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          await cache.put(file, response.clone());
+          downloaded++;
+        }
+      } catch (error) {
+        failed++;
+        console.warn("Offline download failed:", file, error);
+      }
+
+      completed++;
+      await reply({
+        status: "progress",
+        total: files.length,
+        completed,
+        downloaded,
+        alreadySaved,
+        failed,
+        percent: Math.round((completed / files.length) * 100),
+        current: file.split("/").pop()
+      });
+    }
+
+    await reply({
+      status: "done",
+      total: files.length,
+      completed,
+      downloaded,
+      alreadySaved,
+      failed,
+      percent: 100
+    });
+  })());
 });
 
 self.addEventListener("push", event => {
