@@ -102,7 +102,7 @@ h1,h2,h3,.section-title{color:#e6ffda!important}
 .profile-avatar-link{border-color:#9ce85b!important;background:linear-gradient(135deg,#376d45,#163c28)!important}
 .profile-notice{background:linear-gradient(120deg,#284d2b,#1a3727)!important;border-color:#a6f05d88!important}
 </style>
-  <link rel="stylesheet" href="./theme.css?v=7">
+  <link rel="stylesheet" href="./theme.css?v=9">
 </head>
 
 <body class="member-dashboard">
@@ -191,7 +191,7 @@ h1,h2,h3,.section-title{color:#e6ffda!important}
 import{supabase}from"./supabase.js";
 
 const $=id=>document.getElementById(id);
-async function setupProfileNotice(profile,user){const required=["full_name","birth_date","school_stage","school_name","member_phone","father_name","father_phone","mother_name","mother_phone","confession_father_name","confession_father_phone","home_address"];const complete=required.every(k=>profile[k]!==null&&profile[k]!==undefined&&String(profile[k]).trim()!=="");const f=document.getElementById("profileAvatarFallback"),img=document.getElementById("profileAvatarImage"),dot=document.getElementById("profileIncompleteDot");const initials=Array.from((profile.full_name||"").trim()).slice(0,2).join("")||"👤";if(f)f.textContent=initials;const photo=profile.avatar_url||user?.user_metadata?.avatar_url||user?.user_metadata?.picture;if(img&&photo){img.src=photo;img.style.display="block";if(f)f.style.display="none";img.onerror=()=>{img.style.display="none";if(f)f.style.display="grid";};}if(dot)dot.style.display=complete?"none":"block";const n=document.getElementById("profileNotice");if(n)n.style.display=complete?"none":"flex";}
+async function setupProfileNotice(profile,user){const required=["full_name","birth_date","school_stage","school_name","member_phone","father_name","father_phone","mother_name","mother_phone","confession_father_name","mother_confession_father_name","address_street","address_building","address_floor","address_apartment"];const complete=required.every(k=>profile[k]!==null&&profile[k]!==undefined&&String(profile[k]).trim()!=="");const f=document.getElementById("profileAvatarFallback"),img=document.getElementById("profileAvatarImage"),dot=document.getElementById("profileIncompleteDot");const initials=Array.from((profile.full_name||"").trim()).slice(0,2).join("")||"👤";if(f)f.textContent=initials;const photo=profile.avatar_url||user?.user_metadata?.avatar_url||user?.user_metadata?.picture||user?.identities?.[0]?.identity_data?.avatar_url||user?.identities?.[0]?.identity_data?.picture;if(img&&photo){img.src=photo;img.style.display="block";if(f)f.style.display="none";img.onerror=()=>{img.style.display="none";if(f)f.style.display="grid";};}if(dot)dot.style.display=complete?"none":"block";const n=document.getElementById("profileNotice");if(n)n.style.display=complete?"none":"flex";}
 
 async function loadSpiritualAlerts(userId){try{const {data:sp}=await supabase.from("spiritual_journal_profile").select("last_communion,last_confession,reminders_enabled").eq("user_id",userId).maybeSingle();if(!sp||sp.reminders_enabled===false)return;const daysSince=d=>{if(!d)return null;const a=new Date(d+"T12:00:00"),b=new Date();b.setHours(12,0,0,0);return Math.floor((b-a)/86400000)};let list=[];const dc=daysSince(sp.last_communion),df=daysSince(sp.last_confession);if(dc!==null&&dc>7)list.push({type:"communion",key:"communion-"+sp.last_communion,message:"بقالك أكتر من أسبوع من آخر تناول. افتكر تراجع استعدادك وتنسق مع أب اعترافك ❤️"});if(df!==null&&df>30)list.push({type:"confession",key:"confession-"+sp.last_confession,message:"مرّ أكتر من شهر من آخر اعتراف. لو مناسب ليك، رتّب وقت مع أب اعترافك ❤️"});for(const n of list)await supabase.from("spiritual_journal_reminders").upsert({user_id:userId,reminder_type:n.type,reminder_key:n.key,message:n.message},{onConflict:"user_id,reminder_key",ignoreDuplicates:true});const {data:notes}=await supabase.from("spiritual_journal_reminders").select("id,message").eq("user_id",userId).is("read_at",null).order("created_at",{ascending:false});if(notes?.length){const panel=$("spiritualAlerts"),container=$("spiritualAlertsList");panel.style.display="block";container.replaceChildren();notes.forEach(n=>{const box=document.createElement("div");box.style.cssText="padding:10px 0;border-bottom:1px solid #ffffff1a";const p=document.createElement("p");p.textContent=n.message;const btn=document.createElement("button");btn.textContent="تم الاطلاع";btn.style.cssText="background:#263653;padding:7px 10px";btn.onclick=async()=>{await supabase.from("spiritual_journal_reminders").update({read_at:new Date().toISOString()}).eq("id",n.id);box.remove();if(!container.children.length)panel.style.display="none"};box.append(p,btn);container.append(box)})}}catch(e){console.warn("spiritual reminders failed",e)}}
 async function load(){
@@ -205,7 +205,7 @@ async function load(){
 
  const{data:p,error}=await supabase
   .from("profiles")
-  .select("full_name,role,approval_status,points,birth_date,school_stage,school_name,member_phone,father_name,father_phone,mother_name,mother_phone,confession_father_name,confession_father_phone,home_address,avatar_url")
+  .select("full_name,role,approval_status,points,birth_date,school_stage,school_name,member_phone,father_name,father_phone,mother_name,mother_phone,confession_father_name,mother_confession_father_name,address_street,address_building,address_floor,address_apartment,home_address,avatar_url")
   .eq("id",user.id)
   .maybeSingle();
 
@@ -245,6 +245,6 @@ await load();
 </script>
 
 <script src="./install.js"></script>
-  <script src="./theme.js?v=6"></script>
+  <script src="./theme.js?v=7"></script>
 </body>
 </html>
