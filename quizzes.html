@@ -154,6 +154,8 @@ textarea{
   background:#176b50;
   flex:1;
 }
+#quizActionStatus{margin:14px 0 0;padding:12px 14px;border:1px solid #d7ad5566;border-radius:12px;background:#4c3b1d44;color:#ffdf9a;line-height:1.8;font-size:14px}
+#quizActionStatus[hidden]{display:none}
 #previousQuestion{background:#293750}
 .copy-warning{
   display:none;
@@ -244,6 +246,7 @@ body.exam-mode .question-card{
 <button id="previousQuestion">السابق</button>
 <button id="nextQuestion">التالي</button>
 </div>
+<p id="quizActionStatus" class="quiz-action-status" role="status" aria-live="polite" hidden></p>
 
 </section>
 
@@ -274,7 +277,11 @@ let heartbeatTimer = null;
 let matchingResizeCleanup = null;
 
 function say(text){
-  $("message").textContent = text || "";
+  const value=String(text||"");
+  const mainMessage=$("message");
+  if(mainMessage)mainMessage.textContent=value;
+  const actionMessage=$("quizActionStatus");
+  if(actionMessage){actionMessage.textContent=value;actionMessage.hidden=!value;}
 }
 
 function shuffle(array){
@@ -818,17 +825,19 @@ function renderQuestion(){
 // التالي والسابق
 // ===================================
 
+$("nextQuestion").type="button";
+$("previousQuestion").type="button";
 $("nextQuestion").addEventListener("click",async()=>{
-  if(!activeQuiz) return;
-
-  if(currentIndex===questionOrder.length-1){
-    await submitQuiz();
-    return;
+  try{
+    if(!activeQuiz){say("مش لاقي امتحان مفتوح حاليًا. ارجع لقائمة الامتحانات وافتحه من جديد.");return;}
+    if(currentIndex>=questionOrder.length-1){await submitQuiz();return;}
+    currentIndex++;
+    renderQuestion();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }catch(error){
+    console.error("Quiz next/submit action failed:",error);
+    say("حصل خطأ أثناء تنفيذ العملية: "+(error?.message||"خطأ غير معروف"));
   }
-
-  currentIndex++;
-  renderQuestion();
-  window.scrollTo({top:0,behavior:"smooth"});
 });
 
 $("previousQuestion").addEventListener("click",()=>{
@@ -845,90 +854,87 @@ $("previousQuestion").addEventListener("click",()=>{
 // ===================================
 
 async function submitQuiz(){
-  if(!activeQuiz || quizSubmitted) return;
+  if(!activeQuiz || quizSubmitted){
+    if(!activeQuiz)say("مش لاقي امتحان مفتوح حاليًا.");
+    return;
+  }
 
   const questions=getQuestions();
+  if(!questions.length){say("مش قادر أجيب أسئلة الامتحان. حاول تفتح الامتحان من جديد.");return;}
 
   for(let i=0;i<questions.length;i++){
-    const q=questions[i];
-    const value=answers[q.id];
+    const q=questions[i],value=answers[q.id];
 
     if(q.question_type==="essay"&&q.options?.subtype==="matching"){
-      let map={};try{map=JSON.parse(value||"{}")||{};}catch{}
+      let map={};
+      try{
+        const parsed=typeof value==="string"?JSON.parse(value||"{}"):value;
+        if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))map=parsed;
+      }catch(e){}
       const pairs=Array.isArray(q.options?.pairs)?q.options.pairs:[];
-      const values=pairs.map(pair=>map[String(pair[0])]).filter(Boolean);
-      const complete=pairs.length>0&&pairs.every(pair=>Boolean(map[String(pair[0])]))&&new Set(values).size===pairs.length;
+      const values=pairs.map(pair=>String(map[String(pair[0])]??"").trim()).filter(Boolean);
+      const complete=pairs.length>0&&pairs.every(pair=>String(map[String(pair[0])]??"").trim()!=="")&&new Set(values).size===pairs.length;
       if(!complete){
         say("وصّل كل العناصر في العمود الأول بالعناصر المطابقة في العمود الثاني قبل التسليم.");
-        currentIndex=i;
-        renderQuestion();
+        currentIndex=i;renderQuestion();
+        $("quizActionStatus")?.scrollIntoView({behavior:"smooth",block:"nearest"});
         return;
       }
     }else if(q.question_type==="essay"){
       if(!String(value??"").trim()){
         say("جاوب على كل الأسئلة قبل التسليم.");
-        currentIndex=i;
-        renderQuestion();
+        currentIndex=i;renderQuestion();
+        $("quizActionStatus")?.scrollIntoView({behavior:"smooth",block:"nearest"});
         return;
       }
-    }else{
-      if(value===undefined || value===null || value===""){
-        say("جاوب على كل الأسئلة قبل التسليم.");
-        currentIndex=i;
-        renderQuestion();
-        return;
-      }
+    }else if(value===undefined||value===null||value===""){
+      say("جاوب على كل الأسئلة قبل التسليم.");
+      currentIndex=i;renderQuestion();
+      $("quizActionStatus")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+      return;
     }
   }
 
-  if(!confirm("متأكد إنك عايز تسلم الامتحان؟")){
-    return;
-  }
+  if(!confirm("متأكد إنك عايز تسلم الامتحان؟"))return;
 
-  const nextButton=$("nextQuestion");
-  const previousButton=$("previousQuestion");
-
-  nextButton.disabled=true;
-  previousButton.disabled=true;
-
-  say("جاري تسليم الامتحان...");
-
-  const {data,error}=await supabase.rpc(
-    "submit_quiz_with_essays",
-    {
-      p_quiz_id:activeQuiz.id,
-      p_answers:answers
-    }
-  );
-
-  if(error){
-    nextButton.disabled=false;
-    previousButton.disabled=false;
-
-    say("تعذر تسليم الامتحان: "+error.message);
-    return;
-  }
-
-  quizSubmitted=true;
-
-  stopHeartbeat();
-
-  await pingPresence("finish");
+  const nextButton=$("nextQuestion"),previousButton=$("previousQuestion");
+  nextButton.disabled=true;previousButton.disabled=true;
+  nextButton.textContent="جاري التسليم...";
+  say("جاري إرسال إجاباتك وحفظها...");
 
   try{
-    localStorage.removeItem(storageKey);
-  }catch(e){}
+    const {data,error}=await supabase.rpc("submit_quiz_with_essays",{p_quiz_id:activeQuiz.id,p_answers:answers});
+    if(error){
+      nextButton.disabled=false;previousButton.disabled=false;nextButton.textContent="تسليم الامتحان";
+      say("تعذر تسليم الامتحان: "+(error.message||"خطأ من قاعدة البيانات"));
+      return;
+    }
+    if(!data){
+      nextButton.disabled=false;previousButton.disabled=false;nextButton.textContent="تسليم الامتحان";
+      say("قاعدة البيانات لم ترجع تأكيد التسليم. إجاباتك ما زالت محفوظة، جرّب مرة أخرى.");
+      return;
+    }
 
-  $("quizArea").style.display="none";
-  $("resultArea").style.display="block";
+    quizSubmitted=true;stopHeartbeat();
+    try{await pingPresence("finish");}catch(e){console.warn("Presence finish failed:",e);}
+    try{localStorage.removeItem(storageKey);}catch(e){}
+    $("quizArea").style.display="none";$("resultArea").style.display="block";
+    document.body.classList.remove("exam-mode");
 
-  document.body.classList.remove("exam-mode");
-
-  $("resultText").textContent=data.pending_review
-    ? "وصلت إجابتك بنجاح. الامتحان يحتوي على سؤال مقالي، والدرجة والنقاط لن تُعتمد إلا بعد مراجعة الخادم أو الأدمن."
-    : `نتيجتك ${data.score} من ${data.max_score}. النقاط المضافة: ${data.points_awarded}.`;
-
-  say("");
+    const pendingReview=data.pending_review===true||data.essay_review_status==="pending";
+    if(pendingReview){
+      $("resultText").textContent="وصلت إجابتك بنجاح. الامتحان يحتوي على سؤال يحتاج مراجعة، والدرجة والنقاط لن تُعتمد إلا بعد مراجعة الخادم أو الأدمن.";
+    }else if(data.score!==undefined&&data.score!==null){
+      $("resultText").textContent="نتيجتك "+data.score+" من "+data.max_score+". النقاط المضافة: "+(data.points_awarded??0)+".";
+    }else{
+      $("resultText").textContent=data.message||"تم تسليم الامتحان بنجاح.";
+    }
+    say("");
+  }catch(error){
+    console.error("Quiz submission failed:",error);
+    nextButton.disabled=false;previousButton.disabled=false;nextButton.textContent="تسليم الامتحان";
+    say("حصل خطأ أثناء إرسال الامتحان: "+(error?.message||"مشكلة اتصال غير معروفة")+". إجاباتك لسه محفوظة، جرّب مرة تانية.");
+  }
 }
 
 $("backToList").addEventListener("click",()=>{
