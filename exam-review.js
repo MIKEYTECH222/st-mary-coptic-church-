@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js";
+import { supabase, logUserEvent } from "./supabase.js";
 
 const $ = id => document.getElementById(id);
 
@@ -843,7 +843,7 @@ async function init() {
     "click",
     async () => {
 
-      await supabase.auth.signOut();
+      await logUserEvent("LOGOUT"); await supabase.auth.signOut();
 
       location.href = "./index.html#account";
 
