@@ -49,7 +49,7 @@
   offlineButton.type = "button";
   offlineButton.textContent = "⬇️ نسخة أوفلاين";
   Object.assign(offlineButton.style, {
-    position: "fixed", bottom: "20px", right: "20px", zIndex: "100000",
+    position: "fixed", bottom: "calc(20px + env(safe-area-inset-bottom))", right: "20px", zIndex: "100000",
     padding: "13px 18px", border: "1px solid rgba(255,255,255,.22)",
     borderRadius: "15px", background: "linear-gradient(135deg,#168b72,#24b99a)",
     color: "#fff", fontSize: "14px", fontWeight: "bold", cursor: "pointer",
@@ -60,7 +60,7 @@
   offlinePanel.id = "offlineDownloadPanel";
   offlinePanel.dir = "rtl";
   Object.assign(offlinePanel.style, {
-    display: "none", position: "fixed", right: "20px", bottom: "76px",
+    display: "none", position: "fixed", right: "20px", bottom: "calc(76px + env(safe-area-inset-bottom))",
     zIndex: "100001", width: "min(340px, calc(100vw - 40px))",
     padding: "16px", borderRadius: "18px", color: "#f8fafc",
     background: "rgba(14,23,42,.97)", border: "1px solid rgba(255,255,255,.15)",
@@ -162,7 +162,7 @@
 
   Object.assign(button.style, {
     position: "fixed",
-    bottom: "20px",
+    bottom: "calc(20px + env(safe-area-inset-bottom))",
     left: "20px",
     zIndex: "99999",
     padding: "13px 19px",
@@ -229,4 +229,12 @@
     button.style.display = "none";
     installPrompt = null;
   });
+  const mobileDockFix = document.createElement("style");
+  mobileDockFix.textContent = "@media (max-width:700px) {" +
+    "#downloadOfflineVersion,#installAppButton{bottom:calc(88px + env(safe-area-inset-bottom))!important;padding:10px 12px!important;font-size:12px!important;border-radius:13px!important;max-width:46vw}" +
+    "#offlineDownloadPanel{bottom:calc(145px + env(safe-area-inset-bottom))!important;right:10px!important;width:min(330px,calc(100vw - 20px))!important}" +
+    "#shababnaOfflineNotice{top:calc(10px + env(safe-area-inset-top))!important;right:10px!important}" +
+    "}";
+  document.head.appendChild(mobileDockFix);
+
 })();
