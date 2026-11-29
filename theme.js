@@ -64,7 +64,7 @@
   const role=roleForPage(),catalog=dockCatalog[role]||dockCatalog.member;
   const dock=document.createElement('nav');dock.className='youth-dock';dock.setAttribute('aria-label','التنقل السريع');
   const render=()=>{
-   dock.querySelectorAll('.youth-dock-item').forEach(el=>el.remove());
+   dock.querySelectorAll('.youth-dock-item[href]').forEach(el=>el.remove());
    getDockLinks(role).forEach(item=>{
     const a=document.createElement('a');a.className='youth-dock-item';a.href=item.href;a.textContent=item.icon;a.setAttribute('aria-label',item.label);a.title=item.label;
     if(item.active)a.setAttribute('aria-current','page');
