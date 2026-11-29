@@ -78,7 +78,20 @@ main{margin-top:18px}
 .welcome{padding:20px}
 .grid{grid-template-columns:1fr}
 }
-.profile-avatar-link{order:-1;position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(140deg,#465c9b,#27324e);border:2px solid #8a9fff;color:#fff;text-decoration:none;font-size:21px}.profile-avatar-link img{width:100%;height:100%;object-fit:cover}.profile-avatar-link i{position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#ffb84a;border:2px solid #080b16}.profile-notice{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 22px;padding:17px 20px;border:1px solid #e6a43d88;border-radius:17px;background:linear-gradient(110deg,#4a351c88,#292238);box-shadow:0 8px 25px #0002}.profile-notice strong{color:#ffd58a}.profile-notice p{margin:6px 0 0;color:#e5d7bd;line-height:1.7}.profile-notice a{display:inline-block;background:#d99a36;color:#201708;padding:10px 15px;border-radius:10px;text-decoration:none;font-weight:bold;white-space:nowrap}</style>
+.profile-avatar-link{order:-1;position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(140deg,#465c9b,#27324e);border:2px solid #8a9fff;color:#fff;text-decoration:none;font-size:21px}.profile-avatar-link img{width:100%;height:100%;object-fit:cover}.profile-notice{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 22px;padding:17px 20px;border:1px solid #e6a43d88;border-radius:17px;background:linear-gradient(110deg,#4a351c88,#292238);box-shadow:0 8px 25px #0002}.profile-notice strong{color:#ffd58a}.profile-notice p{margin:6px 0 0;color:#e5d7bd;line-height:1.7}.profile-notice a{display:inline-block;background:#d99a36;color:#201708;padding:10px 15px;border-radius:10px;text-decoration:none;font-weight:bold;white-space:nowrap}
+/* شبابنا • لمسة ملعب */
+:root{--pitch:#0a241b;--field:#123b2b;--accent:#a6f05d;--primary:#77d24a;--surface:#12281f;--surface-2:#183529;--border:#28533d;--text:#f4fff7;--muted:#b7d2c0}
+body{background:radial-gradient(ellipse at 50% -10%,#1c593a 0,transparent 44%),radial-gradient(ellipse at 90% 70%,#123728 0,transparent 40%),linear-gradient(145deg,#07140f,#0b2117 58%,#06130d)!important;color:#f4fff7!important}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:linear-gradient(90deg,transparent 49.8%,#c8ffd8 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#c8ffd8 50%,transparent 50.2%);background-size:100% 100%;z-index:0}
+header,nav,.topbar{background:rgba(5,19,13,.9)!important;border-color:#28533d!important;backdrop-filter:blur(18px)}
+button,.btn,input[type=submit],a.button{background:linear-gradient(135deg,#8ee34e,#4cae32)!important;color:#082012!important;border:1px solid #b5f37b!important;border-radius:13px!important;font-weight:800!important}
+.card,.item,.welcome,.panel,.auth-container,.account-container,.quiz-question-card{background:linear-gradient(145deg,rgba(20,53,36,.93),rgba(10,31,21,.92))!important;border-color:#2a6142!important;box-shadow:0 12px 32px #0003}
+.card:hover,.item:hover{border-color:#9ce85b!important;box-shadow:0 14px 35px #0005,0 0 0 1px #9ce85b22!important}
+h1,h2,h3,.section-title{color:#e6ffda!important}
+.emoji,.icon,.badge{filter:drop-shadow(0 2px 3px #0003)}
+.profile-avatar-link{border-color:#9ce85b!important;background:linear-gradient(135deg,#376d45,#163c28)!important}
+.profile-notice{background:linear-gradient(120deg,#284d2b,#1a3727)!important;border-color:#a6f05d88!important}
+</style>
 </head>
 <body>
 
@@ -88,8 +101,6 @@ main{margin-top:18px}
 </header>
 
 <main>
-<section id="profileNotice" class="profile-notice" style="display:none"><div><strong>⚠️ بيانات ملفك الشخصي غير مكتملة</strong><p>كمّل بياناتك الشخصية وبيانات الأسرة وأب الاعتراف علشان يكون ملفك كامل.</p></div><a href="profile.html">إكمال البيانات ←</a></section>
-
 <section class="welcome">
 <h1>أهلاً يا <span id="adminName">...</span> 👋</h1>
 <p>من هنا تقدر تدير الأعضاء والخدام والرحلات والاختبارات ومحتوى الخدمة.</p>
@@ -241,8 +252,6 @@ main{margin-top:18px}
 import{supabase}from"./supabase.js";
 
 const status=document.getElementById("status");
-async function setupProfileNotice(profile){const required=["full_name","birth_date","school_stage","school_name","member_phone","father_name","father_phone","mother_name","mother_phone","confession_father_name","confession_father_phone","home_address"];const complete=required.every(k=>profile[k]!==null&&profile[k]!==undefined&&String(profile[k]).trim()!=="");const f=document.getElementById("profileAvatarFallback"),img=document.getElementById("profileAvatarImage"),dot=document.getElementById("profileIncompleteDot");if(f)f.textContent=(profile.full_name||"").trim().charAt(0)||"👤";if(img&&profile.avatar_url){img.src=profile.avatar_url;img.style.display="block";if(f)f.style.display="none";img.onerror=()=>{img.style.display="none";if(f)f.style.display="grid";};}if(dot)dot.style.display=complete?"none":"block";const n=document.getElementById("profileNotice");if(n)n.style.display=complete?"none":"flex";}
-
 async function init(){
 
  const{data:{user},error:ae}=await supabase.auth.getUser();
@@ -254,7 +263,7 @@ async function init(){
 
  const{data:p,error}=await supabase
   .from("profiles")
-  .select("full_name,role,approval_status,birth_date,school_stage,school_name,member_phone,father_name,father_phone,mother_name,mother_phone,confession_father_name,confession_father_phone,home_address,avatar_url")
+  .select("full_name,role,approval_status,avatar_url")
   .eq("id",user.id)
   .maybeSingle();
 
@@ -270,7 +279,7 @@ async function init(){
  }
 
  document.getElementById("adminName").textContent=p.full_name||"Admin";
- await setupProfileNotice(p);
+
  status.textContent="تم التحقق من صلاحيات الإدارة.";
 }
 
