@@ -489,3 +489,17 @@ html[data-theme="dark"] #verses *::selection{
   -webkit-text-fill-color:#101321!important;
 }
 #verses .verse{user-select:text;-webkit-user-select:text}
+
+
+/* Customizable role-aware dock */
+.youth-dock{z-index:100020!important;overflow:visible!important}
+.youth-dock-customize{border:1px solid var(--ui-border)!important;cursor:pointer!important;font-family:inherit!important}
+.youth-dock-customize:hover,.youth-dock-customize:focus-visible{transform:translateY(-10px) scale(1.2)!important;background:linear-gradient(145deg,#9b8cff,#6256c8)!important;color:#fff!important}
+.youth-dock-panel{position:fixed;z-index:100030;left:50%;bottom:86px;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));max-height:min(66vh,560px);overflow:auto;padding:18px;border:1px solid var(--ui-border);border-radius:22px;background:color-mix(in srgb,var(--ui-surface) 94%,transparent);color:var(--ui-text);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 20px 55px rgba(0,0,0,.25);direction:rtl}
+.youth-dock-panel[hidden]{display:none!important}
+.youth-dock-panel-heading{font-weight:850;font-size:14px;margin-bottom:13px}
+.youth-dock-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.youth-dock-option{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-surface2);color:var(--ui-text);font-size:12px;font-weight:700;cursor:pointer}
+.youth-dock-option input{width:16px;height:16px;flex:0 0 16px;accent-color:#7164d7}
+.youth-dock-reset{display:block;width:100%;margin-top:13px;padding:10px 12px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-surface2)!important;color:var(--ui-text)!important;font-weight:800;cursor:pointer}
+@media(max-width:600px){.youth-dock-panel{bottom:72px;padding:13px}.youth-dock-options{gap:6px}.youth-dock-option{padding:9px;font-size:11px}.youth-dock{max-width:calc(100vw - 12px)!important;gap:3px!important}.youth-dock-item{flex:0 1 39px!important}}
