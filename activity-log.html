@@ -33,7 +33,7 @@ async function load(){
   const date=node("div","meta",new Date(x.created_at).toLocaleString("ar-EG"));
   const actor=node("div","meta","المنفذ: "+(actorNames[x.actor_id]||"غير محدد")+" • السجل: "+(x.record_id||"—"));
   const summary=x.new_data||x.old_data||{};
-  const label=summary.full_name||summary.title||summary.reason||summary.question_text||summary.question||summary.body||"";
+  const label=x.table_name==="page_views"?"":(summary.full_name||summary.title||summary.reason||summary.question_text||summary.question||summary.body||"");
   card.append(title,date,actor);if(label)card.append(node("div","",String(label)));
   const details=node("details");const summaryNode=node("summary","","تفاصيل العملية");
   const pre=node("pre","details",JSON.stringify({قبل:x.old_data,بعد:x.new_data},null,2));
