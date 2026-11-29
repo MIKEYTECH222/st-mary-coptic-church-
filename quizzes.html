@@ -590,7 +590,7 @@ async function startQuiz(id){
   presenceStarted=false;
 
   storageKey=
-    `ministry_quiz_${currentUser.id}_${activeQuiz.id}`;
+    `ministry_quiz_${currentUser.id}_${activeQuiz.id}_v${activeQuiz.attempt_version??1}`;
 
   const restored=loadProgress(activeQuiz.questions);
 
