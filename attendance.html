@@ -20,7 +20,7 @@ button:disabled{opacity:.5}.primary{background:#23865b}
 #message{min-height:25px;color:#ffd36a}
 @media(max-width:650px){.person{grid-template-columns:1fr 1fr}.person>div:first-child{grid-column:1/-1}.person button{width:100%}}
 </style>
-  <link rel="stylesheet" href="./theme.css?v=1">
+  <link rel="stylesheet" href="./theme.css?v=3">
 </head>
 <body>
 <header><h2>📋 الحضور والغياب</h2><nav><a href="servant.html">لوحة الخادم</a> <button id="logout">خروج</button></nav></header>
@@ -152,6 +152,6 @@ $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();loc
 await init();
 </script>
 <script src="./install.js"></script>
-  <script src="./theme.js?v=1"></script>
+  <script src="./theme.js?v=3"></script>
 </body>
 </html>
