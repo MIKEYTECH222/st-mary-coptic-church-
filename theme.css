@@ -509,3 +509,49 @@ html[data-theme="dark"] #verses *::selection{
 .youth-dock{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 .youth-dock-panel{display:block}
 .youth-dock-panel[hidden]{display:none!important}
+
+
+/* Gentle, unhurried motion for the main dashboard tiles. */
+@media (prefers-reduced-motion: no-preference) {
+  body.admin-dashboard .card,
+  body.servant-dashboard .item,
+  body.member-dashboard .item {
+    transition:
+      transform 560ms cubic-bezier(.22, 1, .36, 1),
+      box-shadow 560ms cubic-bezier(.22, 1, .36, 1),
+      border-color 560ms ease,
+      background-color 560ms ease !important;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body.admin-dashboard .card:hover,
+  body.servant-dashboard .item:hover,
+  body.member-dashboard .item:hover {
+    transform: translateY(-3px) scale(1.012) !important;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, .19) !important;
+  }
+
+  html[data-theme="light"] body.admin-dashboard .card:hover,
+  html[data-theme="light"] body.servant-dashboard .item:hover,
+  html[data-theme="light"] body.member-dashboard .item:hover {
+    box-shadow: 0 20px 44px rgba(57, 52, 125, .16) !important;
+  }
+}
+
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  body.admin-dashboard .card:active,
+  body.servant-dashboard .item:active,
+  body.member-dashboard .item:active {
+    transform: scale(.988) !important;
+    transition-duration: 180ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.admin-dashboard .card,
+  body.servant-dashboard .item,
+  body.member-dashboard .item {
+    transition: none !important;
+  }
+}

@@ -4,6 +4,7 @@ import { supabase, logUserEvent } from "./supabase.js";
 const $ = id => document.getElementById(id);
 
 let redirecting = false;
+let routing = false;
 
 function showMessage(id, text) {
   const element = $(id);
@@ -21,8 +22,10 @@ function setLoading(button, loading, normalText) {
 ===================================== */
 
 async function routeUser() {
-  if (redirecting) return;
+  if (redirecting || routing) return;
+  routing = true;
 
+  try {
   const { data: sessionData, error: sessionError } =
     await supabase.auth.getSession();
 
@@ -73,6 +76,9 @@ async function routeUser() {
 
   redirecting = true;
   location.replace(destination);
+  } finally {
+    routing = false;
+  }
 }
 
 /* =====================================
@@ -175,7 +181,7 @@ $("loginForm")?.addEventListener("submit", async event => {
     return;
   }
 
-  await logUserEvent("LOGIN", { method: "email" });
+  void logUserEvent("LOGIN", { method: "email" });
   showMessage("loginMessage", "تم تسجيل الدخول بنجاح.");
   await routeUser();
 });
