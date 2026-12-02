@@ -54,9 +54,24 @@ $("resendBtn").addEventListener("click",async()=>{
  showMessage(error?"تعذر إعادة الإرسال: "+error.message:"تم إرسال كود جديد إلى موبايلك.",error?"#f87171":"#4ade80");
 });
 $("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();const identifier=$("loginIdentifier").value.trim();const password=$("loginPassword").value;showMessage("جاري تسجيل الدخول...");
+ e.preventDefault();
+ const button=$("loginForm").querySelector("button[type='submit']");
+ const identifier=$("loginIdentifier").value.trim();
+ const password=$("loginPassword").value;
  const credentials=identifier.includes("@")?{email:identifier,password}:{phone:normalizePhone(identifier),password};
- const {error}=await supabase.auth.signInWithPassword(credentials);if(error){showMessage("تعذر تسجيل الدخول: "+error.message,"#f87171");return;}await logUserEvent("LOGIN");await checkProfile();
+ if(!identifier||!password){showMessage("اكتب البريد الإلكتروني أو رقم الموبايل وكلمة المرور.","#f87171");return;}
+ if(button)button.disabled=true;
+ showMessage("جاري تسجيل الدخول...");
+ try{
+  const {error}=await supabase.auth.signInWithPassword(credentials);
+  if(error){showMessage("تعذر تسجيل الدخول: "+error.message,"#f87171");return;}
+  await logUserEvent("LOGIN",{method:identifier.includes("@")?"email":"phone"});
+  await checkProfile();
+ }catch(error){
+  showMessage("تعذر إكمال تسجيل الدخول: "+(error?.message||"خطأ غير متوقع"),"#f87171");
+ }finally{
+  if(button)button.disabled=false;
+ }
 });
 const {data:sessionData}=await supabase.auth.getSession();
 if(new URLSearchParams(location.search).get("logged_out")==="1")showMessage("تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مرة أخرى في أي وقت.","#4ade80");
