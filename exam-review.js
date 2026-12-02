@@ -845,7 +845,7 @@ async function init() {
 
       await logUserEvent("LOGOUT"); await supabase.auth.signOut();
 
-      location.href = "./index.html#account";
+      location.replace("./index.html?logged_out=1");
 
     }
   );
