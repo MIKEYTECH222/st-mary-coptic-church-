@@ -679,7 +679,7 @@ function renderQuestion(){
     area.append(line);
   }else if(q.question_type==="essay"&&subtype==="ordering"){
     const items=Array.isArray(q.options?.items)?q.options.items:[];
-    let order=[...items];try{const saved=JSON.parse(answers[q.id]||"null");if(Array.isArray(saved)&&saved.length===items.length&&items.every(x=>saved.includes(x)))order=saved;}catch{}
+    let order=[...items];try{const saved=JSON.parse(answers[q.id]||"null");if(Array.isArray(saved)&&saved.length===items.length&&items.every(x=>saved.includes(x)))order=saved;}catch{}if(answers[q.id]===undefined){answers[q.id]=JSON.stringify(order);saveProgress();}
     const list=document.createElement("div");list.style.cssText="display:grid;gap:9px;margin-top:12px";
     const renderOrder=()=>{
       list.replaceChildren();
