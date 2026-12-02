@@ -650,7 +650,7 @@ function renderQuestion(){
   const sectionHeading=$("sectionHeading");
   if(sectionHeading){sectionHeading.textContent=q.section_title||"";sectionHeading.style.display=q.section_title?"block":"none";}
   $("questionText").textContent=q.question_text||"سؤال بالصورة";
-  $("questionText").style.display=(q.question_type==="essay"&&q.options?.subtype==="fill")?"none":"block";
+  $("questionText").style.display=(q.question_type==="essay"&&["fill","multi_fill"].includes(q.options?.subtype))?"none":"block";
   const questionImage=$("questionImage");
   if(q.image_url){questionImage.src=q.image_url;questionImage.style.display="block";}else{questionImage.removeAttribute("src");questionImage.style.display="none";}
 
@@ -663,7 +663,37 @@ function renderQuestion(){
   area.replaceChildren();
 
   const subtype=q.options?.subtype;
-  if(q.question_type==="essay"&&subtype==="fill"){
+  if(q.question_type==="essay"&&subtype==="multi_fill"){
+    let saved=[];try{const parsed=JSON.parse(answers[q.id]||"[]");saved=Array.isArray(parsed)?parsed:[];}catch{}
+    const line=document.createElement("div");line.style.cssText="font-size:19px;line-height:2.3;display:block";
+    const parts=(q.question_text||"").split("____");
+    parts.forEach((part,index)=>{
+      if(index>0){
+        const input=document.createElement("input");input.type="text";input.placeholder="الإجابة "+index;input.value=saved[index-1]||"";
+        input.style.cssText="display:inline-block;width:min(190px,42%);padding:7px 10px;margin:0 5px;background:#0c1424;color:white;border:1px solid #719cff;border-radius:8px;font:inherit;vertical-align:middle";
+        input.addEventListener("input",()=>{saved[index-1]=input.value;answers[q.id]=JSON.stringify(saved);saveProgress();});
+        line.append(input);
+      }
+      if(part){const span=document.createElement("span");span.textContent=part;line.append(span);}
+    });
+    area.append(line);
+  }else if(q.question_type==="essay"&&subtype==="grid_word"){
+    const cfg=q.options||{};
+    let saved={crossed:[],word:""};try{saved={...saved,...JSON.parse(answers[q.id]||"{}")};}catch{}
+    const instructions=document.createElement("p");instructions.textContent="اضغط على الحروف التي تكوّن الكلمات المطلوبة لشطبها، ثم اكتب الكلمة المتبقية.";instructions.style.cssText="line-height:1.9;color:var(--muted,#aebbd3)";
+    const words=document.createElement("p");words.textContent="الكلمات المطلوب حذفها: "+(cfg.words||[]).join(" • ");words.style.cssText="font-weight:700;line-height:2";
+    const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(6,minmax(38px,1fr));gap:6px;max-width:440px;margin:14px auto;direction:ltr";
+    (cfg.grid||[]).forEach((row,r)=>(row||[]).forEach((letter,col)=>{
+      const key=r+"-"+col,cell=document.createElement("button");cell.type="button";cell.textContent=letter;cell.setAttribute("aria-pressed",String(saved.crossed.includes(key)));
+      cell.style.cssText="min-height:48px;border:1px solid #64748b;border-radius:9px;background:"+(saved.crossed.includes(key)?"#7f1d1d":"#1b2944")+";color:white;font-size:22px;font-weight:700;text-decoration:"+(saved.crossed.includes(key)?"line-through":"none");
+      cell.addEventListener("click",()=>{saved.crossed=saved.crossed.includes(key)?saved.crossed.filter(x=>x!==key):[...saved.crossed,key];cell.setAttribute("aria-pressed",String(saved.crossed.includes(key)));cell.style.background=saved.crossed.includes(key)?"#7f1d1d":"#1b2944";cell.style.textDecoration=saved.crossed.includes(key)?"line-through":"none";answers[q.id]=JSON.stringify(saved);saveProgress();});
+      grid.append(cell);
+    }));
+    const label=document.createElement("label");label.textContent="الكلمة المتبقية:";label.style.cssText="display:block;font-weight:700;margin-top:16px";
+    const input=document.createElement("input");input.type="text";input.placeholder="اكتب الكلمة";input.value=saved.word||"";input.style.cssText="display:block;width:100%;max-width:320px;margin-top:8px;padding:12px;border-radius:10px;background:#0c1424;color:white;border:1px solid #719cff;font:inherit";
+    input.addEventListener("input",()=>{saved.word=input.value;answers[q.id]=JSON.stringify(saved);saveProgress();});
+    label.append(input);area.append(instructions,words,grid,label);
+  }else if(q.question_type==="essay"&&subtype==="fill"){
     let saved="";try{const parsed=JSON.parse(answers[q.id]||"[]");saved=Array.isArray(parsed)?(parsed[0]||""):String(parsed||"");}catch{saved=answers[q.id]||"";}
     const line=document.createElement("div");line.style.cssText="font-size:19px;line-height:2.2;display:block";
     const parts=(q.question_text||"").split("____");
