@@ -210,7 +210,7 @@ async function load(){
 
  if(!p||p.approval_status!=="approved"){
   await logUserEvent("LOGOUT"); await supabase.auth.signOut();
-  location.replace("account.html");
+  location.replace("./index.html?logged_out=1");
   return;
  }
 
@@ -235,7 +235,7 @@ async function load(){
 }
 
 $("logoutBtn").addEventListener("click",async()=>{
- const button=$("logoutBtn");button.disabled=true;button.textContent="جاري تسجيل الخروج...";try{await logUserEvent("LOGOUT"); await supabase.auth.signOut();}finally{location.replace("./account.html?logged_out=1");}});
+ const button=$("logoutBtn");button.disabled=true;button.textContent="جاري تسجيل الخروج...";try{await logUserEvent("LOGOUT"); await supabase.auth.signOut();}finally{location.replace("./index.html?logged_out=1");}});
 
 await load();
 </script>
