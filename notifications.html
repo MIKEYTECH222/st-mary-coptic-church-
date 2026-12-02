@@ -211,7 +211,7 @@ $("enableNotifications").addEventListener("click",enableMobileNotifications);
 
 $("logout").addEventListener("click",async()=>{
   await logUserEvent("LOGOUT"); await supabase.auth.signOut();
-  location.replace("account.html");
+  location.replace("./index.html?logged_out=1");
 });
 
 init();
