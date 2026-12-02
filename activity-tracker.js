@@ -1,49 +1,115 @@
 import { supabase } from "./supabase.js";
 
-let recorded = false;
-let recording = false;
+// One shared tracker is loaded by every page. Database triggers separately
+// record successful INSERT/UPDATE/DELETE operations on all current app tables.
+let pageViewRecorded = false;
+let pageViewPending = false;
+let currentUserId = null;
+let currentRole = "unknown";
 
-async function recordPageView() {
-  if (recorded || recording) return;
-  recording = true;
+const page = () => (location.pathname.split("/").pop() || "index.html").toLowerCase();
+
+function cleanLabel(value) {
+  return String(value || "").replace(/\s+/g, " ").trim().slice(0, 100);
+}
+
+async function getActor() {
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data?.session?.user) return null;
+  const user = data.session.user;
+  if (currentUserId === user.id && currentRole !== "unknown") return user;
+  currentUserId = user.id;
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+  currentRole = profile?.role || "pending";
+  return user;
+}
+
+async function writeEvent(action, tableName, recordId, details = {}) {
   try {
-    const { data: { user }, error } = await supabase.auth.getUser();
-    if (error || !user) return;
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle();
-    const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-    const { error: logError } = await supabase.from("activity_logs").insert({
+    const user = await getActor();
+    if (!user) return { skipped: true };
+    const { error } = await supabase.from("activity_logs").insert({
       actor_id: user.id,
-      action: "PAGE_VIEW",
-      table_name: "page_views",
-      record_id: page,
-      new_data: {
-        page,
-        title: document.title || page,
-        account_type: profile?.role || "pending"
-      }
+      action,
+      table_name: tableName,
+      record_id: recordId || page(),
+      new_data: { page: page(), page_title: cleanLabel(document.title), role: currentRole, ...details }
     });
-    if (logError) console.warn("Page view logging failed:", logError.message);
-    else recorded = true;
+    if (error) console.warn("Activity event could not be saved:", error.message);
+    return { error: error || null };
   } catch (error) {
-    console.warn("Page view logging failed:", error);
-  } finally {
-    recording = false;
+    console.warn("Activity event could not be saved:", error);
+    return { error };
   }
 }
 
-// Also catch sign-in on account.html, where the page started without a session.
+async function recordPageView() {
+  if (pageViewRecorded || pageViewPending) return;
+  pageViewPending = true;
+  try {
+    const user = await getActor();
+    if (!user) return;
+    const result = await writeEvent("PAGE_VIEW", "page_views", page(), {
+      title: cleanLabel(document.title) || page(),
+      role: currentRole,
+      path: location.pathname
+    });
+    if (!result?.error && !result?.skipped) pageViewRecorded = true;
+  } finally {
+    pageViewPending = false;
+  }
+}
+
+// Page visits are recorded on normal loads, restored tabs, and auth callbacks.
+// A sign-in on account.html is therefore followed by a page-view record too.
 supabase.auth.onAuthStateChange((event, session) => {
-  if (event === "INITIAL_SESSION" && session) setTimeout(recordPageView, 0);
-  if (event === "SIGNED_IN" && session) setTimeout(recordPageView, 0);
+  if ((event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "TOKEN_REFRESHED") && session) {
+    setTimeout(recordPageView, 0);
+  }
 });
 recordPageView();
+
 window.addEventListener("pageshow", event => {
   if (event.persisted) {
-    recorded = false;
+    pageViewRecorded = false;
     recordPageView();
   }
 });
+
+// Record meaningful button/control clicks, but never read form fields or values.
+// Actual successful data changes are recorded independently by database triggers.
+document.addEventListener("click", event => {
+  const control = event.target?.closest?.("button, input[type='button'], input[type='submit'], [role='button']");
+  if (!control || control.disabled || control.closest("[data-activity-ignore]")) return;
+  const label = cleanLabel(
+    control.getAttribute("aria-label") ||
+    control.getAttribute("title") ||
+    control.innerText ||
+    control.value ||
+    control.id
+  );
+  if (!label && !control.id) return;
+  void writeEvent("UI_ACTION", "page_actions", control.id || control.tagName.toLowerCase(), {
+    control_id: control.id || null,
+    control_type: control.getAttribute("type") || control.tagName.toLowerCase(),
+    label: label || "تفاعل مع عنصر"
+  });
+}, true);
+
+// Track form submission intent only. Passwords, email addresses, and field values
+// are deliberately never read or written to the activity log.
+document.addEventListener("submit", event => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  const id = form.id || form.getAttribute("name") || "form";
+  if (/login|signup|password|reset/i.test(id)) return;
+  const submitter = event.submitter;
+  void writeEvent("FORM_SUBMIT", "page_forms", id, {
+    form_id: id,
+    submitter: cleanLabel(submitter?.innerText || submitter?.value || submitter?.id)
+  });
+}, true);
