@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "شبابنا | خدمة الشباب",
-  "short_name": "شبابنا",
+  "name": "كنيسة العذراء مريم والبابا كيرلس السادس – باغخان",
+  "short_name": "خدمة الشباب",
   "description": "منصة خدمة الشباب",
   "lang": "ar",
   "dir": "rtl",
@@ -13,9 +13,9 @@
   "theme_color": "#080b16",
   "icons": [
     {
-      "src": "./Untitled-1.png",
+      "src": "./app-icon.svg",
       "sizes": "any",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
