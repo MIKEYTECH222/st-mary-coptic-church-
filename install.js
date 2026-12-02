@@ -143,8 +143,9 @@
 
     try {
       const registration = await navigator.serviceWorker.ready;
-      const worker = navigator.serviceWorker.controller;
-      if (!worker) throw new Error("تم تجهيز خدمة الأوفلاين لأول مرة. حدّث الصفحة مرة واحدة، ثم اضغط زر النسخة الأوفلاين مرة أخرى.");
+      const worker = navigator.serviceWorker.controller ||
+        registration.active || registration.waiting || registration.installing;
+      if (!worker) throw new Error("خدمة الأوفلاين لم تجهز بعد. انتظر لحظات ثم حاول مرة أخرى.");
 
       // تجهيز كل صلوات الأجبية (وليس الساعة المفتوحة فقط) داخل كاش الخدمة.
       progressText.textContent = "جاري حفظ صلوات الأجبية على الجهاز...";
