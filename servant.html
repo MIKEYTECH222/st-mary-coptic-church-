@@ -256,15 +256,22 @@ async function init(){
   return;
  }
 
- if(
-  p.approval_status!=="approved"||
-  !["servant","admin"].includes(p.role)
- ){
+ if(p.approval_status!=="approved"){
   location.replace("dashboard.html");
   return;
  }
 
+ // Keep the database role authoritative; admins must use the admin dashboard.
  try{localStorage.setItem("youth-user-role",p.role)}catch(e){}
+ if(p.role==="admin"){
+  location.replace("admin.html");
+  return;
+ }
+ if(p.role!=="servant"){
+  location.replace("dashboard.html");
+  return;
+ }
+
  $("servantName").textContent=p.full_name||"خادم";
  const avatar=$("roleAvatarImage"),fallback=$("roleAvatarFallback");const photo=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||user.identities?.[0]?.identity_data?.avatar_url||user.identities?.[0]?.identity_data?.picture;if(fallback)fallback.textContent=Array.from((p.full_name||"").trim()).slice(0,2).join("")||"👤";if(avatar&&photo){avatar.src=photo;avatar.style.display="block";if(fallback)fallback.style.display="none";}
 
