@@ -555,3 +555,18 @@ html[data-theme="dark"] #verses *::selection{
     transition: none !important;
   }
 }
+
+
+/* Small version label at the end of each page. */
+.youth-version {
+  display: block;
+  width: 100%;
+  margin: 26px auto 82px;
+  padding: 9px 14px;
+  color: var(--ui-muted);
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+  opacity: .72;
+  direction: rtl;
+}
