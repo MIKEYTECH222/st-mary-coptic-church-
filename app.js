@@ -18,7 +18,7 @@ function setLoading(button, loading, normalText) {
 }
 
 function normalizeEgyptianPhone(value) {
-  let phone = String(value || "").replace(/[\\s()-]/g, "");
+  let phone = String(value || "").replace(/[\s()-]/g, "");
   if (phone.startsWith("0020")) phone = "+" + phone.slice(2);
   else if (phone.startsWith("01")) phone = "+20" + phone.slice(1);
   else if (phone.startsWith("20")) phone = "+" + phone;
@@ -178,7 +178,7 @@ $("loginForm")?.addEventListener("submit", async event => {
     ? { email: identifier, password }
     : { phone: normalizeEgyptianPhone(identifier), password };
 
-  if (!isEmail && !/^\\+20\\d{10}$/.test(credentials.phone)) {
+  if (!isEmail && !/^\+20\d{10}$/.test(credentials.phone)) {
     showMessage("loginMessage", "اكتب بريدًا إلكترونيًا صحيحًا أو رقم موبايل مصري صحيحًا.");
     return;
   }
