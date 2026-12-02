@@ -97,8 +97,25 @@ function render(){
    if(busy)return;
    if((protectedSelf)||(p.role==="admin"&&!isSuperAdmin&&(role.value!=="admin"||status.value!==p.approval_status))){say("لا تملك صلاحية تغيير حساب أدمن.");return;}
    busy=true;save.disabled=true;say("جاري الحفظ...");
-   const rpcName=isSuperAdmin?"super_admin_update_member":"admin_update_member";
-   const {error}=await supabase.rpc(rpcName,{p_member_id:p.id,p_approval_status:status.value,p_role:role.value,p_group_id:group.value||null});
+   let rpcName=isSuperAdmin?"super_admin_update_member":"admin_update_member";
+   const args={p_member_id:p.id,p_approval_status:status.value,p_role:role.value,p_group_id:group.value||null};
+   let {error}=await supabase.rpc(rpcName,args);
+
+   // لو جلسة الدخول قديمة أو تبدلت بين فتح الصفحة والحفظ، حدّثها وأعد التحقق قبل أي إعادة محاولة.
+   if(error && error.message?.includes("هذه العملية متاحة للـ Super Admin فقط.")){
+    const {data:refreshed,error:refreshError}=await supabase.auth.refreshSession();
+    const refreshedUser=refreshed?.session?.user;
+    if(!refreshError && refreshedUser?.id==="d21bc153-bb7f-4683-85a6-ee623b304be4"){
+     isSuperAdmin=true;
+     rpcName="super_admin_update_member";
+     ({error}=await supabase.rpc(rpcName,args));
+    }else{
+     busy=false;save.disabled=false;
+     say("جلسة الدخول لا تطابق حساب Super Admin الأساسي. اعمل تسجيل خروج ثم ادخل مرة أخرى بالحساب الأساسي.");
+     return;
+    }
+   }
+
    busy=false;save.disabled=false;
    if(error){say("فشل الحفظ: "+error.message);return;}
    say("تم حفظ الحساب والمجموعة.");await init();
