@@ -125,5 +125,6 @@ revoke all on public.activity_logs from anon, authenticated;
 grant select, insert on public.activity_logs to authenticated;
 revoke update, delete on public.activity_logs from authenticated;
 revoke all on sequence public.activity_logs_id_seq from anon, authenticated;
+grant usage on sequence public.activity_logs_id_seq to authenticated;
 revoke all on function public.sanitize_activity_jsonb(jsonb) from public, anon, authenticated;
 revoke all on function public.capture_activity_log() from public, anon, authenticated;
