@@ -45,6 +45,6 @@ function render(){
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");filter=b.dataset.filter;render()});
 $("refresh").onclick=load;$("logout").onclick=async()=>{await logUserEvent("LOGOUT"); await supabase.auth.signOut();
   location.replace("./index.html?logged_out=1")};await init();
-</script><script src="./install.js"></script>  <script src="./theme.js?v=17"></script>
+</script><script src="./install.js"></script>  <script src="./theme.js?v=18"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
 </body></html>
