@@ -17,6 +17,14 @@ function setLoading(button, loading, normalText) {
   button.textContent = loading ? "جاري التنفيذ..." : normalText;
 }
 
+function normalizeEgyptianPhone(value) {
+  let phone = String(value || "").replace(/[\\s()-]/g, "");
+  if (phone.startsWith("0020")) phone = "+" + phone.slice(2);
+  else if (phone.startsWith("01")) phone = "+20" + phone.slice(1);
+  else if (phone.startsWith("20")) phone = "+" + phone;
+  return phone;
+}
+
 /* =====================================
    توجيه المستخدم حسب نوع الحساب
 ===================================== */
@@ -163,27 +171,36 @@ $("loginForm")?.addEventListener("submit", async event => {
 
   const button = $("loginForm").querySelector("button[type='submit']");
 
-  const email = $("loginEmail").value.trim();
+  const identifier = $("loginEmail").value.trim();
   const password = $("loginPassword").value;
+  const isEmail = identifier.includes("@");
+  const credentials = isEmail
+    ? { email: identifier, password }
+    : { phone: normalizeEgyptianPhone(identifier), password };
+
+  if (!isEmail && !/^\\+20\\d{10}$/.test(credentials.phone)) {
+    showMessage("loginMessage", "اكتب بريدًا إلكترونيًا صحيحًا أو رقم موبايل مصري صحيحًا.");
+    return;
+  }
 
   setLoading(button, true, "تسجيل الدخول");
   showMessage("loginMessage", "");
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const { error } = await supabase.auth.signInWithPassword(credentials);
+    if (error) {
+      showMessage("loginMessage", "فشل تسجيل الدخول: " + error.message);
+      return;
+    }
 
-  setLoading(button, false, "تسجيل الدخول");
-
-  if (error) {
-    showMessage("loginMessage", "فشل تسجيل الدخول: " + error.message);
-    return;
+    void logUserEvent("LOGIN", { method: isEmail ? "email" : "phone" });
+    showMessage("loginMessage", "تم تسجيل الدخول بنجاح. جاري فتح حسابك...");
+    await routeUser();
+  } catch (error) {
+    showMessage("loginMessage", "تعذر إكمال تسجيل الدخول: " + (error?.message || "خطأ غير متوقع"));
+  } finally {
+    setLoading(button, false, "تسجيل الدخول");
   }
-
-  void logUserEvent("LOGIN", { method: "email" });
-  showMessage("loginMessage", "تم تسجيل الدخول بنجاح.");
-  await routeUser();
 });
 
 /* =====================================
