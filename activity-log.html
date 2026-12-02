@@ -54,7 +54,8 @@ async function load(){
  $("message").textContent="تم تحميل "+data.length+" عملية.";
 }
 $("refresh").addEventListener("click",load);$("tableFilter").addEventListener("change",load);
-$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();location.replace("account.html")});
+$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();
+  location.replace("./index.html?logged_out=1")});
 await load();
 </script><script src="./install.js"></script>  <script src="./theme.js?v=16"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
