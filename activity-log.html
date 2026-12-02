@@ -8,7 +8,7 @@
 <main><section class="panel"><h1>Activity Log</h1><p>سجل العمليات داخل المنصة. يظهر اسم الشخص المنفذ وتوقيت العملية وتفاصيل البيانات قبل وبعد التغيير. الصفحة للأدمن المعتمد فقط.</p>
 <div class="toolbar"><label>القسم <select id="tableFilter"><option value="">كل الأقسام</option><option value="page_views">زيارات الصفحات</option><option value="auth_events">تسجيل الدخول والخروج</option><option value="profiles">الحسابات والأعضاء</option><option value="servant_group_assignments">تعيين الخدام</option><option value="member_family_details">بيانات الأسرة</option><option value="attendance_records">الحضور والغياب</option><option value="attendance_sessions">لقاءات الحضور</option><option value="point_transactions">النقاط</option><option value="quizzes">الامتحانات</option><option value="quiz_questions">أسئلة الامتحانات</option><option value="ministry_goals">الأهداف</option><option value="ministry_groups">المجموعات</option><option value="events">الرحلات</option><option value="lessons">الدروس</option><option value="servant_questions">أسئلة الكتاب المقدس</option><option value="servant_question_messages">محادثات الأسئلة</option></select></label><button id="refresh">تحديث</button></div><p id="message">جاري تحميل السجل...</p></section><section id="list"></section></main>
 <script type="module">
-import{supabase,pageViewLogged}from"./supabase.js";
+import{supabase}from"./supabase.js";
 const $=id=>document.getElementById(id);
 const actorNames={};
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
@@ -17,7 +17,7 @@ async function load(){
  if(authError||!user){location.replace("account.html");return;}
  const {data:p,error:pe}=await supabase.from("profiles").select("role,approval_status").eq("id",user.id).maybeSingle();
  if(pe||!p||p.role!=="admin"||p.approval_status!=="approved"){location.replace("dashboard.html");return;}
- await pageViewLogged;
+
  const box=$("list");box.replaceChildren();$("message").textContent="جاري تحميل السجل...";
  let q=supabase.from("activity_logs").select("id,actor_id,action,table_name,record_id,old_data,new_data,created_at").order("created_at",{ascending:false}).limit(500);
  const table=$("tableFilter").value;if(table)q=q.eq("table_name",table);
@@ -57,4 +57,5 @@ $("refresh").addEventListener("click",load);$("tableFilter").addEventListener("c
 $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();location.replace("account.html")});
 await load();
 </script><script src="./install.js"></script>  <script src="./theme.js?v=15"></script>
+  <script type="module" src="./activity-tracker.js?v=1"></script>
 </body></html>
