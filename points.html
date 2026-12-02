@@ -98,7 +98,8 @@ $("save").addEventListener("click",async()=>{
  $("amount").value="";$("reason").value="";
  updateMember();say("تم تسجيل النقاط بنجاح.");
 });
-$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT"); await supabase.auth.signOut();location.replace("account.html")});
+$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT"); await supabase.auth.signOut();
+  location.replace("./index.html?logged_out=1")});
 init();
 </script>
  <script src="./install.js"></script>
