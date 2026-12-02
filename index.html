@@ -188,13 +188,14 @@
     <form id="loginForm" class="auth-form">
       <h2>أهلاً بعودتك 👋</h2>
 
-      <label for="loginEmail">البريد الإلكتروني</label>
+      <label for="loginEmail">البريد الإلكتروني أو رقم الموبايل</label>
       <input
         id="loginEmail"
-        type="email"
-        autocomplete="email"
+        type="text"
+        inputmode="email"
+        autocomplete="username"
         required
-        placeholder="example@email.com"
+        placeholder="example@email.com أو 01012345678"
       >
 
       <label for="loginPassword">كلمة المرور</label>
@@ -257,7 +258,7 @@
 
   </main>
 
-  <script type="module" src="./app.js?v=3"></script>
+  <script type="module" src="./app.js?v=4"></script>
   <script src="./install.js"></script>
   <script src="./theme.js?v=16"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
