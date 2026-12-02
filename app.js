@@ -172,7 +172,7 @@ $("loginForm")?.addEventListener("submit", async event => {
   const email = $("loginEmail").value.trim();
   const password = $("loginPassword").value;
 
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     showMessage("loginMessage", "اكتب بريدًا إلكترونيًا صحيحًا.");
     return;
   }
