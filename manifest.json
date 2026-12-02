@@ -1,4 +1,3 @@
-
 {
   "id": "./",
   "name": "شبابنا | خدمة الشباب",
@@ -14,14 +13,8 @@
   "theme_color": "#080b16",
   "icons": [
     {
-      "src": "./shababna-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./shababna-icon-512.png",
-      "sizes": "512x512",
+      "src": "./Untitled-1.png",
+      "sizes": "any",
       "type": "image/png",
       "purpose": "any"
     }
