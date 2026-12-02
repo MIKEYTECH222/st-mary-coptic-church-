@@ -18,7 +18,7 @@ begin
     v_result := '{}'::jsonb;
     for v_item in select key, value from jsonb_each(p_value)
     loop
-      if lower(v_item.key) ~ '(password|passwd|secret|token|otp|mfa|email|phone|address|birth|confessor|father|mother|school|receipt|reference|answer|response|reflection|journal|\mnotes?\M|\mbody\M|\mdescription\M|\mcontent\M|\mtext\M)' then
+      if lower(v_item.key) ~ '(password|passwd|secret|token|otp|mfa|email|phone|address|birth|confessor|father|mother|school|full_name|avatar_url|photo|receipt|reference|answer|response|reflection|journal|\mnotes?\M|\mbody\M|\mdescription\M|\mcontent\M|\mtext\M)' then
         continue;
       end if;
       v_result := v_result || jsonb_build_object(v_item.key, public.sanitize_activity_jsonb(v_item.value));
