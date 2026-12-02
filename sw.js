@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v19";
+const CACHE_NAME = "shababna-app-v20";
 
 const APP_FILES = [
   "./",
@@ -38,13 +38,14 @@ const APP_FILES = [
   "./install.js",
   "./theme.js",
   "./theme.js?v=16",
+  "./theme.css?v=18",
+  "./app.js?v=4",
+  "./activity-tracker.js?v=1",
   "./activity-tracker.js",
   "./theme.css",
   "./style.css",
   "./supabase.js",
-  "./shababna-icon-192.png",
-  "./shababna-icon-512.png",
-  "./shababna-icon-180.png"
+  "./Untitled-1.png",
 ];
 
 const BIBLE_FILES = [
@@ -120,7 +121,7 @@ self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async cache => {
       await Promise.all(
-        [...APP_FILES, ...BIBLE_FILES].map(file =>
+        APP_FILES.map(file =>
           cache.add(file).catch(error =>
             console.warn("Cache skipped:", file, error)
           )
@@ -224,8 +225,8 @@ self.addEventListener("push", event => {
   event.waitUntil(
     self.registration.showNotification(data.title || "شبابنا | تنبيه جديد", {
       body: data.body || "لديك إشعار جديد من خدمة الشباب.",
-      icon: "./shababna-icon-192.png",
-      badge: "./shababna-icon-192.png",
+      icon: "./Untitled-1.png",
+      badge: "./Untitled-1.png",
       data: { url: data.url || "./notifications.html" },
       tag: data.tag || "shababna-notification"
     })
