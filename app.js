@@ -17,14 +17,6 @@ function setLoading(button, loading, normalText) {
   button.textContent = loading ? "جاري التنفيذ..." : normalText;
 }
 
-function normalizeEgyptianPhone(value) {
-  let phone = String(value || "").replace(/[\s()-]/g, "");
-  if (phone.startsWith("0020")) phone = "+" + phone.slice(2);
-  else if (phone.startsWith("01")) phone = "+20" + phone.slice(1);
-  else if (phone.startsWith("20")) phone = "+" + phone;
-  return phone;
-}
-
 /* =====================================
    توجيه المستخدم حسب نوع الحساب
 ===================================== */
@@ -177,17 +169,15 @@ $("loginForm")?.addEventListener("submit", async event => {
 
   const button = $("loginForm").querySelector("button[type='submit']");
 
-  const identifier = $("loginEmail").value.trim();
+  const email = $("loginEmail").value.trim();
   const password = $("loginPassword").value;
-  const isEmail = identifier.includes("@");
-  const credentials = isEmail
-    ? { email: identifier, password }
-    : { phone: normalizeEgyptianPhone(identifier), password };
 
-  if (!isEmail && !/^\+20\d{10}$/.test(credentials.phone)) {
-    showMessage("loginMessage", "اكتب بريدًا إلكترونيًا صحيحًا أو رقم موبايل مصري صحيحًا.");
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    showMessage("loginMessage", "اكتب بريدًا إلكترونيًا صحيحًا.");
     return;
   }
+
+  const credentials = { email, password };
 
   setLoading(button, true, "تسجيل الدخول");
   showMessage("loginMessage", "");
@@ -199,7 +189,7 @@ $("loginForm")?.addEventListener("submit", async event => {
       return;
     }
 
-    void logUserEvent("LOGIN", { method: isEmail ? "email" : "phone" });
+    void logUserEvent("LOGIN", { method: "email" });
     showMessage("loginMessage", "تم تسجيل الدخول بنجاح. جاري فتح حسابك...");
     await routeUser();
   } catch (error) {
@@ -272,4 +262,4 @@ supabase.auth.onAuthStateChange((event, session) => {
    تشغيل الصفحة
 ===================================== */
 
-await logoutIfNeeded();
+if (new URLSearchParams(location.search).get("logged_out") === "1") {\n  showMessage("accountMessage", "تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مرة أخرى.");\n}\n\nawait logoutIfNeeded();
