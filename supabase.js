@@ -14,9 +14,6 @@ export const supabase = createClient(
       detectSessionInUrl: true,
       storage: window.localStorage
     },
-    global: {
-      headers: { "X-Client-Info": "shababna-web/1.0.8" }
-    }
   }
 );
 
