@@ -1,7 +1,7 @@
 (()=>{
- const themeKey='youth-theme-mode',langKey='youth-language';
- let mode='dark',lang='ar';
- try{mode=localStorage.getItem(themeKey)||'dark';lang=localStorage.getItem(langKey)||'ar'}catch(e){}
+ const themeKey='youth-theme-mode';
+ let mode='dark';
+ try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -97,9 +97,8 @@
  const paint=()=>{
   applyTheme();
   const theme=$('.youth-theme');if(theme)theme.innerHTML=mode==='dark'?'☀️ <span>الوضع الفاتح</span>':'🌙 <span>الوضع الداكن</span>';
-  const language=$('.youth-lang span');if(language)language.textContent=lang==='en'?'English':'العربية';
-  const logout=$('.youth-logout');if(logout&&!logout.disabled)logout.textContent=lang==='en'?'Log out':'تسجيل الخروج';
-  document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
+  const logout=$('.youth-logout');if(logout&&!logout.disabled)logout.textContent='تسجيل الخروج';
+  document.documentElement.lang='ar';document.documentElement.dir='rtl';
   paintAvatar();
  };
  const addBar=()=>{
@@ -107,14 +106,13 @@
   let bar=$('.youth-globalbar');
   if(!bar){
    bar=document.createElement('div');bar.className='youth-globalbar';
-   bar.innerHTML='<a class="youth-home" href="./dashboard.html" title="الصفحة الرئيسية"><img src="./Untitled-1.png" alt="شعار الكنيسة"><span>كنيسة العذراء مريم والبابا كيرلس السادس – باغخان</span></a><div class="youth-global-actions"><button type="button" class="youth-lang" aria-label="تغيير اللغة">🌐 <span>العربية</span></button><button type="button" class="youth-theme" aria-label="تغيير المظهر"></button></div><a class="youth-account" href="./profile.html" title="الملف الشخصي" aria-label="الملف الشخصي"><span class="youth-avatar">👤</span></a>';
+   bar.innerHTML='<a class="youth-home" href="./dashboard.html" title="الصفحة الرئيسية"><img src="./Untitled-1.png" alt="شعار الكنيسة"><span>كنيسة العذراء مريم والبابا كيرلس السادس – باغخان</span></a><div class="youth-global-actions"><button type="button" class="youth-theme" aria-label="تغيير المظهر"></button></div><a class="youth-account" href="./profile.html" title="الملف الشخصي" aria-label="الملف الشخصي"><span class="youth-avatar">👤</span></a>';
    document.body.prepend(bar);
   }
   const actions=$('.youth-global-actions',bar),logout=$('#logoutBtn')||$('#logout');
   if(logout&&!bar.contains(logout)){logout.classList.add('youth-logout');actions.append(logout)}
-  const theme=$('.youth-theme',bar),language=$('.youth-lang',bar);
+  const theme=$('.youth-theme',bar);
   if(theme&&!theme.dataset.bound){theme.dataset.bound='1';theme.addEventListener('click',()=>{mode=mode==='dark'?'light':'dark';try{localStorage.setItem(themeKey,mode)}catch(e){}paint()})}
-  if(language&&!language.dataset.bound){language.dataset.bound='1';language.addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem(langKey,lang)}catch(e){}paint()})}
   addDock();paint();
   if(!document.body.dataset.avatarObserver){document.body.dataset.avatarObserver='1';const observer=new MutationObserver(()=>paintAvatar());observer.observe(document.body,{subtree:true,childList:true,attributes:true,characterData:true,attributeFilter:['src','style']});window.addEventListener('profile-avatar-updated',paintAvatar)}
  };
