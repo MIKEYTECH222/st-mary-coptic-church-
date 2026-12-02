@@ -283,7 +283,7 @@ async function init(){
 
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
  await logUserEvent("LOGOUT"); await supabase.auth.signOut();
- location.replace("account.html");
+  location.replace("./index.html?logged_out=1");
 });
 
 await init();
