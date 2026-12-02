@@ -37,6 +37,7 @@ const APP_FILES = [
   "./manifest.json",
   "./install.js",
   "./theme.js",
+  "./theme.js?v=16",
   "./activity-tracker.js",
   "./theme.css",
   "./style.css",
