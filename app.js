@@ -262,4 +262,8 @@ supabase.auth.onAuthStateChange((event, session) => {
    تشغيل الصفحة
 ===================================== */
 
-if (new URLSearchParams(location.search).get("logged_out") === "1") {\n  showMessage("accountMessage", "تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مرة أخرى.");\n}\n\nawait logoutIfNeeded();
+if (new URLSearchParams(location.search).get("logged_out") === "1") {
+  showMessage("accountMessage", "تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مرة أخرى.");
+}
+
+await logoutIfNeeded();
