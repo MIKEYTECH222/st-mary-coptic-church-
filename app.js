@@ -84,6 +84,8 @@ async function routeUser() {
 
   redirecting = true;
   location.replace(destination);
+  } catch (error) {
+    showMessage("accountMessage", "تعذر تحميل حسابك: " + (error?.message || "خطأ في الاتصال"));
   } finally {
     routing = false;
   }
@@ -134,31 +136,35 @@ $("signupForm")?.addEventListener("submit", async event => {
   setLoading(button, true, "إنشاء الحساب");
   showMessage("signupMessage", "");
 
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { full_name: fullName },
-      emailRedirectTo: location.origin + location.pathname
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName },
+        emailRedirectTo: location.origin + location.pathname
+      }
+    });
+
+    if (error) {
+      showMessage("signupMessage", "فشل إنشاء الحساب: " + error.message);
+      return;
     }
-  });
 
-  setLoading(button, false, "إنشاء الحساب");
-
-  if (error) {
-    showMessage("signupMessage", "فشل إنشاء الحساب: " + error.message);
-    return;
-  }
-
-  if (data.session) {
-    await logUserEvent("SIGNUP", { method: "email" });
-    showMessage("signupMessage", "تم إنشاء الحساب بنجاح. حسابك الآن في انتظار موافقة الإدارة.");
-    await routeUser();
-  } else {
-    showMessage(
-      "signupMessage",
-      "تم إرسال طلب إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب، ثم انتظر موافقة الإدارة."
-    );
+    if (data.session) {
+      await logUserEvent("SIGNUP", { method: "email" });
+      showMessage("signupMessage", "تم إنشاء الحساب بنجاح. حسابك الآن في انتظار موافقة الإدارة.");
+      await routeUser();
+    } else {
+      showMessage(
+        "signupMessage",
+        "تم إرسال طلب إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب، ثم انتظر موافقة الإدارة."
+      );
+    }
+  } catch (error) {
+    showMessage("signupMessage", "تعذر إنشاء الحساب: " + (error?.message || "خطأ غير متوقع"));
+  } finally {
+    setLoading(button, false, "إنشاء الحساب");
   }
 });
 
@@ -212,17 +218,19 @@ $("googleLoginBtn")?.addEventListener("click", async () => {
 
   setLoading(button, true, "تسجيل الدخول باستخدام Google");
 
-  try { sessionStorage.setItem("youth-oauth-login", "1"); } catch (e) {}
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: location.origin + location.pathname
-    }
-  });
-
-  if (error) {
+  try {
+    try { sessionStorage.setItem("youth-oauth-login", "1"); } catch (e) {}
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: location.origin + location.pathname
+      }
+    });
+    if (error) showMessage("accountMessage", "فشل تسجيل الدخول: " + error.message);
+  } catch (error) {
+    showMessage("accountMessage", "تعذر بدء تسجيل الدخول باستخدام Google: " + (error?.message || "خطأ غير متوقع"));
+  } finally {
     setLoading(button, false, "تسجيل الدخول باستخدام Google");
-    showMessage("accountMessage", "فشل تسجيل الدخول: " + error.message);
   }
 });
 
@@ -231,11 +239,14 @@ $("googleLoginBtn")?.addEventListener("click", async () => {
 ===================================== */
 
 async function logoutIfNeeded() {
-  const { data } = await supabase.auth.getSession();
-
-  if (data.session) {
-    showMessage("accountMessage", "يوجد حساب مسجل بالفعل. جاري فتح صفحتك...");
-    await routeUser();
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) {
+      showMessage("accountMessage", "يوجد حساب مسجل بالفعل. جاري فتح صفحتك...");
+      await routeUser();
+    }
+  } catch (error) {
+    showMessage("accountMessage", "تعذر فحص الجلسة: " + (error?.message || "خطأ في الاتصال"));
   }
 }
 
