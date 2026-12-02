@@ -570,3 +570,116 @@ html[data-theme="dark"] #verses *::selection{
   opacity: .72;
   direction: rtl;
 }
+
+/* =========================================================
+   SHABABNA DESIGN SYSTEM — refined global finish
+   Consistent surfaces, typography, controls and responsive tables.
+========================================================= */
+:root {
+  --ui-card-radius: 22px;
+  --ui-control-radius: 14px;
+  --ui-focus: rgba(126, 112, 236, .34);
+}
+html[data-theme="dark"] {
+  --ui-shadow-card: 0 16px 40px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.025);
+  --ui-shadow-hover: 0 22px 48px rgba(0,0,0,.29), 0 0 0 1px rgba(155,140,255,.08);
+}
+html[data-theme="light"] {
+  --ui-shadow-card: 0 12px 34px rgba(45,52,91,.09), 0 2px 7px rgba(45,52,91,.04);
+  --ui-shadow-hover: 0 20px 44px rgba(58,57,115,.14), 0 4px 12px rgba(58,57,115,.06);
+}
+html, body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  line-height: 1.65;
+}
+h1, h2, h3, h4 {
+  letter-spacing: -.25px;
+  line-height: 1.35;
+}
+h1 { font-weight: 850; }
+h2, h3 { font-weight: 780; }
+.panel, .form-card, .glass, .card, .item, .stat, .welcome,
+.quiz-question-card, .quiz-review-attempt, .quiz-review-question {
+  border-radius: var(--ui-card-radius) !important;
+  border: 1px solid var(--ui-border) !important;
+  box-shadow: var(--ui-shadow-card) !important;
+}
+.panel, .form-card, .glass, .card, .item, .stat {
+  background-clip: padding-box;
+}
+button, .btn, .button, input, select, textarea {
+  border-radius: var(--ui-control-radius);
+}
+button, .btn, .button {
+  min-height: 40px;
+  font-weight: 750;
+  letter-spacing: .05px;
+  transition: transform .18s ease, box-shadow .22s ease, filter .22s ease, background-color .22s ease !important;
+}
+button:focus-visible, .btn:focus-visible, .button:focus-visible,
+a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--ui-focus) !important;
+  outline-offset: 2px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select, textarea {
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--ui-border) !important;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.035);
+}
+textarea { min-height: 105px; line-height: 1.7; }
+input::placeholder, textarea::placeholder { opacity: .68; }
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+}
+th, td {
+  padding: 12px 13px;
+  border-bottom: 1px solid var(--ui-border);
+  vertical-align: middle;
+}
+thead th, th {
+  font-weight: 800;
+  line-height: 1.55;
+}
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr { transition: background-color .18s ease; }
+html[data-theme="dark"] tbody tr:hover { background: rgba(155,140,255,.075); }
+html[data-theme="light"] tbody tr:hover { background: rgba(98,86,200,.055); }
+img { image-rendering: auto; }
+.youth-globalbar {
+  border-bottom-color: var(--ui-border) !important;
+}
+.youth-version {
+  letter-spacing: .2px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .panel:hover, .form-card:hover, .card:hover, .item:hover, .stat:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ui-shadow-hover) !important;
+  }
+  button:hover, .btn:hover, .button:hover {
+    filter: brightness(1.055);
+    box-shadow: 0 8px 22px rgba(98,86,200,.18);
+  }
+}
+@media (max-width: 700px) {
+  .panel, .form-card, .glass { padding: 16px !important; }
+  th, td { padding: 10px 9px; font-size: 13px; }
+  h1 { font-size: clamp(23px, 6vw, 32px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  button, .btn, .button, .panel, .form-card, .card, .item, .stat {
+    transition: none !important;
+    animation: none !important;
+  }
+}
