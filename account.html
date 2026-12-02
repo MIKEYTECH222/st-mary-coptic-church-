@@ -1,81 +1,25 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الحساب | خدمة الشباب</title><link rel="stylesheet" href="style.css">
-<style>
-.account-container{max-width:460px;margin:50px auto;padding:25px;border-radius:16px;background:#1e293b;color:white}.account-container input{display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:white}.account-container button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:8px;cursor:pointer;background:#2563eb;color:white;font-size:16px}#message{margin-top:15px;line-height:1.7;overflow-wrap:anywhere}.account-links{text-align:center;margin-top:20px}.hint{font-size:13px;color:#cbd5e1;line-height:1.7}#otpSection{display:none;padding:12px;border:1px solid #475569;border-radius:10px;margin-top:15px}
-</style>  <link rel="stylesheet" href="./theme.css?v=18">
-</head><body>
-<main class="account-container"><h1>حسابك في خدمة الشباب</h1><p>سجّل الدخول أو أنشئ حسابًا جديدًا برقم موبايلك.</p>
-<h2>إنشاء حساب جديد</h2>
-<form id="signupForm">
-<input id="signupName" type="text" placeholder="الاسم بالكامل" autocomplete="name" required>
-<input id="signupPhone" type="tel" inputmode="tel" placeholder="رقم الموبايل (مثال 01xxxxxxxxx)" autocomplete="tel" required>
-<input id="signupPassword" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" minlength="6" autocomplete="new-password" required>
-<button id="signupBtn" type="submit">إرسال كود التحقق</button>
-</form>
-<section id="otpSection"><p>أدخل كود التحقق الذي وصلك في رسالة SMS على رقم الموبايل.</p><input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="كود التحقق"><button id="verifyBtn" type="button">تأكيد الرقم وإنشاء الحساب</button><button id="resendBtn" type="button" style="background:#475569">إعادة إرسال الكود</button></section>
-<hr><h2>تسجيل الدخول</h2>
-<form id="loginForm"><input id="loginIdentifier" type="text" inputmode="text" autocomplete="username" placeholder="رقم الموبايل أو البريد الإلكتروني للحسابات القديمة" required><input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password" required><button type="submit">تسجيل الدخول</button></form>
-<p id="message" role="status"></p><div class="account-links"><a href="index.html">العودة للرئيسية</a></div></main>
-<script type="module">
-import {supabase,logUserEvent} from "./supabase.js";
-const $=id=>document.getElementById(id);let pendingPhone="",pendingPassword="";
-function showMessage(text,color="#facc15"){$("message").textContent=text;$("message").style.color=color;}
-function normalizePhone(value){let phone=value.replace(/[\s()-]/g,"");if(phone.startsWith("01"))phone="+20"+phone.slice(1);else if(phone.startsWith("20"))phone="+"+phone;return phone;}
-async function checkProfile(){
- const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user){showMessage("تعذر التحقق من الحساب. حاول تسجيل الدخول مرة أخرى.","#f87171");return;}
- const {data:profile,error}=await supabase.from("profiles").select("full_name,role,approval_status,points,group_id").eq("id",user.id).maybeSingle();
- if(error){showMessage("تم تسجيل الدخول، لكن تعذر تحميل الملف الشخصي: "+error.message,"#f87171");return;}
- if(!profile){showMessage("تم تسجيل الدخول، لكن لم يتم العثور على ملفك الشخصي. تواصل مع المسؤول.");return;}
- if(profile.approval_status!=="approved"){showMessage("تم إنشاء الحساب بنجاح. حسابك الآن قيد مراجعة مسؤولي الخدمة، وسيتم تفعيل الدخول بعد الموافقة.");return;}
- showMessage("أهلاً "+(profile.full_name||"بك")+"، جاري فتح حسابك...","#4ade80");location.href="dashboard.html";
-}
-$("signupForm").addEventListener("submit",async e=>{
- e.preventDefault();const name=$("signupName").value.trim();const phone=normalizePhone($("signupPhone").value);const password=$("signupPassword").value;
- if(!/^\+20\d{10}$/.test(phone)){showMessage("اكتب رقم موبايل مصري صحيح، مثال 01012345678 أو +201012345678.","#f87171");return;}
- if(password.length<6){showMessage("كلمة المرور لازم تكون 6 أحرف على الأقل.","#f87171");return;}
- pendingPhone=phone;pendingPassword=password;$("signupBtn").disabled=true;showMessage("جاري إرسال كود التحقق...");
- const {data,error}=await supabase.auth.signUp({phone,password,options:{data:{full_name:name},channel:"sms"}});
- $("signupBtn").disabled=false;
- if(error){showMessage("تعذر إنشاء الحساب: "+error.message,"#f87171");return;}
- $("otpSection").style.display="block";$("signupOtp").focus();
- showMessage(data.session?"تم إنشاء الحساب. جاري التحقق...":"تم إرسال كود SMS. أدخل الكود لتأكيد رقمك وإكمال التسجيل.");
- if(data.session){await logUserEvent("SIGNUP");await checkProfile();}
-});
-$("verifyBtn").addEventListener("click",async()=>{
- const token=$("signupOtp").value.trim();if(!pendingPhone||!token){showMessage("اكتب كود التحقق أولًا.");return;}
- $("verifyBtn").disabled=true;showMessage("جاري تأكيد رقم الموبايل...");
- const {error}=await supabase.auth.verifyOtp({phone:pendingPhone,token,type:"sms"});
- $("verifyBtn").disabled=false;if(error){showMessage("كود التحقق غير صحيح أو انتهت صلاحيته: "+error.message,"#f87171");return;}
- await logUserEvent("SIGNUP");await checkProfile();
-});
-$("resendBtn").addEventListener("click",async()=>{
- if(!pendingPhone)return;showMessage("جاري إعادة إرسال الكود...");
- const {error}=await supabase.auth.resend({type:"sms",phone:pendingPhone});
- showMessage(error?"تعذر إعادة الإرسال: "+error.message:"تم إرسال كود جديد إلى موبايلك.",error?"#f87171":"#4ade80");
-});
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const button=$("loginForm").querySelector("button[type='submit']");
- const identifier=$("loginIdentifier").value.trim();
- const password=$("loginPassword").value;
- const credentials=identifier.includes("@")?{email:identifier,password}:{phone:normalizePhone(identifier),password};
- if(!identifier||!password){showMessage("اكتب البريد الإلكتروني أو رقم الموبايل وكلمة المرور.","#f87171");return;}
- if(button)button.disabled=true;
- showMessage("جاري تسجيل الدخول...");
- try{
-  const {error}=await supabase.auth.signInWithPassword(credentials);
-  if(error){showMessage("تعذر تسجيل الدخول: "+error.message,"#f87171");return;}
-  await logUserEvent("LOGIN",{method:identifier.includes("@")?"email":"phone"});
-  await checkProfile();
- }catch(error){
-  showMessage("تعذر إكمال تسجيل الدخول: "+(error?.message||"خطأ غير متوقع"),"#f87171");
- }finally{
-  if(button)button.disabled=false;
- }
-});
-const {data:sessionData}=await supabase.auth.getSession();
-if(new URLSearchParams(location.search).get("logged_out")==="1")showMessage("تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مرة أخرى في أي وقت.","#4ade80");
-if(sessionData.session)checkProfile();
-</script><script src="./install.js"></script>  <script src="./theme.js?v=16"></script>
-  <script type="module" src="./activity-tracker.js?v=1"></script>
-</body></html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=./index.html">
+  <title>تسجيل الدخول | كنيسة العذراء مريم والبابا كيرلس السادس</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080b16;color:#f5f6ff;font-family:Arial,Tahoma,sans-serif;text-align:center;padding:24px}
+    main{max-width:440px;padding:28px;border:1px solid #ffffff22;border-radius:22px;background:#182238}
+    a{color:#9eabff}
+  </style>
+  <script>
+    const target = "./index.html" + location.search + location.hash;
+    location.replace(target);
+  </script>
+</head>
+<body>
+  <main>
+    <h1>جاري تحويلك لصفحة تسجيل الدخول</h1>
+    <p>تسجيل الدخول وإنشاء الحساب متاحان بالبريد الإلكتروني فقط.</p>
+    <a href="./index.html">اضغط هنا للمتابعة</a>
+  </main>
+</body>
+</html>
