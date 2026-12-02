@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v28";
+const CACHE_NAME = "shababna-app-v29";
 
 const APP_FILES = [
   "./",
@@ -37,7 +37,7 @@ const APP_FILES = [
   "./manifest.json",
   "./install.js",
   "./theme.js",
-  "./theme.js?v=17",
+  "./theme.js?v=18",
   "./theme.css?v=19",
   "./app.js?v=8",
   "./admin-demo.js",
