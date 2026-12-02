@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v12";
+const CACHE_NAME = "shababna-app-v13";
 
 const APP_FILES = [
   "./",
@@ -131,17 +131,24 @@ self.addEventListener("install", event => {
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    )
-  );
+  event.waitUntil((async () => {
+    const currentCache = await caches.open(CACHE_NAME);
+    const oldCaches = (await caches.keys()).filter(key =>
+      key.startsWith("shababna-app-") && key !== CACHE_NAME
+    );
 
-  self.clients.claim();
+    for (const oldCacheName of oldCaches) {
+      const oldCache = await caches.open(oldCacheName);
+      for (const request of await oldCache.keys()) {
+        if (await currentCache.match(request)) continue;
+        const response = await oldCache.match(request);
+        if (response) await currentCache.put(request, response);
+      }
+      await caches.delete(oldCacheName);
+    }
+
+    await self.clients.claim();
+  })());
 });
 
 
