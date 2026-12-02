@@ -7,7 +7,7 @@
 
   const appleIcon = document.createElement("link");
   appleIcon.rel = "apple-touch-icon";
-  appleIcon.href = "./shababna-icon-180.png";
+  appleIcon.href = "./Untitled-1.png";
   document.head.appendChild(appleIcon);
 
   const theme = document.createElement("meta");
