@@ -35,6 +35,11 @@
           <label>وصف مختصر<input id="lessonDescription" maxlength="500"></label>
           <label>محتوى الدرس<textarea id="lessonBody" rows="6" placeholder="اكتب محتوى الدرس هنا..."></textarea></label>
           <label>رابط مادة إضافية (اختياري)<input id="lessonUrl" type="url" placeholder="https://..."></label>
+          <label>مرفقات الدرس (صور / صوت / فيديو / ملفات)
+            <input id="lessonFiles" type="file" multiple accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.ppt,.pptx">
+          </label>
+          <p class="muted">الصور يتم ضغطها تلقائيًا. الفيديو والصوت يرفعان على أجزاء مع إمكانية استكمال الرفع.</p>
+          <div id="uploadProgress" class="status" role="status" aria-live="polite"></div>
           <button class="button primary" type="submit">نشر الدرس</button>
         </form>
         <p id="lessonManageMessage" class="status" role="status"></p>
@@ -54,6 +59,7 @@
 
   <script type="module">
     import { supabase } from "./supabase.js";
+    import { Upload } from "https://esm.sh/tus-js-client@4.3.1";
 
     const list = document.getElementById("lessonsList");
     const message = document.getElementById("lessonsMessage");
@@ -92,6 +98,47 @@
         card.appendChild(link);
       }
 
+      const attachments = Array.isArray(lesson.attachments) ? lesson.attachments : [];
+      if (attachments.length) {
+        const mediaBox = document.createElement("div");
+        mediaBox.className = "lesson-attachments";
+        mediaBox.style.cssText = "display:grid;gap:12px;margin-top:14px";
+        attachments.forEach(file => {
+          if (!file || !file.url) return;
+          const item = document.createElement("div");
+          item.className = "lesson-attachment";
+          item.style.cssText = "padding:12px;border:1px solid var(--border-color,rgba(128,128,128,.25));border-radius:14px";
+          const name = document.createElement("p");
+          name.textContent = file.name || "ملف مرفق";
+          name.style.margin = "0 0 8px";
+          item.appendChild(name);
+          if ((file.type || "").startsWith("image/")) {
+            const img = document.createElement("img");
+            img.src = file.url; img.alt = file.name || "صورة الدرس";
+            img.loading = "lazy";
+            img.style.cssText = "display:block;max-width:100%;max-height:420px;border-radius:10px;object-fit:contain";
+            item.appendChild(img);
+          } else if ((file.type || "").startsWith("video/")) {
+            const video = document.createElement("video");
+            video.src = file.url; video.controls = true; video.preload = "metadata";
+            video.style.cssText = "display:block;width:100%;max-height:480px;border-radius:10px";
+            item.appendChild(video);
+          } else if ((file.type || "").startsWith("audio/")) {
+            const audio = document.createElement("audio");
+            audio.src = file.url; audio.controls = true; audio.preload = "metadata";
+            audio.style.width = "100%";
+            item.appendChild(audio);
+          }
+          const download = document.createElement("a");
+          download.href = file.url; download.target = "_blank"; download.rel = "noopener noreferrer";
+          download.textContent = "فتح / تنزيل الملف ↗";
+          download.className = "button";
+          item.appendChild(download);
+          mediaBox.appendChild(item);
+        });
+        card.appendChild(mediaBox);
+      }
+
       list.appendChild(card);
     }
 
@@ -123,18 +170,97 @@
         const groupId = groupSelect.value || null;
         if (!title || (profile.role === "servant" && !groupId)) { manageMessage.textContent = "اكتب عنوان الدرس وحدد المجموعة."; return; }
         const button = event.submitter;
+        const progress = document.getElementById("uploadProgress");
+        const fileInput = document.getElementById("lessonFiles");
         if (button) button.disabled = true;
-        manageMessage.textContent = "جاري نشر الدرس...";
-        const { error: saveError } = await supabase.from("lessons").insert({
-          title,
-          description: document.getElementById("lessonDescription").value.trim() || null,
-          body: document.getElementById("lessonBody").value.trim() || null,
-          content_url: document.getElementById("lessonUrl").value.trim() || null,
-          group_id: groupId,
-          created_by: currentUser.id
-        });
+        const uploaded = [];
+        try {
+          const selectedFiles = Array.from(fileInput.files || []);
+          const totalBytes = selectedFiles.reduce((sum, file) => sum + file.size, 0);
+          let completedBytes = 0;
+
+          const compressImage = async file => {
+            if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size < 700 * 1024) return file;
+            const imageUrl = URL.createObjectURL(file);
+            try {
+              const image = new Image();
+              image.src = imageUrl;
+              await image.decode();
+              const scale = Math.min(1, 1920 / Math.max(image.naturalWidth, image.naturalHeight));
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+              canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+              const context = canvas.getContext("2d", { alpha: false });
+              context.drawImage(image, 0, 0, canvas.width, canvas.height);
+              const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.84));
+              if (!blob || blob.size >= file.size) return file;
+              return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
+            } finally { URL.revokeObjectURL(imageUrl); }
+          };
+
+          for (let i = 0; i < selectedFiles.length; i++) {
+            let file = selectedFiles[i];
+            progress.textContent = "تجهيز الملف " + (i + 1) + " من " + selectedFiles.length + "...";
+            file = await compressImage(file);
+            const safeName = file.name.replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(-100) || "attachment";
+            const path = currentUser.id + "/" + crypto.randomUUID() + "-" + safeName;
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session?.access_token) throw new Error("انتهت جلسة الدخول. سجل الدخول مرة أخرى.");
+
+            progress.textContent = "رفع " + file.name + " — 0%";
+            await new Promise((resolve, reject) => {
+              const upload = new Upload(file, {
+                endpoint: "https://gqbtgkshqjvohezbedcz.storage.supabase.co/storage/v1/upload/resumable",
+                retryDelays: [0, 3000, 5000, 10000, 20000],
+                headers: { authorization: "Bearer " + session.access_token, apikey: "sb_publishable_RtAvx2vs11ReW7_-Y1hFfA_mNOOo6Ag" },
+                uploadDataDuringCreation: true,
+                removeFingerprintOnSuccess: true,
+                chunkSize: 6 * 1024 * 1024,
+                metadata: {
+                  bucketName: "lesson-media",
+                  objectName: path,
+                  contentType: file.type || "application/octet-stream",
+                  cacheControl: "31536000"
+                },
+                onError: reject,
+                onProgress: (bytesUploaded, bytesTotalNow) => {
+                  const pct = bytesTotalNow ? Math.round(bytesUploaded / bytesTotalNow * 100) : 0;
+                  const overall = totalBytes ? Math.min(100, Math.round((completedBytes + bytesUploaded) / totalBytes * 100)) : 100;
+                  progress.textContent = "رفع " + file.name + " — " + pct + "% (إجمالي الملفات " + overall + "%)";
+                },
+                onSuccess: resolve
+              });
+              upload.findPreviousUploads().then(previous => {
+                if (previous.length) upload.resumeFromPreviousUpload(previous[0]);
+                upload.start();
+              }).catch(reject);
+            });
+            completedBytes += file.size;
+            const { data: publicData } = supabase.storage.from("lesson-media").getPublicUrl(path);
+            uploaded.push({ name: file.name, type: file.type || "application/octet-stream", size: file.size, url: publicData.publicUrl, path });
+          }
+
+          manageMessage.textContent = "جاري حفظ الدرس...";
+          const { error: saveError } = await supabase.from("lessons").insert({
+            title,
+            description: document.getElementById("lessonDescription").value.trim() || null,
+            body: document.getElementById("lessonBody").value.trim() || null,
+            content_url: document.getElementById("lessonUrl").value.trim() || null,
+            attachments: uploaded,
+            group_id: groupId,
+            created_by: currentUser.id
+          });
+          if (saveError) {
+            if (uploaded.length) await supabase.storage.from("lesson-media").remove(uploaded.map(file => file.path));
+            throw saveError;
+          }
+        } catch (uploadError) {
+          manageMessage.textContent = "تعذر نشر الدرس أو رفع المرفقات: " + (uploadError.message || uploadError);
+          if (button) button.disabled = false;
+          return;
+        }
         if (button) button.disabled = false;
-        if (saveError) { manageMessage.textContent = "تعذر نشر الدرس: " + saveError.message; return; }
+        progress.textContent = "";
         document.getElementById("lessonForm").reset();
         if (profile.role === "servant" && (groups || []).length === 1) groupSelect.value = groups[0].id;
         manageMessage.textContent = "تم نشر الدرس بنجاح.";
@@ -145,7 +271,7 @@
     async function loadLessons() {
       const { data, error } = await supabase
         .from("lessons")
-        .select("title,description,content_url,body,group_id")
+        .select("title,description,content_url,body,group_id,attachments")
         .order("id", { ascending: false });
 
       list.replaceChildren();
@@ -168,7 +294,7 @@
     loadLessons();
   </script>
   <script src="./install.js"></script>
-  <script src="./theme.js?v=18"></script>
+  <script src="./theme.js?v=19"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
 </body>
 </html>
