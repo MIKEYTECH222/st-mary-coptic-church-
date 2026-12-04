@@ -143,6 +143,13 @@ textarea{
   line-height:1.8;
   resize:vertical;
 }
+.question-jump-wrap{position:relative;margin-top:12px}
+#toggleQuestionPicker{width:100%;background:#344461}
+#questionPicker{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin-top:10px;padding:14px;border:1px solid #ffffff20;border-radius:14px;background:#101a2d}
+#questionPicker[hidden]{display:none}
+.question-jump-number{padding:10px 6px;min-width:0;background:#293750;border:1px solid #ffffff20}
+.question-jump-number.is-answered{background:#176b50;border-color:#3caa83}
+.question-jump-number.is-current{outline:3px solid #f1ca70;outline-offset:1px}
 .exam-actions{
   display:flex;
   justify-content:space-between;
@@ -246,6 +253,10 @@ body.exam-mode .question-card{
 <div class="exam-actions">
 <button id="previousQuestion">السابق</button>
 <button id="nextQuestion">التالي</button>
+</div>
+<div class="question-jump-wrap">
+<button id="toggleQuestionPicker" type="button" aria-expanded="false">☷ الانتقال إلى سؤال معين</button>
+<div id="questionPicker" hidden aria-label="اختيار رقم السؤال"></div>
 </div>
 <p id="quizActionStatus" class="quiz-action-status" role="status" aria-live="polite" hidden></p>
 
@@ -866,6 +877,8 @@ function renderQuestion(){
   $("previousQuestion").style.visibility=
     currentIndex===0?"hidden":"visible";
 
+  renderQuestionPicker();
+
   $("nextQuestion").textContent=
     currentIndex===total-1
       ? "تسليم الامتحان"
@@ -873,6 +886,71 @@ function renderQuestion(){
 
   saveProgress();
 }
+
+
+// ===================================
+// قائمة الانتقال المباشر بين الأسئلة
+// ===================================
+
+function questionHasAnswer(q){
+  const value=answers[q.id];
+  if(value===undefined||value===null||value==="")return false;
+  if(q.question_type!=="essay")return true;
+  const subtype=q.options?.subtype;
+  try{
+    if(subtype==="matching"){
+      const map=typeof value==="string"?JSON.parse(value||"{}"):value;
+      const pairs=Array.isArray(q.options?.pairs)?q.options.pairs:[];
+      return pairs.length>0&&pairs.every(pair=>String(map?.[String(pair[0])]??"").trim()!=="");
+    }
+    if(subtype==="multi_fill"){
+      const arr=typeof value==="string"?JSON.parse(value||"[]"):value;
+      return Array.isArray(arr)&&arr.some(v=>String(v??"").trim()!=="");
+    }
+    if(subtype==="fill"){
+      const arr=typeof value==="string"?JSON.parse(value||"[]"):value;
+      return (Array.isArray(arr)?arr.some(v=>String(v??"").trim()!==""):String(arr??"").trim()!=="");
+    }
+    if(subtype==="grid_word"){
+      const obj=typeof value==="string"?JSON.parse(value||"{}"):value;
+      return Boolean(String(obj?.word??"").trim()||(obj?.crossed?.length||0));
+    }
+    if(subtype==="ordering")return true;
+  }catch{return false;}
+  return String(value).trim()!=="";
+}
+
+function renderQuestionPicker(){
+  const picker=$("questionPicker");
+  if(!picker)return;
+  picker.replaceChildren();
+  getQuestions().forEach((q,index)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="question-jump-number";
+    button.textContent=String(index+1);
+    button.title="الانتقال إلى السؤال "+(index+1);
+    if(questionHasAnswer(q))button.classList.add("is-answered");
+    if(index===currentIndex)button.classList.add("is-current");
+    button.setAttribute("aria-label","السؤال "+(index+1)+(questionHasAnswer(q)?" — تمت الإجابة":" — بدون إجابة"));
+    button.addEventListener("click",()=>{
+      currentIndex=index;
+      renderQuestion();
+      picker.hidden=true;
+      $("toggleQuestionPicker").setAttribute("aria-expanded","false");
+      $("toggleQuestionPicker").textContent="☷ الانتقال إلى سؤال معين";
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    picker.append(button);
+  });
+}
+
+$("toggleQuestionPicker").addEventListener("click",()=>{
+  const picker=$("questionPicker");
+  picker.hidden=!picker.hidden;
+  $("toggleQuestionPicker").setAttribute("aria-expanded",String(!picker.hidden));
+  $("toggleQuestionPicker").textContent=picker.hidden?"☷ الانتقال إلى سؤال معين":"إخفاء قائمة الأسئلة";
+});
 
 
 // ===================================
@@ -916,40 +994,11 @@ async function submitQuiz(){
   const questions=getQuestions();
   if(!questions.length){say("مش قادر أجيب أسئلة الامتحان. حاول تفتح الامتحان من جديد.");return;}
 
-  for(let i=0;i<questions.length;i++){
-    const q=questions[i],value=answers[q.id];
-
-    if(q.question_type==="essay"&&q.options?.subtype==="matching"){
-      let map={};
-      try{
-        const parsed=typeof value==="string"?JSON.parse(value||"{}"):value;
-        if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))map=parsed;
-      }catch(e){}
-      const pairs=Array.isArray(q.options?.pairs)?q.options.pairs:[];
-      const values=pairs.map(pair=>String(map[String(pair[0])]??"").trim()).filter(Boolean);
-      const complete=pairs.length>0&&pairs.every(pair=>String(map[String(pair[0])]??"").trim()!=="")&&new Set(values).size===pairs.length;
-      if(!complete){
-        say("وصّل كل العناصر في العمود الأول بالعناصر المطابقة في العمود الثاني قبل التسليم.");
-        currentIndex=i;renderQuestion();
-        $("quizActionStatus")?.scrollIntoView({behavior:"smooth",block:"nearest"});
-        return;
-      }
-    }else if(q.question_type==="essay"){
-      if(!String(value??"").trim()){
-        say("جاوب على كل الأسئلة قبل التسليم.");
-        currentIndex=i;renderQuestion();
-        $("quizActionStatus")?.scrollIntoView({behavior:"smooth",block:"nearest"});
-        return;
-      }
-    }else if(value===undefined||value===null||value===""){
-      say("جاوب على كل الأسئلة قبل التسليم.");
-      currentIndex=i;renderQuestion();
-      $("quizActionStatus")?.scrollIntoView({behavior:"smooth",block:"nearest"});
-      return;
-    }
-  }
-
-  if(!confirm("متأكد إنك عايز تسلم الامتحان؟"))return;
+  const unanswered=questions.filter(q=>!questionHasAnswer(q)).length;
+  const confirmText=unanswered
+    ? "لسه فيه "+unanswered+" سؤال بدون إجابة. هل تريد تسليم الامتحان كما هو؟"
+    : "متأكد إنك عايز تسلم الامتحان؟";
+  if(!confirm(confirmText))return;
 
   const nextButton=$("nextQuestion"),previousButton=$("previousQuestion");
   nextButton.disabled=true;previousButton.disabled=true;
