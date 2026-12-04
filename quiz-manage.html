@@ -302,22 +302,9 @@ async function loadManagedQuestions(){
  const quizId=$("managedQuizSelect").value,box=$("managedQuestionsList");
  if(!quizId){box.textContent="اختار امتحانًا لعرض الأسئلة.";return;}
  box.textContent="جاري تحميل الأسئلة...";
- const {data,error}=await supabase.from("quiz_questions").select("id,question_text,options,position,question_type,max_points,image_url,section_title").eq("quiz_id",quizId).order("position");
+ const {data,error}=await supabase.rpc("admin_list_quiz_questions",{p_quiz_id:quizId});
  if(error){box.textContent="تعذر تحميل الأسئلة: "+error.message;return;}
- managedQuestions=data||[];
- const ids=managedQuestions.map(q=>q.id);
- let mcqKeys=[],essayKeys=[];
- if(ids.length){
-  const [m,e]=await Promise.all([
-   supabase.from("quiz_answer_keys").select("question_id,correct_option").in("question_id",ids),
-   supabase.from("quiz_essay_answer_keys").select("question_id,expected_answer").in("question_id",ids)
-  ]);
-  if(m.error||e.error){box.textContent="تعذر تحميل مفاتيح الإجابة: "+(m.error||e.error).message;return;}
-  mcqKeys=m.data||[];essayKeys=e.data||[];
- }
- const mMap=new Map(mcqKeys.map(x=>[x.question_id,x.correct_option]));
- const eMap=new Map(essayKeys.map(x=>[x.question_id,x.expected_answer]));
- managedQuestions.forEach(q=>{q.correct_option=mMap.get(q.id)??0;q.expected_answer=eMap.get(q.id)??"";});
+ managedQuestions=Array.isArray(data)?data:[];
  box.replaceChildren();
  if(!managedQuestions.length){box.textContent="لا توجد أسئلة في هذا الامتحان حتى الآن.";return;}
  managedQuestions.forEach((q,i)=>{
