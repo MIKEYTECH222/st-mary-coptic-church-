@@ -231,6 +231,7 @@ body.exam-mode .question-card{
 </header>
 
 <article class="question-card">
+<div id="questionTypeLabel" class="muted" style="display:inline-flex;align-items:center;padding:6px 12px;margin-bottom:12px;border:1px solid #719cff55;border-radius:999px;background:#719cff18;color:#a9c4ff;font-size:13px;font-weight:800"></div>
 <div id="sectionHeading" style="display:none;font-weight:700;color:#f5d78a;font-size:18px;line-height:1.8;margin-bottom:14px;padding:12px 14px;background:#1b2944;border-radius:12px"></div>
 <h2 id="questionText"></h2>
 <img id="questionImage" alt="صورة السؤال" style="display:none;max-width:100%;max-height:460px;object-fit:contain;border-radius:14px;margin:12px 0 20px">
@@ -647,6 +648,11 @@ function renderQuestion(){
   $("progressPercent").textContent=percent+"%";
   $("progressFill").style.width=percent+"%";
 
+  const typeLabel=$("questionTypeLabel");
+  const typeNames={mcq:"اختيار من متعدد",essay:"سؤال كتابي"};
+  const subtypeNames={fill:"أكمل",multi_fill:"أكمل الفراغات",matching:"وصل",ordering:"رتب الكلمات",grid_word:"اكتشف الكلمة"};
+  const shownType=q.options?.display_type||subtypeNames[q.options?.subtype]||typeNames[q.question_type]||"سؤال";
+  if(typeLabel){typeLabel.textContent="نوع السؤال: "+shownType;typeLabel.style.display="inline-flex";}
   const sectionHeading=$("sectionHeading");
   if(sectionHeading){sectionHeading.textContent=q.section_title||"";sectionHeading.style.display=q.section_title?"block":"none";}
   $("questionText").textContent=q.question_text||"سؤال بالصورة";
