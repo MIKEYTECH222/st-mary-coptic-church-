@@ -76,6 +76,31 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <label>درجة السؤال<input id="managedMaxPoints" type="number" min="1" max="100" value="1"></label>
 <button type="button" class="primary" id="managedAddQuestion">إضافة السؤال للامتحان</button>
 <p id="managedQuestionStatus" role="status" class="muted"></p>
+
+<div id="managedQuestionListPanel" style="margin-top:22px;border-top:1px solid #ffffff20;padding-top:16px">
+<h3>📋 أسئلة الامتحان المحدد</h3>
+<p class="muted">اختار أي سؤال لتعديله. التعديل يشمل نص السؤال والإجابة النموذجية والدرجة، واختيارات أسئلة الاختيار من متعدد.</p>
+<div id="managedQuestionsList" class="muted">اختار امتحانًا لعرض الأسئلة.</div>
+</div>
+<div id="editQuestionPanel" class="qcard" style="display:none;margin-top:16px">
+<h3>✏️ تعديل السؤال</h3>
+<label>نص السؤال<textarea id="editQuestionText"></textarea></label>
+<label>رأس السؤال أو القطعة المشتركة<textarea id="editQuestionSection"></textarea></label>
+<div id="editMcqFields">
+<label>الاختيارات (كل اختيار في سطر)<textarea id="editQuestionOptions"></textarea></label>
+<label>الإجابة الصحيحة<select id="editQuestionCorrect"></select></label>
+</div>
+<div id="editEssayFields">
+<label>الإجابة النموذجية<textarea id="editQuestionAnswer"></textarea></label>
+<p class="muted" id="editStructuredHint">في أسئلة التوصيل والترتيب والفراغات، يتم الحفاظ على عناصر السؤال المنظمة كما هي؛ يمكنك تعديل نص السؤال والإجابة النموذجية والدرجة.</p>
+</div>
+<label>درجة السؤال<input id="editQuestionPoints" type="number" min="1" max="100"></label>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" class="primary" id="saveQuestionEdit">حفظ التعديلات</button>
+<button type="button" id="cancelQuestionEdit">إلغاء</button>
+</div>
+<p id="editQuestionStatus" class="muted" role="status"></p>
+</div>
 </div>
 </section>
 
@@ -247,6 +272,7 @@ async function loadManagedQuizzes(){
 }
 function updateManagedQuizPanel(){
  const id=$("managedQuizSelect").value;
+ loadManagedQuestions();
  const quiz=managedQuizzes.find(q=>q.id===id);
  const button=$("toggleQuizPublish"),editor=$("managedQuestionEditor");
  button.disabled=!quiz;editor.style.display=quiz?"block":"none";
@@ -265,6 +291,98 @@ $("toggleQuizPublish").addEventListener("click",async()=>{
  if(error){$("managedQuizMeta").textContent="تعذر تحديث الحالة: "+error.message;return;}
  await loadManagedQuizzes();$("managedQuizSelect").value=id;updateManagedQuizPanel();
  $("managedQuizMeta").textContent=data?.is_published?"✅ تم نشر الامتحان وأصبح ظاهرًا للمخدومين.":"✅ تم إخفاء الامتحان ولن يظهر للمخدومين.";
+});
+
+let managedQuestions=[],editingQuestion=null;
+function questionTypeName(q){
+ const st=q.options?.subtype;
+ return ({mcq:"اختيار من متعدد",fill:"أكمل",multi_fill:"أكمل الفراغات",matching:"وصل",ordering:"ترتيب",grid_word:"اكتشف الكلمة",long_text:"سؤال كتابي"}[st]||({mcq:"اختيار من متعدد",essay:"مقالي"}[q.question_type]||"سؤال"));
+}
+async function loadManagedQuestions(){
+ const quizId=$("managedQuizSelect").value,box=$("managedQuestionsList");
+ if(!quizId){box.textContent="اختار امتحانًا لعرض الأسئلة.";return;}
+ box.textContent="جاري تحميل الأسئلة...";
+ const {data,error}=await supabase.from("quiz_questions").select("id,question_text,options,position,question_type,max_points,image_url,section_title").eq("quiz_id",quizId).order("position");
+ if(error){box.textContent="تعذر تحميل الأسئلة: "+error.message;return;}
+ managedQuestions=data||[];
+ const ids=managedQuestions.map(q=>q.id);
+ let mcqKeys=[],essayKeys=[];
+ if(ids.length){
+  const [m,e]=await Promise.all([
+   supabase.from("quiz_answer_keys").select("question_id,correct_option").in("question_id",ids),
+   supabase.from("quiz_essay_answer_keys").select("question_id,expected_answer").in("question_id",ids)
+  ]);
+  if(m.error||e.error){box.textContent="تعذر تحميل مفاتيح الإجابة: "+(m.error||e.error).message;return;}
+  mcqKeys=m.data||[];essayKeys=e.data||[];
+ }
+ const mMap=new Map(mcqKeys.map(x=>[x.question_id,x.correct_option]));
+ const eMap=new Map(essayKeys.map(x=>[x.question_id,x.expected_answer]));
+ managedQuestions.forEach(q=>{q.correct_option=mMap.get(q.id)??0;q.expected_answer=eMap.get(q.id)??"";});
+ box.replaceChildren();
+ if(!managedQuestions.length){box.textContent="لا توجد أسئلة في هذا الامتحان حتى الآن.";return;}
+ managedQuestions.forEach((q,i)=>{
+  const card=document.createElement("div");card.className="qitem";
+  const title=document.createElement("strong");title.textContent=(i+1)+". "+(q.question_text||"سؤال بالصورة");
+  const meta=document.createElement("p");meta.className="muted";meta.textContent=questionTypeName(q)+" • "+q.max_points+" درجة";
+  const edit=document.createElement("button");edit.className="primary";edit.textContent="✏️ تعديل السؤال";
+  edit.addEventListener("click",()=>openQuestionEditor(q));
+  card.append(title,meta,edit);box.append(card);
+ });
+}
+function openQuestionEditor(q){
+ editingQuestion=q;
+ $("editQuestionPanel").style.display="block";
+ $("editQuestionText").value=q.question_text||"";
+ $("editQuestionSection").value=q.section_title||"";
+ $("editQuestionPoints").value=q.max_points||1;
+ const isMcq=q.question_type==="mcq"&&Array.isArray(q.options);
+ $("editMcqFields").style.display=isMcq?"block":"none";
+ $("editEssayFields").style.display=isMcq?"none":"block";
+ if(isMcq){
+  $("editQuestionOptions").value=q.options.join("\n");
+  const sel=$("editQuestionCorrect");sel.replaceChildren();
+  q.options.forEach((opt,i)=>sel.add(new Option("الاختيار "+(i+1)+": "+opt,i)));
+  sel.value=String(q.correct_option||0);
+ }else{
+  $("editQuestionAnswer").value=q.expected_answer||"";
+  $("editStructuredHint").textContent=q.options?.subtype
+   ?"نوع السؤال: "+questionTypeName(q)+". سيتم الحفاظ على بنية التوصيل/الترتيب/الفراغات الحالية، ويمكنك تعديل صياغة السؤال والإجابة النموذجية والدرجة."
+   :"يمكنك تعديل نص السؤال والإجابة النموذجية والدرجة.";
+ }
+ $("editQuestionStatus").textContent="";
+ $("editQuestionPanel").scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("cancelQuestionEdit").addEventListener("click",()=>{$("editQuestionPanel").style.display="none";editingQuestion=null;});
+$("saveQuestionEdit").addEventListener("click",async()=>{
+ if(!editingQuestion)return;
+ const q=editingQuestion,isMcq=q.question_type==="mcq"&&Array.isArray(q.options);
+ const points=Number($("editQuestionPoints").value);
+ if(!Number.isInteger(points)||points<1||points>100){$("editQuestionStatus").textContent="الدرجة يجب أن تكون من 1 إلى 100.";return;}
+ const payload={
+  question_type:q.question_type,
+  question_text:$("editQuestionText").value.trim(),
+  section_title:$("editQuestionSection").value.trim(),
+  max_points:points,
+  options:q.options,
+  image_url:q.image_url||null
+ };
+ if(isMcq){
+  payload.options=$("editQuestionOptions").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  payload.correct_option=Number($("editQuestionCorrect").value);
+  if(payload.options.length<2||payload.correct_option>=payload.options.length){$("editQuestionStatus").textContent="اكتب اختيارين على الأقل وتأكد من الإجابة الصحيحة.";return;}
+ }else{
+  payload.expected_answer=$("editQuestionAnswer").value.trim();
+  if(!payload.expected_answer){$("editQuestionStatus").textContent="اكتب الإجابة النموذجية.";return;}
+ }
+ const btn=$("saveQuestionEdit");btn.disabled=true;$("editQuestionStatus").textContent="جاري حفظ التعديلات...";
+ try{
+  const {error}=await supabase.rpc("admin_update_quiz_question",{p_question_id:q.id,p_question:payload});
+  if(error)throw error;
+  $("editQuestionStatus").textContent="✅ تم حفظ التعديلات.";
+  editingQuestion=null;$("editQuestionPanel").style.display="none";
+  await loadManagedQuestions();await loadManagedQuizzes();
+ }catch(e){$("editQuestionStatus").textContent="تعذر الحفظ: "+(e?.message||"خطأ غير معروف");}
+ finally{btn.disabled=false;}
 });
 function addManagedMatchingRow(left="",right=""){
  const row=document.createElement("div");row.className="grid";row.style.gridTemplateColumns="1fr 1fr";
