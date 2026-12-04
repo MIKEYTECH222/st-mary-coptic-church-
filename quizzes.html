@@ -650,8 +650,9 @@ function renderQuestion(){
 
   const typeLabel=$("questionTypeLabel");
   const typeNames={mcq:"اختيار من متعدد",essay:"سؤال كتابي"};
-  const subtypeNames={fill:"أكمل",multi_fill:"أكمل الفراغات",matching:"وصل",ordering:"رتب الكلمات",grid_word:"اكتشف الكلمة"};
-  const shownType=q.options?.display_type||subtypeNames[q.options?.subtype]||typeNames[q.question_type]||"سؤال";
+  const subtypeNames={fill:"أكمل",multi_fill:"أكمل الفراغات",matching:"وصل",ordering:"رتّب",grid_word:"اكتشف الكلمة",long_text:"سؤال كتابي"};
+  const isTrueFalse=q.question_type==="mcq"&&Array.isArray(q.options)&&q.options.length===2&&q.options.includes("صح")&&q.options.includes("خطأ");
+  const shownType=isTrueFalse?"صح أم خطأ":(subtypeNames[q.options?.subtype]||typeNames[q.question_type]||"سؤال");
   if(typeLabel){typeLabel.textContent="نوع السؤال: "+shownType;typeLabel.style.display="inline-flex";}
   const sectionHeading=$("sectionHeading");
   if(sectionHeading){sectionHeading.textContent=q.section_title||"";sectionHeading.style.display=q.section_title?"block":"none";}
