@@ -246,9 +246,9 @@
           manageMessage.textContent = "جاري حفظ الدرس...";
           const { error: saveError } = await supabase.from("lessons").insert({
             title,
-            description: document.getElementById("lessonDescription").value.trim() || null,
-            body: document.getElementById("lessonBody").value.trim() || null,
-            content_url: document.getElementById("lessonUrl").value.trim() || null,
+            description: document.getElementById("lessonDescription").value.trim() || "",
+            body: document.getElementById("lessonBody").value.trim() || "",
+            content_url: document.getElementById("lessonUrl").value.trim() || "",
             attachments: uploaded,
             group_id: groupId,
             created_by: currentUser.id
