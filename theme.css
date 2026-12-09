@@ -1550,3 +1550,81 @@ html[data-theme="light"] .christmas-scene .sleigh-rail{stroke:#b58d45!important}
 @media(prefers-reduced-motion:reduce){
  .christmas-scene .santa-ride{animation:none!important;transform:translateX(4%)!important}
 }
+
+
+/* Winter footer: animate every part of the landscape gently, not only Santa. */
+.christmas-scene .snowbank-back{
+ transform-box:fill-box!important;transform-origin:center!important;
+ animation:winterHillBack 19s ease-in-out infinite alternate!important;
+}
+.christmas-scene .snowbank{
+ transform-box:fill-box!important;transform-origin:center!important;
+ animation:winterHillFront 15s ease-in-out infinite alternate!important;
+}
+.christmas-scene .snow-ridge{
+ stroke-dasharray:14 12!important;
+ animation:winterSnowRidge 13s linear infinite!important;
+}
+.christmas-scene .tree{
+ transform-box:fill-box!important;transform-origin:50% 100%!important;
+ animation:winterTreeSway 7.5s ease-in-out infinite alternate!important;
+}
+.christmas-scene .tree path:nth-child(1){transform-origin:108px 145px}
+.christmas-scene .winter-cabin{
+ transform-box:fill-box!important;transform-origin:50% 100%!important;
+ animation:winterCabinFloat 5.8s ease-in-out infinite!important;
+}
+.christmas-scene .window{
+ animation:winterWindowGlow 3.6s ease-in-out infinite alternate!important;
+}
+.christmas-scene .hill-deer-body{
+ transform-box:fill-box!important;transform-origin:50% 100%!important;
+ animation:winterDeerBounce 2.1s ease-in-out infinite!important;
+}
+.christmas-scene .hill-deer-legs .hill-leg{
+ transform-box:fill-box!important;transform-origin:50% 0!important;
+ animation:winterDeerStep 1.05s ease-in-out infinite alternate!important;
+}
+.christmas-scene .hill-deer-legs .leg-front-b,
+.christmas-scene .hill-deer-legs .leg-back-a{animation-delay:-.52s!important}
+.christmas-scene .hill-deer-eye{fill:#14345f!important;stroke:none!important}
+.christmas-scene .hill-antler{
+ transform-box:fill-box!important;transform-origin:55% 100%!important;
+ animation:winterDeerNod 2.1s ease-in-out infinite!important;
+}
+.christmas-scene .background-crystals{
+ transform-box:fill-box!important;transform-origin:center!important;
+ animation:winterCrystalDrift 11s ease-in-out infinite alternate!important;
+}
+.christmas-scene .background-crystals g:nth-child(even){animation:winterCrystalDrift 8s ease-in-out infinite alternate-reverse!important}
+.christmas-scene .starshine{
+ transform-box:fill-box!important;transform-origin:center!important;
+ animation:winterStarTwinkle 4.8s ease-in-out infinite alternate!important;
+}
+@keyframes winterHillBack{0%{transform:translate3d(-3px,1px,0)}100%{transform:translate3d(4px,-2px,0)}}
+@keyframes winterHillFront{0%{transform:translate3d(2px,0,0)}100%{transform:translate3d(-3px,-1.5px,0)}}
+@keyframes winterSnowRidge{to{stroke-dashoffset:-52}}
+@keyframes winterTreeSway{0%{transform:rotate(-.5deg)}100%{transform:rotate(.7deg)}}
+@keyframes winterCabinFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes winterWindowGlow{0%{opacity:.58;filter:drop-shadow(0 0 2px #ffd67b)}100%{opacity:1;filter:drop-shadow(0 0 8px #ffd67b)}}
+@keyframes winterDeerBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes winterDeerStep{0%{transform:rotate(-6deg)}100%{transform:rotate(6deg)}}
+@keyframes winterDeerNod{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.4deg)}}
+@keyframes winterCrystalDrift{0%{transform:translate3d(-2px,1px,0) rotate(-5deg);opacity:.55}100%{transform:translate3d(3px,-2px,0) rotate(7deg);opacity:1}}
+@keyframes winterStarTwinkle{0%{transform:scale(.92) rotate(-5deg);opacity:.62}100%{transform:scale(1.04) rotate(5deg);opacity:1}}
+.christmas-scene .santa-ride{animation-duration:94s!important}
+html[data-theme="light"] .christmas-scene .background-crystals{stroke:#477ca8!important;opacity:.9!important}
+html[data-theme="light"] .christmas-scene .hill-deer-eye{fill:#173e67!important}
+@media(max-width:700px){
+ .christmas-scene .hill-deer,.christmas-scene .hill-antler{transform-origin:center!important}
+ .christmas-scene .santa-ride{animation-duration:82s!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .christmas-scene .snowbank-back,.christmas-scene .snowbank,.christmas-scene .snow-ridge,
+ .christmas-scene .tree,.christmas-scene .winter-cabin,.christmas-scene .window,
+ .christmas-scene .hill-deer-body,.christmas-scene .hill-deer-legs .hill-leg,
+ .christmas-scene .hill-antler,.christmas-scene .background-crystals,
+ .christmas-scene .background-crystals g,.christmas-scene .starshine{
+  animation:none!important;
+ }
+}
