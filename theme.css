@@ -1831,3 +1831,104 @@ html[data-theme="light"] body .christmas-snowfall span:nth-child(5n){animation-d
 @media(prefers-reduced-motion:reduce){
  html[data-theme="light"] body .christmas-snowfall span{animation:none!important;top:18vh!important}
 }
+
+
+/* Shared Christmas scene and identical snowfall motion in both themes. */
+/* Same elements and placement in both modes; only their palette changes. */
+html[data-theme="light"] body .christmas-scene,
+html[data-theme="dark"] body .christmas-scene{
+ display:block!important;opacity:.86!important;z-index:3!important;pointer-events:none!important;
+}
+html[data-theme="light"] body .christmas-scene::after,
+html[data-theme="dark"] body .christmas-scene::after{
+ content:""!important;display:block!important;position:absolute!important;z-index:5!important;
+ left:61%!important;bottom:13px!important;width:108px!important;height:128px!important;
+ pointer-events:none!important;background-repeat:no-repeat!important;background-position:center bottom!important;
+ background-size:contain!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 150'%3E%3Cellipse cx='60' cy='141' rx='39' ry='5' fill='%2386a9bf' opacity='.24'/%3E%3Cpath d='M54 116h12v25H54z' fill='%238b633f'/%3E%3Cpath d='M60 13 43 42h8L32 68h10L22 108h76L78 68h10L69 42h8z' fill='%231c5874' stroke='%23f5fbff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M60 13 53 42h14zM60 48 43 68h34zM60 78 35 105h50z' fill='%232f7893' opacity='.72'/%3E%3Cpath d='M45 58q15 12 30 0M35 83q25 17 50 0M27 105q33 18 66 0' fill='none' stroke='%23e6bd72' stroke-width='2.3' stroke-linecap='round'/%3E%3Cpath d='m60 0 4.2 8.5 9.4 1.4-6.8 6.6 1.6 9.4-8.4-4.5-8.4 4.5 1.6-9.4-6.8-6.6 9.4-1.4z' fill='%23e6b85f' stroke='%23fff3d6' stroke-width='1.5'/%3E%3Ccircle cx='48' cy='54' r='4' fill='%23c95765' stroke='%23fff' stroke-width='1'/%3E%3Ccircle cx='69' cy='68' r='4' fill='%23f0d18e' stroke='%23fff' stroke-width='1'/%3E%3Ccircle cx='43' cy='87' r='4' fill='%23e9f5fb' stroke='%238db9d0' stroke-width='1'/%3E%3Ccircle cx='75' cy='91' r='4' fill='%23c95765' stroke='%23fff' stroke-width='1'/%3E%3Ccircle cx='59' cy='104' r='4' fill='%23f0d18e' stroke='%23fff' stroke-width='1'/%3E%3Ccircle cx='59' cy='34' r='2.7' fill='%23fff5d9'/%3E%3Ccircle cx='82' cy='77' r='2.7' fill='%23fff5d9'/%3E%3Crect x='25' y='119' width='19' height='17' rx='2' fill='%23bd5968' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M34.5 119v17M25 127.5h19' stroke='%23f7d7a0' stroke-width='2'/%3E%3Crect x='78' y='122' width='20' height='14' rx='2' fill='%23d7a852' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M88 122v14M78 129h20' stroke='%23fff4da' stroke-width='2'/%3E%3Cpath d='M15 47l2.3 5 5 2.3-5 2.2-2.3 5-2.2-5-5-2.2 5-2.3zM104 42l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8z' fill='%23e4bb70'/%3E%3C/svg%3E")!important;
+ transform-origin:50% 100%!important;animation:unifiedChristmasTreeGlow 5.4s ease-in-out infinite alternate!important;
+}
+html[data-theme="light"] body .christmas-scene::after{
+ filter:drop-shadow(0 5px 12px rgba(30,75,103,.18)) saturate(1)!important;
+}
+html[data-theme="dark"] body .christmas-scene::after{
+ filter:drop-shadow(0 5px 16px rgba(101,190,237,.34)) brightness(1.22) saturate(1.18)!important;
+}
+@keyframes unifiedChristmasTreeGlow{
+ 0%{opacity:.92;transform:scale(1)}
+ 100%{opacity:1;transform:scale(1.014)}
+}
+
+/* Identical number, size, direction and timing of falling stars and crystals. */
+html[data-theme="light"] body .christmas-snowfall,
+html[data-theme="dark"] body .christmas-snowfall{
+ position:fixed!important;inset:0!important;overflow:hidden!important;pointer-events:none!important;z-index:99969!important;
+}
+html[data-theme="light"] body .christmas-snowfall span,
+html[data-theme="dark"] body .christmas-snowfall span{
+ display:block!important;position:absolute!important;top:-12vh!important;
+ animation-name:unifiedChristmasCrystalFall!important;animation-timing-function:linear!important;
+ animation-iteration-count:infinite!important;will-change:transform!important;
+}
+html[data-theme="light"] body .christmas-snowfall span:nth-child(5n+1),
+html[data-theme="dark"] body .christmas-snowfall span:nth-child(5n+1){animation-duration:19s!important}
+html[data-theme="light"] body .christmas-snowfall span:nth-child(5n+2),
+html[data-theme="dark"] body .christmas-snowfall span:nth-child(5n+2){animation-duration:23s!important}
+html[data-theme="light"] body .christmas-snowfall span:nth-child(5n+3),
+html[data-theme="dark"] body .christmas-snowfall span:nth-child(5n+3){animation-duration:28s!important}
+html[data-theme="light"] body .christmas-snowfall span:nth-child(5n+4),
+html[data-theme="dark"] body .christmas-snowfall span:nth-child(5n+4){animation-duration:32s!important}
+html[data-theme="light"] body .christmas-snowfall span:nth-child(5n),
+html[data-theme="dark"] body .christmas-snowfall span:nth-child(5n){animation-duration:25s!important}
+@keyframes unifiedChristmasCrystalFall{
+ 0%{transform:translate3d(0,-8vh,0) rotate(0deg)}
+ 38%{transform:translate3d(var(--sway,24px),40vh,0) rotate(145deg)}
+ 72%{transform:translate3d(calc(var(--sway,24px)*-.55),82vh,0) rotate(275deg)}
+ 100%{transform:translate3d(calc(var(--sway,24px)*.35),122vh,0) rotate(360deg)}
+}
+
+/* Light palette */
+html[data-theme="light"] body .christmas-snowfall span{
+ color:#176da5!important;opacity:.9!important;
+ filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(36,126,184,.42))!important;
+}
+html[data-theme="light"] body .christmas-snowfall span.star{
+ color:#b77918!important;opacity:1!important;
+ filter:drop-shadow(0 0 2px rgba(255,255,255,.98)) drop-shadow(0 0 9px rgba(219,161,55,.62))!important;
+}
+html[data-theme="light"] body .christmas-scene .background-crystals{
+ stroke:#176da5!important;opacity:1!important;filter:drop-shadow(0 0 5px rgba(39,132,190,.38))!important;
+}
+html[data-theme="light"] body .christmas-scene .starshine{
+ fill:#b77918!important;opacity:1!important;filter:drop-shadow(0 0 7px rgba(222,169,73,.58))!important;
+}
+
+/* Dark palette: same shapes and movement, icy white-blue with warm gold stars. */
+html[data-theme="dark"] body .christmas-snowfall span{
+ color:#e5f6ff!important;opacity:.88!important;
+ filter:drop-shadow(0 0 3px rgba(255,255,255,.88)) drop-shadow(0 0 9px rgba(95,180,235,.62))!important;
+}
+html[data-theme="dark"] body .christmas-snowfall span.star{
+ color:#ffdc8b!important;opacity:.98!important;
+ filter:drop-shadow(0 0 3px rgba(255,244,207,.88)) drop-shadow(0 0 10px rgba(255,205,109,.62))!important;
+}
+html[data-theme="dark"] body .christmas-scene .background-crystals{
+ stroke:#d8f0ff!important;opacity:.95!important;filter:drop-shadow(0 0 6px rgba(102,187,237,.56))!important;
+}
+html[data-theme="dark"] body .christmas-scene .starshine{
+ fill:#ffdc8b!important;opacity:1!important;filter:drop-shadow(0 0 8px rgba(255,205,109,.66))!important;
+}
+@media(max-width:700px){
+ html[data-theme="light"] body .christmas-scene::after,
+ html[data-theme="dark"] body .christmas-scene::after{width:78px!important;height:100px!important;left:61%!important;bottom:7px!important}
+ html[data-theme="light"] body .christmas-scene,
+ html[data-theme="dark"] body .christmas-scene{opacity:.86!important}
+ html[data-theme="light"] body .christmas-snowfall span:nth-child(even),
+ html[data-theme="dark"] body .christmas-snowfall span:nth-child(even){display:block!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme="light"] body .christmas-scene::after,
+ html[data-theme="dark"] body .christmas-scene::after{animation:none!important}
+ html[data-theme="light"] body .christmas-snowfall span,
+ html[data-theme="dark"] body .christmas-snowfall span{animation:none!important;top:18vh!important}
+}
