@@ -79,6 +79,7 @@ main{margin-top:18px}
 .grid{grid-template-columns:1fr}
 }
 .profile-avatar-link{order:-1;position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(140deg,#465c9b,#27324e);border:2px solid #8a9fff;color:#fff;text-decoration:none;font-size:21px}.profile-avatar-link img{width:100%;height:100%;object-fit:cover}.profile-notice{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 22px;padding:17px 20px;border:1px solid #e6a43d88;border-radius:17px;background:linear-gradient(110deg,#4a351c88,#292238);box-shadow:0 8px 25px #0002}.profile-notice strong{color:#ffd58a}.profile-notice p{margin:6px 0 0;color:#e5d7bd;line-height:1.7}.profile-notice a{display:inline-block;background:#d99a36;color:#201708;padding:10px 15px;border-radius:10px;text-decoration:none;font-weight:bold;white-space:nowrap}
+ .card[hidden]{display:none!important}
 </style>
   <link rel="stylesheet" href="./theme.css?v=28">
 </head>
@@ -146,6 +147,13 @@ main{margin-top:18px}
 <h3>مقترحات التطوير</h3>
 <p>استقبل أفكار المستخدمين، وراجع الاقتراحات وحدّث حالتها واكتب ردود الإدارة.</p>
 <a href="suggestions.html">مراجعة المقترحات</a>
+</article>
+
+<article class="card" id="superAdminSeasonalCard" hidden>
+<span class="emoji">❄️</span>
+<h3>إعدادات الزينة الموسمية</h3>
+<p>اختيار شكل الثلج والنجوم ومشهد الكريسماس، وجدولة موعد ظهورها واختفائها لكل الموقع.</p>
+<a href="seasonal-settings.html">إعداد الزينة والفترة</a>
 </article>
 
 </section>
@@ -248,6 +256,7 @@ main{margin-top:18px}
 import { supabase, logUserEvent } from "./supabase.js";
 
 const status=document.getElementById("status");
+const SUPER_ADMIN_ID="d21bc153-bb7f-4683-85a6-ee623b304be4";
 async function init(){
 
  const{data:{user},error:ae}=await supabase.auth.getUser();
@@ -256,6 +265,8 @@ async function init(){
   location.replace("account.html");
   return;
  }
+
+ document.getElementById("superAdminSeasonalCard").hidden=user.id!==SUPER_ADMIN_ID;
 
  const{data:p,error}=await supabase
   .from("profiles")
