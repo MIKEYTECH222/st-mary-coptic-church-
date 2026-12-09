@@ -2,7 +2,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.52';
+ const appVersion='1.0.53';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -220,8 +220,7 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
  const holidayGlyphs={"tree":"🎄","stars":"✦","crystals":"❄️","snow":"❅","sleigh":"🛷","reindeer":"🦌","manger":"🐑","gifts":"🎁","bells":"🔔","candles":"🕯️","cross":"✝️","light":"✨","flowers":"🌸","water":"💧","dove":"🕊️","rays":"☀️","river":"🌊","jars":"🏺","grapes":"🍇","lily":"🌷","wings":"🪽","whale":"🐋","waves":"🌊","scroll":"📜","olive":"🌿","curtain":"🟣","tomb":"🪨","stone":"🪨","palm":"🌿","procession":"👣","crown":"👑","dark_curtain":"▪️","chalice":"🍷","bread":"🍞","dawn":"🌅","church":"⛪","bible":"📖","cloud":"☁️","flames":"🔥","lion":"🦁","gospel":"📜","roses":"🌹","mountain":"⛰️","lantern":"🏮","horse":"🐎","star":"⭐"};
  const SUPER_ADMIN_ID='d21bc153-bb7f-4683-85a6-ee623b304be4';
  let activeHolidayId=null;
- let activeHolidayConfig={};
- const holidayPalettes={
+  const holidayPalettes={
   christmas:{deep:"#163b70",shade:"#0b2347",accent:"#6bc5ef",gold:"#f2c66d",pale:"#eaf6ff",light:"#edf7ff",lightAlt:"#dcefff"},
   circumcision:{deep:"#56402c",shade:"#302317",accent:"#d7b36d",gold:"#f3d99a",pale:"#fff5df",light:"#fffaf0",lightAlt:"#f7e8c7"},
   epiphany:{deep:"#123e67",shade:"#082744",accent:"#55b9d7",gold:"#e7cf83",pale:"#eafaff",light:"#eaf9ff",lightAlt:"#d5f2fa"},
@@ -248,14 +247,11 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
   cross_feast:{deep:"#56352d",shade:"#301a14",accent:"#c48b70",gold:"#e6c47c",pale:"#fff6ef",light:"#fff6ef",lightAlt:"#f1ddd1"},
   st_george:{deep:"#3f382d",shade:"#211d16",accent:"#b68d58",gold:"#e2c77f",pale:"#fff9ed",light:"#fff9ed",lightAlt:"#eee2c7"}
  };
- const applyHolidayPalette=(id,config)=>{
-  if(config!==undefined)activeHolidayConfig=config||{};
-  else config=activeHolidayConfig;
+ const applyHolidayPalette=(id)=>{
   activeHolidayId=holidayPalettes[id]?id:null;
   let style=document.getElementById('holiday-palette-style');
   if(!style){style=document.createElement('style');style.id='holiday-palette-style';document.head.append(style)}
-  let p=holidayPalettes[id];
-  if(p&&config?.palette_mode==='custom'&&config.custom_palette){const c=config.custom_palette;p={...p,deep:c.deep||p.deep,shade:c.deep||p.shade,accent:c.accent||p.accent,gold:c.gold||p.gold,light:c.light||p.light,lightAlt:c.light||p.lightAlt};}
+  const p=holidayPalettes[id];
   const bar=document.querySelector('.youth-globalbar');
   if(!p){
    style.textContent='';
@@ -267,15 +263,15 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
   }
   const light=mode==='light';
   const bg=light
-   ?`radial-gradient(ellipse at 50% -12%,rgba(255,255,255,.98),transparent 56%),radial-gradient(ellipse at 8% 78%,${p.accent}28,transparent 45%),linear-gradient(155deg,${p.light} 0%,#ffffff 54%,${p.lightAlt} 100%)`
-   :`radial-gradient(ellipse at 50% -12%,${p.accent}55,transparent 55%),radial-gradient(ellipse at 8% 78%,${p.gold}18,transparent 44%),linear-gradient(155deg,${p.deep} 0%,${p.shade} 100%)`;
+   ?`radial-gradient(ellipse at 50% -12%,rgba(255,255,255,.98),transparent 56%),radial-gradient(ellipse at 8% 78%,${p.accent}14,transparent 45%),linear-gradient(155deg,${p.light} 0%,#ffffff 54%,${p.lightAlt} 100%)`
+   :`radial-gradient(ellipse at 50% -12%,${p.accent}2b,transparent 55%),radial-gradient(ellipse at 8% 78%,${p.gold}0c,transparent 44%),linear-gradient(155deg,${p.deep} 0%,${p.shade} 100%)`;
   document.body.style.setProperty('background',bg,'important');
   document.body.style.setProperty('color',light?p.deep:p.pale,'important');
   document.body.style.setProperty('--holiday-deep',p.deep);
   document.body.style.setProperty('--holiday-accent',p.accent);
   document.body.style.setProperty('--holiday-gold',p.gold);
   document.body.style.setProperty('--holiday-pale',p.pale);
-  if(bar){bar.style.setProperty('background',light?'rgba(255,255,255,.92)':p.deep+'ee','important');bar.style.setProperty('border-color',p.accent+'66','important')}
+  if(bar){bar.style.setProperty('background',light?'rgba(255,255,255,.92)':p.deep+'ee','important');bar.style.setProperty('border-color',p.accent+'44','important')}
   style.textContent=`
    html body[data-holiday-preset="${id}"] .panel,
    html body[data-holiday-preset="${id}"] .form-card,
@@ -287,13 +283,13 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
    html body[data-holiday-preset="${id}"] .metric,
    html body[data-holiday-preset="${id}"] .thread,
    html body[data-holiday-preset="${id}"] .member{
-    border-color:${p.accent}66!important;
+    border-color:${p.accent}44!important;
     box-shadow:0 14px 36px ${p.deep}22,inset 0 1px 0 rgba(255,255,255,.13)!important;
    }
    html body[data-holiday-preset="${id}"] button,
    html body[data-holiday-preset="${id}"] .btn,
    html body[data-holiday-preset="${id}"] .button{
-    border-color:${p.accent}88!important;
+    border-color:${p.accent}55!important;
     background:linear-gradient(135deg,${p.deep},${p.accent})!important;color:#fff!important;
    }
    html[data-theme="light"] body[data-holiday-preset="${id}"] .panel,
@@ -382,12 +378,11 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
  const buildHolidayScene=(holidayId,keys)=>{
   document.querySelector('.holiday-top-scene')?.remove();
   document.querySelector('.holiday-bottom-scene')?.remove();
-  const top=document.createElement('div');top.className='holiday-top-scene';top.setAttribute('aria-hidden','true');
-  top.innerHTML=buildHolidaySvg(holidayId,keys,'top');document.body.append(top);
-  const bottom=document.createElement('div');bottom.className='holiday-bottom-scene';bottom.setAttribute('aria-hidden','true');
-  bottom.innerHTML=buildHolidaySvg(holidayId,keys,'bottom');
-  const contentRoot=document.querySelector('body > main,body > .page-shell,body > .page-container,body > .dashboard-content,body > .container,body > .wrap,body > .content,body > form,body > section');
-  if(contentRoot)document.body.insertBefore(bottom,contentRoot);else document.body.append(bottom);
+  const top=document.createElement('div');
+  top.className='holiday-top-scene';
+  top.setAttribute('aria-hidden','true');
+  top.innerHTML=buildHolidaySvg(holidayId,keys,'top');
+  document.body.append(top);
  };
  const inHolidayPeriod=(cfg,today)=>((!cfg.starts_on||today>=cfg.starts_on)&&(!cfg.ends_on||today<=cfg.ends_on));
  const allowedHolidayAudience=async(cfg,holidayId,uid,supabase)=>{
