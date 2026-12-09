@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v60";;
+const CACHE_NAME = "shababna-app-v61";;
 
 const APP_FILES = [
   "./",
@@ -50,6 +50,7 @@ const APP_FILES = [
   "./theme.css?v=33",
   "./theme.css?v=34",
   "./theme.css?v=35",
+  "./theme.css?v=36",
   "./app.js?v=8",
   "./admin-demo.js",
   "./admin-groups.js",
@@ -303,8 +304,8 @@ self.addEventListener("fetch", event => {
     event.respondWith(fetch(new URL("./theme.js?v=27", self.location.href), { cache: "reload" }));
     return;
   }
-  if (url.origin === self.location.origin && url.pathname.endsWith("/theme.css") && ["33","34"].includes(url.searchParams.get("v"))) {
-    event.respondWith(fetch(new URL("./theme.css?v=35", self.location.href), { cache: "reload" }));
+  if (url.origin === self.location.origin && url.pathname.endsWith("/theme.css") && ["33","34","35"].includes(url.searchParams.get("v"))) {
+    event.respondWith(fetch(new URL("./theme.css?v=36", self.location.href), { cache: "reload" }));
     return;
   }
 

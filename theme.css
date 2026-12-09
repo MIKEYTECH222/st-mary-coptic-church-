@@ -2126,3 +2126,45 @@ html body > main,html body > .wrap,html body > .container,html body > .page-cont
 html body > header{z-index:5!important}
 @media(max-width:700px){html body .holiday-top-scene{top:58px!important;height:115px!important;opacity:.42!important}html body .holiday-bottom-scene{height:160px!important;opacity:.42!important}html body .holiday-top-scene .scene-icon text{font-size:32px!important}}
 @media(prefers-reduced-motion:reduce){html body .holiday-bottom-scene .scene-icon{animation:none!important}}
+
+
+/* Version 1.0.48: move every feast's illustrated landscape into the flow above the cards. */
+html body .holiday-bottom-scene{
+ position:relative!important;
+ top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;
+ width:100%!important;height:205px!important;min-height:205px!important;
+ margin:8px auto 0!important;z-index:1!important;
+ opacity:.72!important;overflow:hidden!important;
+ mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 83%,transparent 100%)!important;
+}
+html body .holiday-bottom-scene svg{width:100%!important;height:100%!important}
+html body .holiday-top-scene{z-index:1!important}
+html body .holiday-bottom-scene + main,
+html body .holiday-bottom-scene + .page-shell,
+html body .holiday-bottom-scene + .page-container,
+html body .holiday-bottom-scene + .dashboard-content,
+html body .holiday-bottom-scene + .container,
+html body .holiday-bottom-scene + .wrap,
+html body .holiday-bottom-scene + .content,
+html body .holiday-bottom-scene + form,
+html body .holiday-bottom-scene + section{position:relative!important;z-index:2!important}
+
+/* Dock stays completely tucked away until the pointer reaches the bottom edge or the page end. */
+html body .youth-dock{
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+ transform:translate(-50%,calc(100% + 30px))!important;
+ transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .24s ease,visibility .24s ease!important;
+}
+html body .youth-dock.is-visible{
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ transform:translate(-50%,0)!important;
+}
+html body .youth-dock-panel{
+ transition:opacity .2s ease,transform .2s ease!important;
+}
+@media(max-width:700px){
+ html body .holiday-bottom-scene{height:160px!important;min-height:160px!important;margin-top:4px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body .youth-dock{transition:none!important}
+}
