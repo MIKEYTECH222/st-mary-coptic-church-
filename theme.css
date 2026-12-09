@@ -2059,3 +2059,32 @@ html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="snow"]) 
 html body[data-holiday-preset="christmas"][data-holiday-elements~="snow"] .christmas-snowfall span.flake,
 html body[data-holiday-preset="christmas"][data-holiday-elements~="crystals"] .christmas-snowfall span.flake{display:block!important}
 html body[data-holiday-preset="christmas"][data-holiday-elements~="stars"] .christmas-snowfall span.star{display:block!important}
+
+
+/* Seasonal scene renderer v1.0.46: background motifs stay beneath the page cards. */
+html body .holiday-elements-layer,html body .holiday-backdrop{
+ position:fixed!important;inset:0!important;overflow:hidden!important;
+ pointer-events:none!important;contain:layout paint!important;z-index:0!important;
+}
+html body .holiday-element{
+ position:absolute!important;top:-12vh!important;display:block!important;line-height:1!important;
+ font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif!important;
+ opacity:.62!important;filter:drop-shadow(0 0 9px rgba(130,196,234,.42))!important;
+ animation:holidaySymbolFall 23s linear infinite!important;will-change:transform!important;
+}
+html body .holiday-scene-motif{
+ position:absolute!important;bottom:2vh!important;display:block!important;line-height:1!important;
+ opacity:.16!important;text-shadow:0 8px 25px rgba(0,0,0,.22)!important;
+ transform-origin:center bottom!important;animation:holidayMotifFloat 8s ease-in-out infinite!important;
+}
+html body .holiday-backdrop::after{
+ content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;
+ height:18vh!important;opacity:.10!important;
+ background:linear-gradient(0deg,var(--holiday-accent,transparent),transparent)!important;
+}
+@keyframes holidayMotifFloat{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}50%{transform:translateY(-13px) rotate(4deg) scale(1.035)}}
+html body > main,html body > .wrap,html body > .container,
+html body > .page-container,html body > .content,html body > form,
+html body > section,html body > .dashboard-content{position:relative!important;z-index:2!important}
+html body > header{z-index:5!important}
+@media(max-width:700px){html body .holiday-scene-motif{font-size:58px!important;opacity:.12!important}html body .holiday-element{opacity:.42!important}}

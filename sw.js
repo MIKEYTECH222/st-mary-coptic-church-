@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v58";;
+const CACHE_NAME = "shababna-app-v59";;
 
 const APP_FILES = [
   "./",
@@ -41,11 +41,13 @@ const APP_FILES = [
   "./theme.js?v=18",
   "./theme.js?v=24",
   "./theme.js?v=25",
+  "./theme.js?v=26",
   "./theme.css?v=19",
   "./theme.css?v=28",
   "./theme.css?v=29",
   "./theme.css?v=30",
   "./theme.css?v=33",
+  "./theme.css?v=34",
   "./app.js?v=8",
   "./admin-demo.js",
   "./admin-groups.js",
@@ -291,6 +293,12 @@ self.addEventListener("fetch", event => {
         });
       }
     })());
+    return;
+  }
+
+  // Serve the current theme engine to pages that still reference the previous cache-busted URL.
+  if (url.origin === self.location.origin && url.pathname.endsWith("/theme.js") && url.searchParams.get("v") === "25") {
+    event.respondWith(fetch(new URL("./theme.js?v=26", self.location.href), { cache: "reload" }));
     return;
   }
 
