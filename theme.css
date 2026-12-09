@@ -944,3 +944,131 @@ html[data-theme="light"] .welcome{background:rgba(255,255,255,.95)!important;col
  html[data-theme="dark"] body::after,html:not([data-theme]) body::after{height:65px!important}
 }
 @media(prefers-reduced-motion:reduce){html[data-theme="dark"] body::before,html:not([data-theme]) body::before{animation:none!important}}
+
+
+/* === Ice-blue Christmas palette: no green === */
+:root,html[data-theme="dark"],html:not([data-theme]){
+ --ui-primary:#43bdf0!important;--ui-primary-hover:#7bd7ff!important;
+ --ui-bg:#081632!important;--ui-surface:#10244b!important;--ui-surface2:#19315e!important;
+ --ui-text:#f5f9ff!important;--ui-muted:#b9cbe6!important;
+ --ui-border:rgba(112,194,245,.23)!important;
+ --ui-shadow:0 20px 55px rgba(0,5,24,.34)!important;
+ --bg:#081632!important;--background:#081632!important;--surface:#10244b!important;
+ --surface-2:#19315e!important;--card:#10244b!important;--text:#f5f9ff!important;
+ --muted:#b9cbe6!important;--border:rgba(112,194,245,.23)!important;
+ --primary:#43bdf0!important;--accent:#83dcff!important;
+ --success:#55c9f2!important;
+}
+html[data-theme="dark"] body,html:not([data-theme]) body{
+ background:
+  radial-gradient(ellipse at 50% -12%,rgba(63,151,225,.34),transparent 52%),
+  radial-gradient(ellipse at 0% 52%,rgba(31,91,169,.22),transparent 43%),
+  radial-gradient(ellipse at 100% 78%,rgba(75,113,190,.18),transparent 44%),
+  linear-gradient(145deg,#0b1d43 0%,#081632 48%,#101d46 100%)!important;
+ color:#f5f9ff!important;
+}
+html[data-theme="dark"] .youth-globalbar,html:not([data-theme]) .youth-globalbar{
+ background:rgba(8,22,50,.94)!important;
+ border-bottom:1px solid rgba(113,199,249,.3)!important;
+ box-shadow:0 9px 34px rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.04)!important;
+}
+/* Icy silver garland and red/gold/blue bulbs, replacing all green foliage */
+html[data-theme="dark"] .youth-globalbar::before,html:not([data-theme]) .youth-globalbar::before{
+ height:20px!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,#d8eaff 0 31%,transparent 34%) 0 0/105px 23px repeat-x,
+  radial-gradient(ellipse at 50% 0%,#8cb9e9 0 28%,transparent 32%) 52px 4px/105px 23px repeat-x,
+  radial-gradient(circle at 12px 15px,#ffcc54 0 3px,transparent 4px),
+  radial-gradient(circle at 42px 18px,#ed455b 0 4px,transparent 5px),
+  radial-gradient(circle at 72px 13px,#4fc8f5 0 3px,transparent 4px),
+  radial-gradient(circle at 94px 18px,#f7f8ff 0 3px,transparent 4px)!important;
+ background-size:105px 23px,105px 23px,105px 23px,105px 23px,105px 23px,105px 23px!important;
+ border-bottom:2px solid rgba(143,197,239,.9)!important;
+ filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))!important;
+}
+html[data-theme="dark"] .youth-globalbar::after,html:not([data-theme]) .youth-globalbar::after{
+ color:#e6f7ff!important;
+}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .form-card,
+html[data-theme="dark"] .glass,html[data-theme="dark"] .card,
+html[data-theme="dark"] .item,html[data-theme="dark"] .stat,
+html[data-theme="dark"] .welcome,html[data-theme="dark"] .quiz-question-card,
+html[data-theme="dark"] .quiz-review-attempt,html[data-theme="dark"] .quiz-review-question,
+html:not([data-theme]) .panel,html:not([data-theme]) .form-card,
+html:not([data-theme]) .glass,html:not([data-theme]) .card,
+html:not([data-theme]) .item,html:not([data-theme]) .stat,html:not([data-theme]) .welcome{
+ background:linear-gradient(145deg,rgba(19,43,88,.96),rgba(13,31,69,.96))!important;
+ color:#f5f9ff!important;border-color:rgba(103,192,245,.23)!important;
+ box-shadow:0 16px 42px rgba(0,5,25,.28),inset 0 1px rgba(255,255,255,.055)!important;
+}
+html[data-theme="dark"] .item h3,html[data-theme="dark"] .card h3{color:#91dfff!important}
+html[data-theme="dark"] button,html[data-theme="dark"] .btn,html[data-theme="dark"] .button,
+html:not([data-theme]) button,html:not([data-theme]) .btn,html:not([data-theme]) .button{
+ background:linear-gradient(135deg,#168ecb,#55c8f4)!important;
+ color:#061a3b!important;border:1px solid rgba(180,231,255,.38)!important;
+ box-shadow:0 7px 20px rgba(27,153,216,.22)!important;
+}
+html[data-theme="dark"] .youth-global-actions .youth-theme,
+html:not([data-theme]) .youth-global-actions .youth-theme{
+ background:linear-gradient(135deg,#2366a7,#328fce)!important;color:#fff!important;
+}
+html[data-theme="dark"] .youth-global-actions .youth-logout,
+html:not([data-theme]) .youth-global-actions .youth-logout{
+ background:rgba(191,55,78,.2)!important;color:#ffeef1!important;
+ border-color:rgba(239,100,119,.36)!important;
+}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,
+html:not([data-theme]) input,html:not([data-theme]) select,html:not([data-theme]) textarea{
+ background:#0a1c40!important;color:#f5f9ff!important;border-color:rgba(112,194,245,.27)!important;
+}
+html[data-theme="dark"] .youth-dock,html:not([data-theme]) .youth-dock{
+ background:rgba(8,22,50,.95)!important;border-color:rgba(112,194,245,.3)!important;
+ box-shadow:0 16px 44px rgba(0,0,0,.34)!important;
+}
+html[data-theme="dark"] .youth-dock-item,html:not([data-theme]) .youth-dock-item{
+ background:linear-gradient(145deg,rgba(53,165,220,.22),rgba(61,99,175,.3))!important;
+}
+html[data-theme="dark"] .youth-dock-item:hover,html[data-theme="dark"] .youth-dock-item:focus-visible,
+html:not([data-theme]) .youth-dock-item:hover,html:not([data-theme]) .youth-dock-item:focus-visible{
+ background:linear-gradient(145deg,#36b8ed,#286cb5)!important;color:#fff!important;
+}
+html[data-theme="dark"] body::before,html:not([data-theme]) body::before{
+ opacity:.56!important;
+ background-image:
+  radial-gradient(2px 2px at 35px 45px,rgba(255,255,255,.98) 98%,transparent),
+  radial-gradient(2px 2px at 115px 135px,rgba(214,239,255,.95) 98%,transparent),
+  radial-gradient(1.5px 1.5px at 205px 85px,rgba(255,255,255,.95) 98%,transparent),
+  radial-gradient(2px 2px at 285px 185px,rgba(221,241,255,.9) 98%,transparent)!important;
+}
+/* Light theme stays icy and clean, with no green tint */
+html[data-theme="light"]{
+ --ui-primary:#168fc9!important;--ui-primary-hover:#37addf!important;
+ --ui-bg:#edf6ff!important;--ui-surface:#fff!important;--ui-surface2:#e8f3ff!important;
+ --ui-text:#14294f!important;--ui-muted:#566d8d!important;
+ --ui-border:rgba(38,142,198,.2)!important;
+ --bg:#edf6ff!important;--background:#edf6ff!important;--surface:#fff!important;
+ --surface-2:#e8f3ff!important;--card:#fff!important;--text:#14294f!important;
+ --muted:#566d8d!important;--primary:#168fc9!important;--accent:#168fc9!important;
+ --success:#168fc9!important;
+}
+html[data-theme="light"] body{
+ background:radial-gradient(ellipse at 50% 0%,#d9edff 0%,transparent 48%),linear-gradient(145deg,#f4faff,#eaf4ff)!important;
+ color:#14294f!important;
+}
+html[data-theme="light"] .youth-globalbar{
+ background:rgba(244,250,255,.95)!important;border-bottom-color:rgba(38,142,198,.2)!important;
+}
+html[data-theme="light"] .panel,html[data-theme="light"] .form-card,
+html[data-theme="light"] .glass,html[data-theme="light"] .card,
+html[data-theme="light"] .item,html[data-theme="light"] .stat,html[data-theme="light"] .welcome{
+ background:rgba(255,255,255,.96)!important;color:#14294f!important;
+ border-color:rgba(38,142,198,.17)!important;
+ box-shadow:0 14px 36px rgba(35,91,143,.1)!important;
+}
+html[data-theme="light"] button,html[data-theme="light"] .btn,html[data-theme="light"] .button{
+ background:linear-gradient(135deg,#168fc9,#55c8f4)!important;color:#061a3b!important;
+}
+html[data-theme="light"] .youth-global-actions .youth-theme{
+ background:linear-gradient(135deg,#2366a7,#328fce)!important;color:#fff!important;
+}
+@media(prefers-reduced-motion:reduce){html[data-theme="dark"] body::before,html:not([data-theme]) body::before{animation:none!important}}
