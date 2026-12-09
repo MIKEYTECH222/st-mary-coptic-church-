@@ -2088,3 +2088,41 @@ html body > .page-container,html body > .content,html body > form,
 html body > section,html body > .dashboard-content{position:relative!important;z-index:2!important}
 html body > header{z-index:5!important}
 @media(max-width:700px){html body .holiday-scene-motif{font-size:58px!important;opacity:.12!important}html body .holiday-element{opacity:.42!important}}
+
+
+/* Feast-specific upper ornaments and illustrated lower landscapes. */
+html body .holiday-top-scene,html body .holiday-bottom-scene{
+ position:fixed!important;left:0!important;right:0!important;overflow:hidden!important;
+ pointer-events:none!important;z-index:0!important;contain:layout paint!important;
+ color:var(--holiday-accent,#9fc9e8)!important;
+}
+html body .holiday-top-scene{top:66px!important;height:150px!important;opacity:.72!important;mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%)}
+html body .holiday-bottom-scene{bottom:0!important;height:220px!important;opacity:.7!important;mask-image:linear-gradient(to top,#000 0%,#000 75%,transparent 100%)}
+html body .holiday-top-scene svg,html body .holiday-bottom-scene svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
+html body .holiday-top-scene .scene-garland{fill:none!important;stroke:currentColor!important;stroke-width:3!important;opacity:.48!important}
+html body .holiday-top-scene .scene-thread{fill:none!important;stroke:currentColor!important;stroke-width:1.6!important;opacity:.28!important}
+html body .holiday-top-scene .scene-halo,html body .holiday-bottom-scene .scene-halo{fill:var(--holiday-gold,#e3c77c)!important;opacity:.18!important}
+html body .holiday-bottom-scene .scene-ground{fill:var(--holiday-deep,#24466d)!important;stroke:var(--holiday-accent,#9fc9e8)!important;stroke-width:2!important;opacity:.45!important}
+html body .holiday-bottom-scene .scene-ground.near{opacity:.62!important}
+html body .holiday-bottom-scene .scene-ground.far{opacity:.28!important}
+html body .holiday-bottom-scene .scene-water-line,html body .holiday-bottom-scene .scene-horizon{fill:none!important;stroke:var(--holiday-pale,#eef8ff)!important;stroke-width:2.5!important;opacity:.42!important}
+html body .holiday-bottom-scene .scene-tomb,html body .holiday-bottom-scene .scene-temple{fill:var(--holiday-deep,#24466d)!important;stroke:var(--holiday-accent,#9fc9e8)!important;stroke-width:5!important;opacity:.56!important}
+html body .holiday-bottom-scene .scene-cross{fill:var(--holiday-pale,#eef8ff)!important;opacity:.34!important}
+html body .holiday-bottom-scene .scene-flame{fill:var(--holiday-gold,#e3c77c)!important;opacity:.34!important}
+html body .holiday-bottom-scene .scene-cloud{fill:var(--holiday-pale,#eef8ff)!important;opacity:.30!important}
+html body .holiday-bottom-scene .scene-palm{fill:none!important;stroke:var(--holiday-accent,#9fc9e8)!important;stroke-width:11!important;stroke-linecap:round!important;stroke-linejoin:round!important;opacity:.48!important}
+html body .holiday-bottom-scene .scene-flower-stem{fill:none!important;stroke:var(--holiday-accent,#9fc9e8)!important;stroke-width:4!important;opacity:.45!important}
+html body .holiday-bottom-scene .scene-icon{transform-box:fill-box;transform-origin:center;animation:holidaySceneFloat 7s ease-in-out infinite}
+html body .holiday-bottom-scene .scene-icon-1{animation-delay:-1.6s}
+html body .holiday-bottom-scene .scene-icon-2{animation-delay:-3.2s}
+html body .holiday-bottom-scene .scene-icon-3{animation-delay:-4.8s}
+html body .holiday-bottom-scene .scene-icon-4{animation-delay:-6.1s}
+@keyframes holidaySceneFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+html[data-theme="light"] body .holiday-top-scene,html[data-theme="light"] body .holiday-bottom-scene{opacity:.42!important}
+html[data-theme="dark"] body .holiday-top-scene,html[data-theme="dark"] body .holiday-bottom-scene{opacity:.60!important}
+html body[data-holiday-preset="holy_week"] .holiday-bottom-scene,html body[data-holiday-preset="good_friday"] .holiday-bottom-scene{opacity:.82!important;filter:contrast(1.15)!important}
+html[data-theme="light"] body[data-holiday-preset="holy_week"] .holiday-top-scene,html[data-theme="light"] body[data-holiday-preset="good_friday"] .holiday-top-scene{opacity:.26!important}
+html body > main,html body > .wrap,html body > .container,html body > .page-container,html body > .content,html body > form,html body > section,html body > .dashboard-content{position:relative!important;z-index:2!important}
+html body > header{z-index:5!important}
+@media(max-width:700px){html body .holiday-top-scene{top:58px!important;height:115px!important;opacity:.42!important}html body .holiday-bottom-scene{height:160px!important;opacity:.42!important}html body .holiday-top-scene .scene-icon text{font-size:32px!important}}
+@media(prefers-reduced-motion:reduce){html body .holiday-bottom-scene .scene-icon{animation:none!important}}

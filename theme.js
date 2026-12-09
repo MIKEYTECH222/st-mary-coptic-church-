@@ -2,7 +2,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.46';
+ const appVersion='1.0.47';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -104,7 +104,7 @@
   paintAvatar();
  };
  const addBar=()=>{
-  if(!document.querySelector('link[data-christmas-theme]')){const seasonal=document.createElement('link');seasonal.rel='stylesheet';seasonal.href='./theme.css?v=34';seasonal.dataset.christmasTheme='1';document.head.append(seasonal)}
+  if(!document.querySelector('link[data-christmas-theme]')){const seasonal=document.createElement('link');seasonal.rel='stylesheet';seasonal.href='./theme.css?v=35';seasonal.dataset.christmasTheme='1';document.head.append(seasonal)}
   if(!document.body)return;
   if(!document.getElementById('christmas-runtime-style')){const winterStyle=document.createElement('style');winterStyle.id='christmas-runtime-style';winterStyle.textContent="\n/* Christmas final polish: no overhead garland; bright, coherent light theme; real falling crystals. */\nhtml[data-theme=\"dark\"] body .youth-globalbar::before,\nhtml[data-theme=\"dark\"] body .youth-globalbar::after,\nhtml[data-theme=\"light\"] body .youth-globalbar::before,\nhtml[data-theme=\"light\"] body .youth-globalbar::after,\nhtml:not([data-theme]) body .youth-globalbar::before,\nhtml:not([data-theme]) body .youth-globalbar::after,\nhtml body .youth-globalbar::before,\nhtml body .youth-globalbar::after{\n content:none!important;display:none!important;visibility:hidden!important;\n opacity:0!important;background:none!important;border:0!important;\n box-shadow:none!important;filter:none!important;height:0!important;min-height:0!important;\n}\nhtml[data-theme=\"dark\"] body,html:not([data-theme]) body{\n background:\n  radial-gradient(ellipse at 50% -12%,rgba(79,156,229,.32),transparent 53%),\n  radial-gradient(ellipse at 8% 65%,rgba(58,112,191,.12),transparent 42%),\n  linear-gradient(160deg,#102653 0%,#0a1b40 54%,#07132e 100%)!important;\n color:#f5f9ff!important;\n}\nhtml[data-theme=\"light\"]{\n color-scheme:light!important;\n --ui-bg:#edf7ff!important;--ui-surface:#ffffff!important;--ui-surface2:#eaf4ff!important;\n --ui-text:#17345b!important;--ui-muted:#536d8c!important;--ui-primary:#188fc9!important;\n --ui-border:rgba(59,137,190,.2)!important;\n --bg:#edf7ff!important;--background:#edf7ff!important;--surface:#fff!important;\n --surface-2:#eaf4ff!important;--card:#fff!important;--text:#17345b!important;\n --muted:#536d8c!important;--primary:#188fc9!important;--accent:#4eb8e8!important;\n}\nhtml[data-theme=\"light\"] body{\n background:\n  radial-gradient(ellipse at 50% -12%,rgba(255,255,255,.98),transparent 54%),\n  radial-gradient(ellipse at 9% 75%,rgba(168,211,245,.26),transparent 43%),\n  radial-gradient(ellipse at 93% 31%,rgba(194,225,250,.24),transparent 42%),\n  linear-gradient(155deg,#e1f1ff 0%,#f8fcff 52%,#e9f5ff 100%)!important;\n color:#17345b!important;\n}\nhtml[data-theme=\"light\"] .youth-globalbar{\n background:rgba(247,251,255,.96)!important;\n color:#17345b!important;border-bottom:1px solid rgba(74,148,198,.2)!important;\n box-shadow:0 8px 28px rgba(45,102,151,.12)!important;\n}\nhtml[data-theme=\"light\"] .youth-home,\nhtml[data-theme=\"light\"] .youth-account{color:#17345b!important}\nhtml[data-theme=\"light\"] .panel,html[data-theme=\"light\"] .form-card,\nhtml[data-theme=\"light\"] .glass,html[data-theme=\"light\"] .card,\nhtml[data-theme=\"light\"] .item,html[data-theme=\"light\"] .stat,\nhtml[data-theme=\"light\"] .welcome,html[data-theme=\"light\"] .quiz-question-card,\nhtml[data-theme=\"light\"] .quiz-review-attempt,html[data-theme=\"light\"] .quiz-review-question,\nhtml[data-theme=\"light\"] fieldset,html[data-theme=\"light\"] .auth-container,\nhtml[data-theme=\"light\"] .thread,html[data-theme=\"light\"] .metric,\nhtml[data-theme=\"light\"] .check-card,html[data-theme=\"light\"] .prayer,\nhtml[data-theme=\"light\"] .day,html[data-theme=\"light\"] .member{\n background-color:rgba(255,255,255,.96)!important;\n color:#17345b!important;\n border-color:rgba(78,148,196,.2)!important;\n box-shadow:0 13px 34px rgba(43,101,151,.10),inset 0 1px 0 rgba(255,255,255,.95)!important;\n}\nhtml[data-theme=\"light\"] h1,html[data-theme=\"light\"] h2,\nhtml[data-theme=\"light\"] h3,html[data-theme=\"light\"] h4,\nhtml[data-theme=\"light\"] strong,html[data-theme=\"light\"] label,\nhtml[data-theme=\"light\"] td,html[data-theme=\"light\"] th{color:#173b66!important}\nhtml[data-theme=\"light\"] p,html[data-theme=\"light\"] small,\nhtml[data-theme=\"light\"] .muted,html[data-theme=\"light\"] .meta{color:#536d8c!important}\nhtml[data-theme=\"light\"] input,html[data-theme=\"light\"] select,\nhtml[data-theme=\"light\"] textarea{\n background:#f6fbff!important;color:#17345b!important;\n border-color:rgba(74,145,194,.25)!important;\n}\nhtml[data-theme=\"light\"] button,html[data-theme=\"light\"] .btn,\nhtml[data-theme=\"light\"] .button{\n background:linear-gradient(135deg,#168fc9,#55c4ed)!important;\n color:#fff!important;border-color:rgba(255,255,255,.72)!important;\n box-shadow:0 7px 18px rgba(26,137,191,.17)!important;\n}\nhtml[data-theme=\"light\"] .youth-global-actions .youth-theme{\n background:linear-gradient(135deg,#315f96,#489bd0)!important;color:#fff!important;\n}\n/* A thin settled-snow lip on the upper edge of cards in both modes. */\nhtml[data-theme=\"dark\"] .panel,html[data-theme=\"dark\"] .form-card,\nhtml[data-theme=\"dark\"] .glass,html[data-theme=\"dark\"] .card,\nhtml[data-theme=\"dark\"] .item,html[data-theme=\"dark\"] .stat,\nhtml[data-theme=\"dark\"] .welcome,html[data-theme=\"dark\"] .quiz-question-card,\nhtml[data-theme=\"dark\"] .quiz-review-attempt,html[data-theme=\"dark\"] .quiz-review-question{\n background-image:\n  radial-gradient(ellipse 15px 4px at 8% 0%,rgba(255,255,255,.92) 0 53%,transparent 100%),\n  radial-gradient(ellipse 19px 4px at 36% 0%,rgba(222,242,255,.82) 0 53%,transparent 100%),\n  radial-gradient(ellipse 13px 4px at 65% 0%,rgba(255,255,255,.9) 0 53%,transparent 100%),\n  radial-gradient(ellipse 17px 4px at 91% 0%,rgba(222,242,255,.78) 0 53%,transparent 100%)!important;\n background-repeat:no-repeat!important;\n}\nhtml[data-theme=\"light\"] .panel,html[data-theme=\"light\"] .form-card,\nhtml[data-theme=\"light\"] .glass,html[data-theme=\"light\"] .card,\nhtml[data-theme=\"light\"] .item,html[data-theme=\"light\"] .stat,\nhtml[data-theme=\"light\"] .welcome,html[data-theme=\"light\"] .quiz-question-card,\nhtml[data-theme=\"light\"] .quiz-review-attempt,html[data-theme=\"light\"] .quiz-review-question{\n background-image:\n  radial-gradient(ellipse 15px 4px at 8% 0%,#fff 0 53%,transparent 100%),\n  radial-gradient(ellipse 19px 4px at 36% 0%,#dcefff 0 53%,transparent 100%),\n  radial-gradient(ellipse 13px 4px at 65% 0%,#fff 0 53%,transparent 100%),\n  radial-gradient(ellipse 17px 4px at 91% 0%,#dcefff 0 53%,transparent 100%)!important;\n background-repeat:no-repeat!important;\n border-top:1px solid rgba(255,255,255,.95)!important;\n}\n/* Snow and stars fall continuously from the top edge, not static dots. */\n.christmas-snowfall{\n position:fixed!important;inset:0!important;z-index:99969!important;\n display:block!important;overflow:hidden!important;pointer-events:none!important;\n}\n.christmas-snowfall span{\n position:absolute!important;top:-9vh!important;display:block!important;\n padding:0!important;margin:0!important;font-size:0!important;line-height:0!important;\n opacity:.82!important;color:#eaf7ff!important;\n filter:drop-shadow(0 0 7px rgba(146,208,255,.48))!important;\n animation-name:winterCrystalRain!important;animation-timing-function:linear!important;\n animation-iteration-count:infinite!important;will-change:transform!important;\n}\n.christmas-snowfall span svg{\n display:block!important;width:100%!important;height:100%!important;overflow:visible!important;\n}\n.christmas-snowfall span.star{color:#ffe5a5!important;opacity:.92!important;filter:drop-shadow(0 0 8px rgba(255,220,139,.55))!important}\nhtml[data-theme=\"light\"] .christmas-snowfall span{color:#5c9dca!important;opacity:.62!important;filter:drop-shadow(0 0 5px rgba(69,146,197,.32))!important}\nhtml[data-theme=\"light\"] .christmas-snowfall span.star{color:#d39a39!important;opacity:.84!important}\n@keyframes winterCrystalRain{\n 0%{transform:translate3d(0,-12vh,0) rotate(0deg)}\n 50%{transform:translate3d(var(--sway,24px),52vh,0) rotate(180deg)}\n 100%{transform:translate3d(calc(var(--sway,24px)*-.35),116vh,0) rotate(360deg)}\n}\n.christmas-scene{display:block!important;z-index:2!important}\nhtml[data-theme=\"light\"] .christmas-scene{opacity:.62!important}\nhtml[data-theme=\"light\"] .christmas-scene .snowbank{fill:#fff!important}\nhtml[data-theme=\"light\"] .christmas-scene .snowbank-back{fill:#9fc7e8!important;opacity:.55!important}\nhtml[data-theme=\"light\"] .christmas-scene .tree{fill:#416b91!important;stroke:#deefff!important}\nhtml[data-theme=\"light\"] .christmas-scene .deer,\nhtml[data-theme=\"light\"] .christmas-scene .antler{fill:#315b86!important;stroke:#315b86!important}\nhtml[data-theme=\"light\"] .christmas-scene .window{fill:#e7af4f!important}\n@media(max-width:700px){\n .christmas-snowfall span{opacity:.72!important}\n .christmas-scene{height:92px!important}\n}\n@media(prefers-reduced-motion:reduce){\n .christmas-snowfall span{animation:none!important;top:14vh!important;opacity:.5!important}\n}\n";document.head.append(winterStyle)}
   if(!document.getElementById('christmas-runtime-style')){
@@ -301,6 +301,76 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
    }
   `;
  };
+ const holidayScenes={
+  christmas:{land:"snow",line:"#9ed9f6",symbols:["tree","sleigh","reindeer","gifts","bells"]},
+  circumcision:{land:"temple",line:"#d7b36d",symbols:["cross","candles","light","flowers","bells"]},
+  epiphany:{land:"water",line:"#55b9d7",symbols:["water","dove","cross","rays","river"]},
+  cana:{land:"water",line:"#bd80cf",symbols:["jars","grapes","water","flowers","stars"]},
+  annunciation:{land:"garden",line:"#8fc9df",symbols:["dove","lily","wings","rays","flowers"]},
+  jonah_fast:{land:"water",line:"#43a9bd",symbols:["whale","waves","water","scroll","stars"]},
+  great_lent:{land:"hills",line:"#9d83bd",symbols:["cross","candles","olive","curtain","dove"]},
+  lazarus_saturday:{land:"tomb",line:"#9dbb8b",symbols:["tomb","stone","cross","olive","light"]},
+  palm_sunday:{land:"palms",line:"#8ebc83",symbols:["palm","procession","cross","dove","flowers"]},
+  holy_week:{land:"dark",line:"#777777",symbols:["cross","crown","dark_curtain","candles","olive"]},
+  holy_thursday:{land:"temple",line:"#8b7b97",symbols:["chalice","bread","cross","candles","olive"]},
+  good_friday:{land:"dark",line:"#777777",symbols:["cross","crown","dark_curtain","candles","olive"]},
+  holy_saturday:{land:"tomb",line:"#83b9d8",symbols:["tomb","dawn","candles","church","stars"]},
+  resurrection:{land:"sunrise",line:"#91c99a",symbols:["tomb","dawn","lily","dove","flowers"]},
+  thomas_sunday:{land:"temple",line:"#9eb8d8",symbols:["cross","bible","candles","light","flowers"]},
+  ascension:{land:"clouds",line:"#9ec9e8",symbols:["cloud","dove","rays","cross","stars"]},
+  pentecost:{land:"fire",line:"#e28b55",symbols:["flames","dove","rays","light","olive"]},
+  st_mark:{land:"hills",line:"#c49b63",symbols:["lion","gospel","church","scroll","cross"]},
+  apostles:{land:"water",line:"#9eafbd",symbols:["gospel","olive","dove","church","cross"]},
+  st_mary_fast:{land:"garden",line:"#91a9df",symbols:["lily","roses","candles","stars","dove"]},
+  virgin_feast:{land:"garden",line:"#c69bd7",symbols:["lily","roses","candles","church","dove"]},
+  transfiguration:{land:"mountain",line:"#d3bf70",symbols:["mountain","cloud","rays","light","stars"]},
+  nayrouz:{land:"garden",line:"#d98d70",symbols:["roses","cross","lantern","palm","bells"]},
+  cross_feast:{land:"hills",line:"#c48b70",symbols:["cross","candles","roses","rays","church"]},
+  st_george:{land:"hills",line:"#b68d58",symbols:["horse","cross","roses","church","light"]}
+ };
+ const buildHolidaySvg=(holidayId,keys,part)=>{
+  const profile=holidayScenes[holidayId]||holidayScenes.christmas;
+  const picked=profile.symbols.filter(key=>keys.includes(key)&&holidayGlyphs[key]).slice(0,5);
+  const symbols=picked.length?picked:keys.filter(key=>holidayGlyphs[key]).slice(0,5);
+  const positions=part==='top'?[130,420,720,1020,1310]:[210,470,720,970,1230];
+  const sizes=part==='top'?[34,38,46,38,34]:[68,84,104,84,68];
+  const baseY=part==='top'?[82,100,112,100,82]:[157,147,137,147,157];
+  const iconMarkup=symbols.map((key,index)=>{
+   const x=positions[index],y=baseY[index],size=sizes[index];
+   const halo=part==='top'?28:Math.round(size*.72);
+   const opacity=part==='top'?0.075:0.10;
+   return `<g class="scene-icon scene-icon-${index}"><circle cx="${x}" cy="${y-13}" r="${halo}" fill="currentColor" opacity="${opacity}"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${size}" font-family="Apple Color Emoji,Segoe UI Emoji,sans-serif">${holidayGlyphs[key]}</text></g>`;
+  }).join('');
+  let ground='';
+  switch(profile.land){
+   case 'water': ground='<path class="scene-ground far" d="M0 120 Q180 88 360 119 T720 115 T1080 108 T1440 118 V230 H0Z"/><path class="scene-ground near" d="M0 159 Q180 130 360 158 T720 151 T1080 148 T1440 158 V230 H0Z"/><path class="scene-water-line" d="M0 174 Q180 154 360 174 T720 168 T1080 164 T1440 174"/><path class="scene-water-line" d="M0 194 Q180 176 360 194 T720 188 T1080 184 T1440 194"/>';break;
+   case 'mountain': ground='<path class="scene-ground far" d="M0 188 L260 76 440 180 690 40 920 183 1150 80 1440 190 V230 H0Z"/><path class="scene-ground near" d="M0 180 Q210 146 400 184 T800 178 T1200 174 T1440 180 V230 H0Z"/>';break;
+   case 'tomb': ground='<path class="scene-ground far" d="M0 174 Q240 112 460 168 T900 162 T1440 170 V230 H0Z"/><path class="scene-tomb" d="M590 186 V142 A130 130 0 0 1 850 142 V186Z"/><path class="scene-ground near" d="M0 194 Q240 167 480 191 T960 190 T1440 193 V230 H0Z"/>';break;
+   case 'dark': ground='<path class="scene-cross" d="M330 188 V88 H350 V124 H390 V143 H350 V188Z M700 185 V54 H724 V112 H770 V135 H724 V185Z M1060 188 V88 H1080 V124 H1120 V143 H1080 V188Z"/><path class="scene-ground far" d="M0 175 Q220 130 440 174 T880 172 T1320 169 T1440 175 V230 H0Z"/><path class="scene-ground near" d="M0 195 Q220 170 440 194 T880 192 T1320 190 T1440 195 V230 H0Z"/>';break;
+   case 'fire': ground='<path class="scene-ground far" d="M0 185 Q240 135 480 180 T960 176 T1440 184 V230 H0Z"/><path class="scene-flame" d="M500 180 Q455 115 520 55 Q510 108 548 113 Q575 73 560 35 Q640 96 606 180Z M830 180 Q795 120 850 76 Q844 122 878 128 Q904 91 893 58 Q962 111 932 180Z"/><path class="scene-ground near" d="M0 204 Q240 184 480 203 T960 201 T1440 204 V230 H0Z"/>';break;
+   case 'clouds': ground='<path class="scene-cloud" d="M100 144 Q55 136 68 105 Q78 81 106 87 Q118 45 165 55 Q199 61 204 92 Q243 86 250 119 Q260 151 217 154Z M1120 139 Q1070 129 1086 97 Q1098 72 1127 81 Q1140 42 1184 53 Q1220 60 1225 91 Q1261 85 1274 117 Q1287 147 1240 151Z"/><path class="scene-ground far" d="M0 192 Q240 155 480 190 T960 186 T1440 190 V230 H0Z"/>';break;
+   case 'palms': ground='<path class="scene-palm" d="M170 181 V65 M170 68 Q88 10 44 70 Q115 51 166 87 Q90 75 83 130 Q137 101 170 91 Q184 23 254 32 Q218 70 176 88 Q267 74 289 127 Q224 119 174 100"/><path class="scene-palm" d="M1240 181 V60 M1240 65 Q1155 12 1110 70 Q1182 50 1237 85 Q1162 76 1148 130 Q1209 103 1240 92 Q1254 22 1325 33 Q1287 71 1246 89 Q1335 76 1360 128 Q1291 118 1245 100"/><path class="scene-ground near" d="M0 196 Q220 168 440 194 T880 191 T1320 193 T1440 196 V230 H0Z"/>';break;
+   case 'garden': ground='<path class="scene-ground far" d="M0 184 Q250 140 500 180 T1000 176 T1440 183 V230 H0Z"/><path class="scene-flower-stem" d="M190 184 Q180 132 210 104 M1250 184 Q1260 132 1230 104 M420 183 Q405 145 430 127 M1020 183 Q1035 145 1010 127"/><path class="scene-ground near" d="M0 199 Q250 173 500 198 T1000 194 T1440 199 V230 H0Z"/>';break;
+   case 'temple': ground='<path class="scene-temple" d="M520 184 V105 H920 V184 M490 105 L720 42 950 105Z M555 108 V184 M650 108 V184 M790 108 V184 M885 108 V184"/><path class="scene-ground near" d="M0 198 Q240 170 480 196 T960 194 T1440 198 V230 H0Z"/>';break;
+   case 'snow': ground='<path class="scene-ground far" d="M0 166 Q180 117 360 161 T720 154 T1080 151 T1440 164 V230 H0Z"/><path class="scene-ground near" d="M0 191 Q180 155 360 188 T720 181 T1080 178 T1440 190 V230 H0Z"/>';break;
+   default: ground='<path class="scene-ground far" d="M0 184 Q220 136 440 179 T880 174 T1320 178 T1440 184 V230 H0Z"/><path class="scene-ground near" d="M0 201 Q220 173 440 199 T880 194 T1320 196 T1440 201 V230 H0Z"/>';
+  }
+  const ornaments=part==='top'
+   ?'<path class="scene-garland" d="M0 18 Q180 112 360 46 T720 42 T1080 46 T1440 18"/><path class="scene-thread" d="M130 0V50 M420 0V70 M720 0V70 M1020 0V70 M1310 0V50"/>'
+   :'<path class="scene-horizon" d="M0 190 Q240 158 480 186 T960 181 T1440 190"/>';
+  const sun=part==='top'?'<circle class="scene-halo" cx="720" cy="54" r="33"/>':'<circle class="scene-halo" cx="720" cy="66" r="55"/>';
+  return `<svg viewBox="0 0 1440 ${part==='top'?145:230}" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${sun}${ornaments}${ground}${iconMarkup}</svg>`;
+ };
+ const buildHolidayScene=(holidayId,keys)=>{
+  document.querySelector('.holiday-top-scene')?.remove();
+  document.querySelector('.holiday-bottom-scene')?.remove();
+  const top=document.createElement('div');top.className='holiday-top-scene';top.setAttribute('aria-hidden','true');
+  top.innerHTML=buildHolidaySvg(holidayId,keys,'top');document.body.append(top);
+  if(holidayId!=='christmas'){
+   const bottom=document.createElement('div');bottom.className='holiday-bottom-scene';bottom.setAttribute('aria-hidden','true');
+   bottom.innerHTML=buildHolidaySvg(holidayId,keys,'bottom');document.body.append(bottom);
+  }
+ };
  const inHolidayPeriod=(cfg,today)=>((!cfg.starts_on||today>=cfg.starts_on)&&(!cfg.ends_on||today<=cfg.ends_on));
  const allowedHolidayAudience=async(cfg,holidayId,uid,supabase)=>{
   if(cfg.audience_scope==='self')return uid===SUPER_ADMIN_ID;
@@ -320,51 +390,26 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
   document.body.dataset.holidayElements=keys.join(' ');
   document.body.dataset.holidayPalette=holidayId||'none';
   applyHolidayPalette(holidayId);
-  const layer=document.createElement('div');
-  layer.className='holiday-elements-layer';layer.setAttribute('aria-hidden','true');
+  buildHolidayScene(holidayId,keys);
+  const layer=document.createElement('div');layer.className='holiday-elements-layer';layer.setAttribute('aria-hidden','true');
   layer.style.setProperty('z-index','0','important');
   const fallingKeys=holidayId==='christmas'?keys.filter(key=>!['tree','sleigh','reindeer','stars','crystals','snow'].includes(key)):keys;
   if(fallingKeys.length){
-   const count=Math.min(30,Math.max(16,fallingKeys.length*3));
+   const count=Math.min(26,Math.max(12,fallingKeys.length*2));
    for(let n=0;n<count;n++){
     const key=fallingKeys[n%fallingKeys.length],item=document.createElement('span');
     item.className='holiday-element';item.dataset.element=key;item.textContent=holidayGlyphs[key];
-    item.style.left=((n*41+7)%96)+'%';
-    item.style.animationDuration=(19+(n%9)*2.1)+'s';
-    item.style.animationDelay='-'+((n*2.9)%24)+'s';
-    item.style.setProperty('--holiday-sway',(((n%7)-3)*13)+'px');
-    item.style.fontSize=(18+(n%5)*5)+'px';
-    item.style.opacity=(.34+(n%4)*.08).toFixed(2);
-    layer.append(item);
+    item.style.left=((n*41+7)%96)+'%';item.style.animationDuration=(19+(n%9)*2.1)+'s';
+    item.style.animationDelay='-'+((n*2.9)%24)+'s';item.style.setProperty('--holiday-sway',(((n%7)-3)*13)+'px');
+    item.style.fontSize=(18+(n%5)*5)+'px';item.style.opacity=(.28+(n%4)*.07).toFixed(2);layer.append(item);
    }
   }
   document.body.append(layer);
-  if(holidayId!=='christmas'&&keys.length){
-   const backdrop=document.createElement('div');
-   backdrop.className='holiday-backdrop';backdrop.setAttribute('aria-hidden','true');
-   backdrop.style.setProperty('z-index','0','important');
-   const positions=[4,25,70,90,47];
-   keys.slice(0,5).forEach((key,index)=>{
-    const motif=document.createElement('span');
-    motif.className='holiday-scene-motif';motif.dataset.element=key;
-    motif.textContent=holidayGlyphs[key];motif.style.left=positions[index]+'%';
-    motif.style.animationDelay=(-index*1.7)+'s';
-    motif.style.fontSize=(64+(index%3)*22)+'px';
-    backdrop.append(motif);
-   });
-   document.body.append(backdrop);
-  }
-  const scene=document.querySelector('.christmas-scene');
-  const snow=document.querySelector('.christmas-snowfall');
-  if(scene){
-   scene.style.setProperty('z-index','0','important');
-   scene.style.setProperty('display',holidayId==='christmas'&&(keys.includes('tree')||keys.includes('sleigh')||keys.includes('reindeer'))?'block':'none','important');
-  }
-  if(snow){
-   snow.style.setProperty('z-index','0','important');
-   snow.style.setProperty('display',holidayId==='christmas'&&(keys.includes('snow')||keys.includes('crystals')||keys.includes('stars'))?'block':'none','important');
-  }
+  const scene=document.querySelector('.christmas-scene'),snow=document.querySelector('.christmas-snowfall');
+  if(scene){scene.style.setProperty('z-index','0','important');scene.style.setProperty('display',holidayId==='christmas'&&(keys.includes('tree')||keys.includes('sleigh')||keys.includes('reindeer'))?'block':'none','important')}
+  if(snow){snow.style.setProperty('z-index','0','important');snow.style.setProperty('display',holidayId==='christmas'&&(keys.includes('snow')||keys.includes('crystals')||keys.includes('stars'))?'block':'none','important')}
  };
+ window.previewChurchHoliday=(holidayId,config)=>{document.body.dataset.seasonalEffect=holidayId;renderHolidayLayer(holidayId,config||{elements:{}});};
  const syncSeasonalAppearance=async()=>{
   try{
    const {supabase}=await import('./supabase.js');
@@ -393,7 +438,7 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
    }
    if(!active.length){
     document.body.dataset.seasonalEffect='none';document.body.dataset.holidayPreset='none';applyHolidayPalette(null);
-    document.body.dataset.holidayElements='';document.querySelector('.holiday-elements-layer')?.remove();document.querySelector('.holiday-backdrop')?.remove();applyHolidayPalette(null);
+    document.body.dataset.holidayElements='';document.querySelector('.holiday-elements-layer')?.remove();document.querySelector('.holiday-backdrop')?.remove();document.querySelector('.holiday-top-scene')?.remove();document.querySelector('.holiday-bottom-scene')?.remove();applyHolidayPalette(null);
     document.querySelector('.christmas-scene')?.style.setProperty('display','none','important');
     document.querySelector('.christmas-snowfall')?.style.setProperty('display','none','important');
     return;
