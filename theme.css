@@ -1349,3 +1349,141 @@ html[data-theme="light"] fieldset,html[data-theme="light"] .auth-container{
  .christmas-snowfall span:nth-child(even){display:none!important}
  .panel,.form-card,.glass,.card,.item,.stat,.welcome{background-size:100% 12px!important}
 }
+
+
+
+/* Christmas final polish: no overhead garland; bright, coherent light theme; real falling crystals. */
+.youth-globalbar::before,.youth-globalbar::after{
+ display:none!important;content:none!important;background:none!important;
+}
+html[data-theme="dark"] body,html:not([data-theme]) body{
+ background:
+  radial-gradient(ellipse at 50% -12%,rgba(79,156,229,.32),transparent 53%),
+  radial-gradient(ellipse at 8% 65%,rgba(58,112,191,.12),transparent 42%),
+  linear-gradient(160deg,#102653 0%,#0a1b40 54%,#07132e 100%)!important;
+ color:#f5f9ff!important;
+}
+html[data-theme="light"]{
+ color-scheme:light!important;
+ --ui-bg:#edf7ff!important;--ui-surface:#ffffff!important;--ui-surface2:#eaf4ff!important;
+ --ui-text:#17345b!important;--ui-muted:#536d8c!important;--ui-primary:#188fc9!important;
+ --ui-border:rgba(59,137,190,.2)!important;
+ --bg:#edf7ff!important;--background:#edf7ff!important;--surface:#fff!important;
+ --surface-2:#eaf4ff!important;--card:#fff!important;--text:#17345b!important;
+ --muted:#536d8c!important;--primary:#188fc9!important;--accent:#4eb8e8!important;
+}
+html[data-theme="light"] body{
+ background:
+  radial-gradient(ellipse at 50% -12%,rgba(255,255,255,.98),transparent 54%),
+  radial-gradient(ellipse at 9% 75%,rgba(168,211,245,.26),transparent 43%),
+  radial-gradient(ellipse at 93% 31%,rgba(194,225,250,.24),transparent 42%),
+  linear-gradient(155deg,#e1f1ff 0%,#f8fcff 52%,#e9f5ff 100%)!important;
+ color:#17345b!important;
+}
+html[data-theme="light"] .youth-globalbar{
+ background:rgba(247,251,255,.96)!important;
+ color:#17345b!important;border-bottom:1px solid rgba(74,148,198,.2)!important;
+ box-shadow:0 8px 28px rgba(45,102,151,.12)!important;
+}
+html[data-theme="light"] .youth-home,
+html[data-theme="light"] .youth-account{color:#17345b!important}
+html[data-theme="light"] .panel,html[data-theme="light"] .form-card,
+html[data-theme="light"] .glass,html[data-theme="light"] .card,
+html[data-theme="light"] .item,html[data-theme="light"] .stat,
+html[data-theme="light"] .welcome,html[data-theme="light"] .quiz-question-card,
+html[data-theme="light"] .quiz-review-attempt,html[data-theme="light"] .quiz-review-question,
+html[data-theme="light"] fieldset,html[data-theme="light"] .auth-container,
+html[data-theme="light"] .thread,html[data-theme="light"] .metric,
+html[data-theme="light"] .check-card,html[data-theme="light"] .prayer,
+html[data-theme="light"] .day,html[data-theme="light"] .member{
+ background-color:rgba(255,255,255,.96)!important;
+ color:#17345b!important;
+ border-color:rgba(78,148,196,.2)!important;
+ box-shadow:0 13px 34px rgba(43,101,151,.10),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+html[data-theme="light"] h1,html[data-theme="light"] h2,
+html[data-theme="light"] h3,html[data-theme="light"] h4,
+html[data-theme="light"] strong,html[data-theme="light"] label,
+html[data-theme="light"] td,html[data-theme="light"] th{color:#173b66!important}
+html[data-theme="light"] p,html[data-theme="light"] small,
+html[data-theme="light"] .muted,html[data-theme="light"] .meta{color:#536d8c!important}
+html[data-theme="light"] input,html[data-theme="light"] select,
+html[data-theme="light"] textarea{
+ background:#f6fbff!important;color:#17345b!important;
+ border-color:rgba(74,145,194,.25)!important;
+}
+html[data-theme="light"] button,html[data-theme="light"] .btn,
+html[data-theme="light"] .button{
+ background:linear-gradient(135deg,#168fc9,#55c4ed)!important;
+ color:#fff!important;border-color:rgba(255,255,255,.72)!important;
+ box-shadow:0 7px 18px rgba(26,137,191,.17)!important;
+}
+html[data-theme="light"] .youth-global-actions .youth-theme{
+ background:linear-gradient(135deg,#315f96,#489bd0)!important;color:#fff!important;
+}
+/* A thin settled-snow lip on the upper edge of cards in both modes. */
+html[data-theme="dark"] .panel,html[data-theme="dark"] .form-card,
+html[data-theme="dark"] .glass,html[data-theme="dark"] .card,
+html[data-theme="dark"] .item,html[data-theme="dark"] .stat,
+html[data-theme="dark"] .welcome,html[data-theme="dark"] .quiz-question-card,
+html[data-theme="dark"] .quiz-review-attempt,html[data-theme="dark"] .quiz-review-question{
+ background-image:
+  radial-gradient(ellipse 15px 4px at 8% 0%,rgba(255,255,255,.92) 0 53%,transparent 100%),
+  radial-gradient(ellipse 19px 4px at 36% 0%,rgba(222,242,255,.82) 0 53%,transparent 100%),
+  radial-gradient(ellipse 13px 4px at 65% 0%,rgba(255,255,255,.9) 0 53%,transparent 100%),
+  radial-gradient(ellipse 17px 4px at 91% 0%,rgba(222,242,255,.78) 0 53%,transparent 100%)!important;
+ background-repeat:no-repeat!important;
+}
+html[data-theme="light"] .panel,html[data-theme="light"] .form-card,
+html[data-theme="light"] .glass,html[data-theme="light"] .card,
+html[data-theme="light"] .item,html[data-theme="light"] .stat,
+html[data-theme="light"] .welcome,html[data-theme="light"] .quiz-question-card,
+html[data-theme="light"] .quiz-review-attempt,html[data-theme="light"] .quiz-review-question{
+ background-image:
+  radial-gradient(ellipse 15px 4px at 8% 0%,#fff 0 53%,transparent 100%),
+  radial-gradient(ellipse 19px 4px at 36% 0%,#dcefff 0 53%,transparent 100%),
+  radial-gradient(ellipse 13px 4px at 65% 0%,#fff 0 53%,transparent 100%),
+  radial-gradient(ellipse 17px 4px at 91% 0%,#dcefff 0 53%,transparent 100%)!important;
+ background-repeat:no-repeat!important;
+ border-top:1px solid rgba(255,255,255,.95)!important;
+}
+/* Snow and stars fall continuously from the top edge, not static dots. */
+.christmas-snowfall{
+ position:fixed!important;inset:0!important;z-index:99969!important;
+ display:block!important;overflow:hidden!important;pointer-events:none!important;
+}
+.christmas-snowfall span{
+ position:absolute!important;top:-9vh!important;display:block!important;
+ padding:0!important;margin:0!important;font-size:0!important;line-height:0!important;
+ opacity:.82!important;color:#eaf7ff!important;
+ filter:drop-shadow(0 0 7px rgba(146,208,255,.48))!important;
+ animation-name:winterCrystalRain!important;animation-timing-function:linear!important;
+ animation-iteration-count:infinite!important;will-change:transform!important;
+}
+.christmas-snowfall span svg{
+ display:block!important;width:100%!important;height:100%!important;overflow:visible!important;
+}
+.christmas-snowfall span.star{color:#ffe5a5!important;opacity:.92!important;filter:drop-shadow(0 0 8px rgba(255,220,139,.55))!important}
+html[data-theme="light"] .christmas-snowfall span{color:#5c9dca!important;opacity:.62!important;filter:drop-shadow(0 0 5px rgba(69,146,197,.32))!important}
+html[data-theme="light"] .christmas-snowfall span.star{color:#d39a39!important;opacity:.84!important}
+@keyframes winterCrystalRain{
+ 0%{transform:translate3d(0,-12vh,0) rotate(0deg)}
+ 50%{transform:translate3d(var(--sway,24px),52vh,0) rotate(180deg)}
+ 100%{transform:translate3d(calc(var(--sway,24px)*-.35),116vh,0) rotate(360deg)}
+}
+.christmas-scene{display:block!important;z-index:2!important}
+html[data-theme="light"] .christmas-scene{opacity:.62!important}
+html[data-theme="light"] .christmas-scene .snowbank{fill:#fff!important}
+html[data-theme="light"] .christmas-scene .snowbank-back{fill:#9fc7e8!important;opacity:.55!important}
+html[data-theme="light"] .christmas-scene .tree{fill:#416b91!important;stroke:#deefff!important}
+html[data-theme="light"] .christmas-scene .deer,
+html[data-theme="light"] .christmas-scene .antler{fill:#315b86!important;stroke:#315b86!important}
+html[data-theme="light"] .christmas-scene .window{fill:#e7af4f!important}
+@media(max-width:700px){
+ .christmas-snowfall span{opacity:.72!important}
+ .christmas-scene{height:92px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .christmas-snowfall span{animation:none!important;top:14vh!important;opacity:.5!important}
+}
+
