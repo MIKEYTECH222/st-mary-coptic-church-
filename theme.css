@@ -2253,3 +2253,17 @@ html body .youth-dock-panel{z-index:21!important}
 @media(prefers-reduced-motion:reduce){
  html body .holiday-bottom-scene .scene-icon{animation:none!important}
 }
+
+
+/* Version 1.0.51 — keep the saved feast palette and layer the lower illustration above cards. */
+html body .holiday-bottom-scene{
+ z-index:3!important;
+ pointer-events:none!important;
+}
+html body .holiday-top-scene{z-index:0!important;pointer-events:none!important}
+html body > main,html body > .page-shell,html body > .page-container,
+html body > .dashboard-content,html body > .container,html body > .wrap,
+html body > .content,html body > form,html body > section,
+html body > header,html body > nav{position:relative!important;z-index:2!important}
+html body .youth-dock{z-index:20!important}
+html body .youth-dock-panel{z-index:21!important}
