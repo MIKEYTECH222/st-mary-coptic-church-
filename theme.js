@@ -2,7 +2,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.28';
+ const appVersion='1.0.29';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -103,8 +103,10 @@
   paintAvatar();
  };
  const addBar=()=>{
-  if(!document.querySelector('link[data-christmas-theme]')){const seasonal=document.createElement('link');seasonal.rel='stylesheet';seasonal.href='./theme.css?v=22';seasonal.dataset.christmasTheme='1';document.head.append(seasonal)}
+  if(!document.querySelector('link[data-christmas-theme]')){const seasonal=document.createElement('link');seasonal.rel='stylesheet';seasonal.href='./theme.css?v=23';seasonal.dataset.christmasTheme='1';document.head.append(seasonal)}
   if(!document.body)return;
+  if(!$('.christmas-snowfall')){const snow=document.createElement('div');snow.className='christmas-snowfall';snow.setAttribute('aria-hidden','true');snow.innerHTML='<span class="flake">❄</span><span class="star">✧</span><span class="flake">❄</span><span class="star">✦</span><span class="flake">❄</span><span class="star">✧</span><span class="flake">❄</span><span class="star">✦</span><span class="flake">❄</span><span class="star">✧</span><span class="star">✦</span><span class="flake">❄</span>';document.body.append(snow)}
+  if(!$('.christmas-scene')){const scene=document.createElement('div');scene.className='christmas-scene';scene.setAttribute('aria-hidden','true');scene.innerHTML='<svg viewBox="0 0 1440 170" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path class="snowbank-back" d="M0 115 Q120 74 245 112 T500 105 T760 110 T1040 95 T1440 110 V170 H0Z"/><path class="snowbank" d="M0 142 Q150 108 300 137 T600 132 T900 140 T1180 126 T1440 138 V170 H0Z"/><g class="tree"><path d="M86 145 L108 82 L130 145Z M92 125 L108 65 L124 125Z M99 102 L108 47 L117 102Z M196 150 L216 94 L236 150Z M201 130 L216 77 L231 130Z M1250 146 L1274 75 L1298 146Z M1257 122 L1274 57 L1291 122Z M1330 151 L1354 99 L1378 151Z M1336 132 L1354 82 L1372 132Z"/></g><path d="M0 151 Q210 120 420 147 T840 145 T1240 141 T1440 148" fill="none" stroke="#d6edff" stroke-width="2" opacity=".72"/><g class="deer"><ellipse cx="1057" cy="108" rx="32" ry="16"/><path d="M1077 105 Q1088 82 1097 70 L1111 65 L1119 72 L1108 81 Q1099 91 1098 111Z"/><ellipse cx="1111" cy="69" rx="10" ry="8"/><path d="M1080 119 L1074 151 M1092 119 L1097 151 M1038 118 L1033 151 M1050 119 L1052 151 M1026 102 Q1015 91 1010 100" fill="none" stroke-width="4"/><circle cx="1114" cy="68" r="1.8" fill="#14345f" stroke="none"/></g><g class="antler"><path d="M1110 61 Q1103 49 1107 38 M1107 47 L1098 39 M1107 43 L1116 34 M1117 62 Q1124 49 1120 39 M1121 48 L1131 41 M1120 43 L1113 32"/></g><path class="starshine" d="M1150 28 l3 8 8 3-8 3-3 8-3-8-8-3 8-3z M330 54 l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><g fill="#fff" opacity=".86"><circle cx="170" cy="43" r="2"/><circle cx="450" cy="76" r="2.5"/><circle cx="745" cy="35" r="2"/><circle cx="940" cy="57" r="2.3"/><circle cx="1240" cy="45" r="2"/></g><g><path d="M510 146 v-24 l23-20 23 20 v24z" fill="#183867" stroke="#dceeff" stroke-width="2"/><path class="window" d="M521 127 h9 v11 h-9z M537 127 h9 v11 h-9z"/></g></svg>';document.body.append(scene)}
   let bar=$('.youth-globalbar');
   if(!bar){
    bar=document.createElement('div');bar.className='youth-globalbar';
