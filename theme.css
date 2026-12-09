@@ -2168,3 +2168,9 @@ html body .youth-dock-panel{
 @media(prefers-reduced-motion:reduce){
  html body .youth-dock{transition:none!important}
 }
+
+/* Version 1.0.49: animated feast ornaments float above all page content without blocking controls. */
+html body .holiday-elements-layer{position:fixed!important;inset:0!important;z-index:9998!important;pointer-events:none!important;overflow:hidden!important;isolation:isolate!important}
+html body .holiday-element{z-index:9999!important;pointer-events:none!important;filter:drop-shadow(0 2px 8px rgba(0,0,0,.38)) drop-shadow(0 0 13px currentColor)!important;opacity:.86!important}
+html body .holiday-top-scene,html body .holiday-bottom-scene{z-index:9997!important;pointer-events:none!important}
+html body .holiday-top-scene .scene-icon,html body .holiday-bottom-scene .scene-icon{filter:drop-shadow(0 2px 7px rgba(0,0,0,.42))!important}

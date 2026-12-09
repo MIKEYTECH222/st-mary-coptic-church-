@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102653"><title>مواسم وأعياد الكنيسة | إعدادات الزينة</title>
-<link rel="stylesheet" href="./theme.css?v=35">
+<link rel="stylesheet" href="./theme.css?v=37">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:Arial,Tahoma,sans-serif;background:#081832;color:#f5f9ff}
@@ -36,6 +36,7 @@ select,input[type=date],input[type=search]{width:100%;min-height:46px;padding:10
 #selectedCount{font-size:13px;color:#b2d8ef}
 .tip{font-size:13px;color:#a9c4de}
 @media(max-width:620px){header{padding:13px}main{margin-top:17px}.panel{padding:17px}.form-grid{grid-template-columns:1fr}.people-toolbar{grid-template-columns:1fr}}
+.palette-color{width:100%;height:48px;padding:4px;border:1px solid rgba(151,198,230,.3);border-radius:12px;background:rgba(8,25,55,.9);cursor:pointer}
 </style>
 </head>
 <body class="admin-dashboard">
@@ -53,11 +54,19 @@ select,input[type=date],input[type=search]{width:100%;min-height:46px;padding:10
 <div class="field"><label class="toggle-row"><input type="checkbox" id="enabled"><span class="toggle-label">تفعيل هذا العيد وعرض تشكيلاته</span></label><p class="hint">تقدر تجهز العيد وتسيبه متوقفًا لحد موعده.</p></div>
 </div>
 <hr style="border:0;border-top:1px solid rgba(151,198,230,.18);margin:20px 0">
-<h2>2. عناصر الشكل</h2>
+<h2>2. ألوان المناسبة</h2>
+<div class="form-grid"><div class="field"><label for="paletteMode">طريقة اختيار الألوان</label><select id="paletteMode"><option value="auto">ألوان تلقائية مناسبة للعيد</option><option value="custom">ألوان مخصصة من اختياري</option></select><p class="hint">التلقائي يختار لوحة مناسبة للمناسبة، والمخصص يتيح لك اختيار ألوانها بنفسك.</p></div></div>
+<div id="customPaletteFields" class="form-grid" hidden style="margin-top:14px">
+<div class="field"><label for="paletteDeep">لون الخلفية الداكنة</label><input id="paletteDeep" type="color" value="#163b70" class="palette-color"></div>
+<div class="field"><label for="paletteLight">لون الخلفية الفاتحة</label><input id="paletteLight" type="color" value="#edf7ff" class="palette-color"></div>
+<div class="field"><label for="paletteAccent">اللون الأساسي والزينة</label><input id="paletteAccent" type="color" value="#6bc5ef" class="palette-color"></div>
+<div class="field"><label for="paletteGold">لون التفاصيل الذهبية</label><input id="paletteGold" type="color" value="#f2c66d" class="palette-color"></div></div>
+<p class="hint">اختيار الألوان مستقل لكل عيد، ويتحفظ مع إعداداته. الوضع الفاتح والداكن يستخدمان درجات الخلفية المناسبة.</p>
+<hr style="border:0;border-top:1px solid rgba(151,198,230,.18);margin:20px 0"><h2>3. عناصر الشكل</h2>
 <p class="hint">كل عنصر له اختيار مستقل. شيل العلامة من أي عنصر مش عايزه يظهر في المناسبة دي.</p>
 <div id="elementGroups"></div>
 <hr style="border:0;border-top:1px solid rgba(151,198,230,.18);margin:20px 0">
-<h2>3. مين يشوف الشكل؟</h2>
+<h2>4. مين يشوف الشكل؟</h2>
 <div class="scope-box">
 <div class="field"><label for="audienceScope">نطاق الظهور</label><select id="audienceScope">
 <option value="all">كل الناس — كل حسابات الموقع</option>
@@ -71,7 +80,7 @@ select,input[type=date],input[type=search]{width:100%;min-height:46px;padding:10
 </div>
 </div>
 <hr style="border:0;border-top:1px solid rgba(151,198,230,.18);margin:20px 0">
-<h2>4. فترة الظهور</h2>
+<h2>5. فترة الظهور</h2>
 <div class="form-grid">
 <div class="field"><label for="startsOn">تاريخ بداية الظهور</label><input id="startsOn" type="date"><p class="hint">اتركه فارغًا ليبدأ فورًا.</p></div>
 <div class="field"><label for="endsOn">تاريخ نهاية الظهور</label><input id="endsOn" type="date"><p class="hint">آخر يوم مشمول في الفترة.</p></div>
@@ -97,7 +106,7 @@ function localDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getM
 function defaultConfig(id){
  const holiday=holidayById[id];
  const elements={};holiday.items.forEach(k=>elements[k]=true);
- return {enabled:false,starts_on:null,ends_on:null,elements,audience_scope:"all",audience_user_ids:[],updated_at:null};
+ return {enabled:false,starts_on:null,ends_on:null,elements,audience_scope:"all",audience_user_ids:[],palette_mode:"auto",custom_palette:{deep:"#163b70",light:"#edf7ff",accent:"#6bc5ef",gold:"#f2c66d"},updated_at:null};
 }
 function ensureConfig(id){
  if(!savedConfigs[id]){
@@ -113,6 +122,8 @@ function ensureConfig(id){
  c.elements={...d.elements,...(c.elements||{})};
  c.audience_scope=c.audience_scope||"all";
  c.audience_user_ids=Array.isArray(c.audience_user_ids)?c.audience_user_ids:[];
+ c.palette_mode=c.palette_mode==="custom"?"custom":"auto";
+ c.custom_palette={...d.custom_palette,...(c.custom_palette||{})};
  return c;
 }
 function renderHolidayOptions(){
@@ -127,6 +138,8 @@ function captureCurrent(){
  c.ends_on=$("endsOn").value||null;
  c.audience_scope=$("audienceScope").value;
  c.audience_user_ids=[...selectedPeople];
+ c.palette_mode=$("paletteMode").value;
+ c.custom_palette={deep:$("paletteDeep").value,light:$("paletteLight").value,accent:$("paletteAccent").value,gold:$("paletteGold").value};
  c.elements={};
  $("elementGroups").querySelectorAll("input[data-element]:checked").forEach(x=>c.elements[x.dataset.element]=true);
  $("elementGroups").querySelectorAll("input[data-element]:not(:checked)").forEach(x=>c.elements[x.dataset.element]=false);
@@ -174,7 +187,11 @@ function fillCurrent(){
  $("endsOn").value=c.ends_on||"";
  $("audienceScope").value=c.audience_scope||"all";
  $("peoplePicker").hidden=$("audienceScope").value!=="selected";
- selectedPeople=new Set(c.audience_user_ids||[]);renderComponents(c);renderPeople();
+ selectedPeople=new Set(c.audience_user_ids||[]);
+ $("paletteMode").value=c.palette_mode||"auto";
+ $("paletteDeep").value=c.custom_palette?.deep||"#163b70";$("paletteLight").value=c.custom_palette?.light||"#edf7ff";$("paletteAccent").value=c.custom_palette?.accent||"#6bc5ef";$("paletteGold").value=c.custom_palette?.gold||"#f2c66d";
+ $("customPaletteFields").hidden=$("paletteMode").value!=="custom";
+ renderComponents(c);renderPeople();
  paintStatus();
 }
 function dateActive(c){const t=localDate();return (!c.starts_on||t>=c.starts_on)&&(!c.ends_on||t<=c.ends_on)}
@@ -197,7 +214,7 @@ function validateConfig(c){
 }
 function showPreview(c){
  if(typeof window.previewChurchHoliday==="function"){
-  window.previewChurchHoliday(currentId,{elements:c.elements});
+  window.previewChurchHoliday(currentId,c);
   say("دي معاينة المشهد العلوي والسفلي وألوان العيد قبل الحفظ.",true);
   return;
  }
@@ -239,6 +256,7 @@ $("peopleSearch").addEventListener("input",renderPeople);
 $("peopleList").addEventListener("change",syncVisiblePeople);
 $("enabled").addEventListener("change",paintStatus);
 $("startsOn").addEventListener("change",paintStatus);$("endsOn").addEventListener("change",paintStatus);
+$("paletteMode").addEventListener("change",()=>{$("customPaletteFields").hidden=$("paletteMode").value!=="custom"});
 $("settingsForm").addEventListener("submit",async event=>{
  event.preventDefault();if(!currentUser)return;
  const c=captureCurrent(),problem=validateConfig(c);if(problem){say(problem);return}
