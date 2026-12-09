@@ -85,6 +85,6 @@ window.addEventListener("online",()=>{setTimeout(syncPending,1200);});
 
 $("save").onclick=saveDaily;
 window.addEventListener('online',syncPending);$("saveProfile").onclick=saveSpiritProfile;$("prev").onclick=()=>{selected=new Date(selected.getFullYear(),selected.getMonth()-1,1);loadMonth()};$("next").onclick=()=>{selected=new Date(selected.getFullYear(),selected.getMonth()+1,1);loadMonth()};$("reload").onclick=()=>{loadMonth();loadFasts();reminders()};await init();if(navigator.onLine)await syncPending();
-</script><script src="./install.js"></script>  <script src="./theme.js?v=24"></script>
+</script><script src="./install.js"></script>  <script src="./theme.js?v=25"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
 </body></html>
