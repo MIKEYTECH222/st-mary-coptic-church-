@@ -95,7 +95,7 @@
   document.addEventListener('click',event=>{if(!panel.contains(event.target)&&!customize.contains(event.target))panel.hidden=true});
   dock.append(customize);document.body.append(dock,panel);render();
   let pointerAtBottom=false;
-  const pageIsAtBottom=()=>window.scrollY+window.innerHeight>=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)-110;
+  const pageIsAtBottom=()=>window.scrollY>120&&window.scrollY+window.innerHeight>=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)-110;
   const syncDockVisibility=()=>dock.classList.toggle('is-visible',pointerAtBottom||pageIsAtBottom()||dock.contains(document.activeElement));
   window.addEventListener('pointermove',event=>{
    pointerAtBottom=event.pointerType!=='touch'&&event.clientY>=window.innerHeight-34;
