@@ -2,7 +2,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.51';
+ const appVersion='1.0.52';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -353,7 +353,7 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
   const positions=part==='top'?[130,420,720,1020,1310]:[210,470,720,970,1230];
   const sizes=part==='top'?[34,38,46,38,34]:[68,84,104,84,68];
   const baseY=part==='top'?[82,100,112,100,82]:[157,147,137,147,157];
-  const iconMarkup=symbols.map((key,index)=>{
+  const iconMarkup=part==='bottom'?'':symbols.map((key,index)=>{
    const x=positions[index],y=baseY[index],size=sizes[index];
    const halo=part==='top'?28:Math.round(size*.72);
    const opacity=part==='top'?0.075:0.10;
