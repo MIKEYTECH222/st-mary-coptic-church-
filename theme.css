@@ -2174,3 +2174,82 @@ html body .holiday-elements-layer{position:fixed!important;inset:0!important;z-i
 html body .holiday-element{z-index:9999!important;pointer-events:none!important;filter:drop-shadow(0 2px 8px rgba(0,0,0,.38)) drop-shadow(0 0 13px currentColor)!important;opacity:.86!important}
 html body .holiday-top-scene,html body .holiday-bottom-scene{z-index:9997!important;pointer-events:none!important}
 html body .holiday-top-scene .scene-icon,html body .holiday-bottom-scene .scene-icon{filter:drop-shadow(0 2px 7px rgba(0,0,0,.42))!important}
+
+
+/* Version 1.0.50 — calm seasonal backdrop with gentle movement only near the bottom. */
+html body{
+ background-attachment:fixed!important;
+}
+html body .holiday-elements-layer{
+ display:none!important;
+}
+html body .holiday-top-scene{
+ position:fixed!important;inset:0!important;
+ top:0!important;left:0!important;right:0!important;bottom:0!important;
+ width:100%!important;height:100vh!important;min-height:100vh!important;
+ margin:0!important;padding:0!important;
+ z-index:0!important;pointer-events:none!important;overflow:hidden!important;
+ opacity:1!important;contain:strict!important;
+}
+html body .holiday-top-scene::before{
+ content:""!important;position:absolute!important;inset:0!important;
+ background:
+ radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--holiday-accent,#8db9d8) 10%,transparent),transparent 58%),
+ linear-gradient(180deg,color-mix(in srgb,var(--holiday-deep,#345) 3%,transparent),transparent 48%)!important;
+ opacity:.7!important;pointer-events:none!important;
+}
+html body .holiday-top-scene svg{
+ position:absolute!important;top:0!important;left:0!important;right:0!important;
+ width:100%!important;height:205px!important;
+ opacity:.19!important;overflow:visible!important;
+ mask-image:linear-gradient(to bottom,#000 0%,#000 42%,transparent 100%)!important;
+}
+html body .holiday-top-scene .scene-garland,
+html body .holiday-top-scene .scene-thread{opacity:.22!important;stroke-width:1.4!important}
+html body .holiday-top-scene .scene-halo{opacity:.07!important}
+html body .holiday-top-scene .scene-ground{opacity:.045!important}
+html body .holiday-top-scene .scene-icon{opacity:.12!important;animation:none!important}
+html body .holiday-bottom-scene{
+ position:fixed!important;left:0!important;right:0!important;
+ top:auto!important;bottom:0!important;
+ width:100%!important;height:142px!important;min-height:142px!important;
+ margin:0!important;z-index:1!important;pointer-events:none!important;
+ overflow:hidden!important;opacity:.42!important;contain:strict!important;
+ mask-image:linear-gradient(to top,#000 0%,#000 48%,transparent 100%)!important;
+}
+html body .holiday-bottom-scene svg{
+ position:absolute!important;left:0!important;right:0!important;bottom:0!important;
+ width:100%!important;height:142px!important;overflow:visible!important;
+}
+html body .holiday-bottom-scene .scene-ground.far{opacity:.14!important}
+html body .holiday-bottom-scene .scene-ground.near{opacity:.22!important}
+html body .holiday-bottom-scene .scene-water-line,
+html body .holiday-bottom-scene .scene-horizon{opacity:.18!important;stroke-width:1.4!important}
+html body .holiday-bottom-scene .scene-halo{opacity:.10!important}
+html body .holiday-bottom-scene .scene-icon{
+ opacity:.42!important;animation:holidaySceneFloat 13s ease-in-out infinite!important;
+}
+html body .holiday-bottom-scene .scene-icon-1{animation-delay:-3s!important}
+html body .holiday-bottom-scene .scene-icon-2{animation-delay:-6s!important}
+html body .holiday-bottom-scene .scene-icon-3{animation-delay:-9s!important}
+html body .holiday-bottom-scene .scene-icon-4{animation-delay:-11s!important}
+@keyframes holidaySceneFloat{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-4px)}
+}
+html body > main,html body > .page-shell,html body > .page-container,
+html body > .dashboard-content,html body > .container,html body > .wrap,
+html body > .content,html body > form,html body > section,
+html body > header,html body > nav{
+ position:relative!important;z-index:2!important;
+}
+html body .youth-dock{z-index:20!important}
+html body .youth-dock-panel{z-index:21!important}
+@media(max-width:700px){
+ html body .holiday-top-scene svg{height:150px!important;opacity:.14!important}
+ html body .holiday-bottom-scene{height:100px!important;min-height:100px!important;opacity:.34!important}
+ html body .holiday-bottom-scene svg{height:100px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body .holiday-bottom-scene .scene-icon{animation:none!important}
+}
