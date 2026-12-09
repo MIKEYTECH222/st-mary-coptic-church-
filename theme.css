@@ -1770,3 +1770,33 @@ html[data-theme="light"] .christmas-snowfall span.star{color:#c89a50!important;o
  html[data-theme="light"] body .christmas-scene{opacity:.78!important}
 }
 @media(prefers-reduced-motion:reduce){html[data-theme="light"] body .christmas-scene::after{animation:none!important}}
+
+
+/* High-contrast crystal colors for the light theme. */
+html[data-theme="light"] .christmas-snowfall span{
+ color:#176da5!important;
+ opacity:.9!important;
+ filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(36,126,184,.42))!important;
+}
+html[data-theme="light"] .christmas-snowfall span.star{
+ color:#b77918!important;
+ opacity:1!important;
+ filter:drop-shadow(0 0 2px rgba(255,255,255,.98)) drop-shadow(0 0 9px rgba(219,161,55,.62))!important;
+}
+html[data-theme="light"] .christmas-scene .background-crystals{
+ stroke:#176da5!important;
+ opacity:1!important;
+ filter:drop-shadow(0 0 5px rgba(39,132,190,.38))!important;
+}
+html[data-theme="light"] .christmas-scene .starshine{
+ fill:#b77918!important;
+ opacity:1!important;
+ filter:drop-shadow(0 0 7px rgba(222,169,73,.58))!important;
+}
+html[data-theme="light"] .christmas-scene .snow-ridge{
+ stroke:#7bb6d5!important;
+ opacity:.95!important;
+}
+@media(max-width:700px){
+ html[data-theme="light"] .christmas-snowfall span{opacity:.94!important}
+}
