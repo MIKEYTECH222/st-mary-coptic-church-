@@ -683,3 +683,129 @@ img { image-rendering: auto; }
     animation: none !important;
   }
 }
+
+
+/* === Christmas season: warm Coptic winter celebration === */
+:root{
+  --ui-primary:#b93445!important;--ui-primary-hover:#d14b5c!important;
+  --ui-focus:rgba(214,174,89,.34)!important;
+}
+html[data-theme="dark"]{
+  --ui-bg:#101b19!important;--ui-surface:#172622!important;--ui-surface2:#20332c!important;
+  --ui-text:#f8f2e7!important;--ui-muted:#c2c9bd!important;
+  --ui-border:rgba(218,184,112,.2)!important;
+  --ui-primary:#c64250!important;--ui-primary-hover:#e15a66!important;
+  --ui-shadow:0 18px 48px rgba(0,0,0,.28)!important;
+  --bg:#101b19!important;--background:#101b19!important;--surface:#172622!important;
+  --surface-2:#20332c!important;--card:#172622!important;--text:#f8f2e7!important;
+  --muted:#c2c9bd!important;--border:rgba(218,184,112,.2)!important;
+  --primary:#c64250!important;--accent:#d5ad62!important;
+}
+html[data-theme="light"]{
+  --ui-bg:#fbf7ef!important;--ui-surface:#fffdf8!important;--ui-surface2:#f4eee2!important;
+  --ui-text:#26372f!important;--ui-muted:#69776d!important;
+  --ui-border:rgba(139,54,57,.16)!important;
+  --ui-primary:#a82f3d!important;--ui-primary-hover:#c44450!important;
+  --ui-shadow:0 14px 38px rgba(103,65,42,.1)!important;
+  --bg:#fbf7ef!important;--background:#fbf7ef!important;--surface:#fffdf8!important;
+  --surface-2:#f4eee2!important;--card:#fffdf8!important;--text:#26372f!important;
+  --muted:#69776d!important;--border:rgba(139,54,57,.16)!important;
+  --primary:#a82f3d!important;--accent:#ad873d!important;
+}
+html[data-theme="dark"] body{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(155,44,56,.18),transparent 36%),
+    radial-gradient(ellipse at 92% 12%,rgba(39,105,75,.2),transparent 38%),
+    #101b19!important;
+  color:#f8f2e7!important;
+}
+html[data-theme="light"] body{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(191,65,76,.075),transparent 38%),
+    radial-gradient(ellipse at 92% 12%,rgba(50,119,81,.08),transparent 38%),
+    #fbf7ef!important;
+  color:#26372f!important;
+}
+/* Soft snowfall overlay, deliberately subtle and non-interactive. */
+body::before{
+  display:block!important;content:""!important;position:fixed!important;inset:-40px 0 0!important;
+  z-index:99970!important;pointer-events:none!important;opacity:.36;
+  background-image:
+    radial-gradient(2px 2px at 35px 45px,rgba(255,255,255,.9) 98%,transparent),
+    radial-gradient(2px 2px at 115px 135px,rgba(255,255,255,.8) 98%,transparent),
+    radial-gradient(1.5px 1.5px at 205px 85px,rgba(255,255,255,.85) 98%,transparent),
+    radial-gradient(2px 2px at 285px 185px,rgba(255,255,255,.75) 98%,transparent);
+  background-size:320px 230px;
+  animation:christmasSnow 24s linear infinite;
+}
+@keyframes christmasSnow{from{transform:translate3d(0,-30px,0)}to{transform:translate3d(24px,230px,0)}}
+.youth-globalbar{
+  background:rgba(18,39,31,.9)!important;
+  border-bottom:1px solid rgba(211,174,98,.34)!important;
+  box-shadow:0 8px 30px rgba(0,0,0,.16),inset 0 -1px rgba(255,255,255,.035)!important;
+}
+html[data-theme="light"] .youth-globalbar{
+  background:rgba(255,252,244,.92)!important;
+  border-bottom-color:rgba(160,55,61,.2)!important;
+  box-shadow:0 8px 26px rgba(91,65,43,.1)!important;
+}
+.youth-home img{filter:drop-shadow(0 3px 8px rgba(190,147,67,.28))!important}
+.youth-globalbar::after{
+  content:"✦  ❄  ✦";position:absolute;left:clamp(12px,3vw,38px);top:50%;
+  transform:translateY(-50%);color:#d7b56e;opacity:.7;font-size:13px;letter-spacing:5px;
+  pointer-events:none;
+}
+.panel,.form-card,.glass,.card,.item,.stat,.welcome,
+.quiz-question-card,.quiz-review-attempt,.quiz-review-question{
+  border-color:rgba(185,139,71,.24)!important;
+  box-shadow:0 14px 36px rgba(22,35,27,.12),inset 0 1px rgba(255,255,255,.035)!important;
+}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .form-card,
+html[data-theme="dark"] .glass,html[data-theme="dark"] .card,
+html[data-theme="dark"] .item,html[data-theme="dark"] .stat,
+html[data-theme="dark"] .welcome,html[data-theme="dark"] .quiz-question-card,
+html[data-theme="dark"] .quiz-review-attempt,html[data-theme="dark"] .quiz-review-question{
+  background:rgba(23,38,32,.9)!important;color:#f8f2e7!important;
+}
+html[data-theme="light"] .panel,html[data-theme="light"] .form-card,
+html[data-theme="light"] .glass,html[data-theme="light"] .card,
+html[data-theme="light"] .item,html[data-theme="light"] .stat,
+html[data-theme="light"] .welcome,html[data-theme="light"] .quiz-question-card,
+html[data-theme="light"] .quiz-review-attempt,html[data-theme="light"] .quiz-review-question{
+  background:rgba(255,253,248,.94)!important;color:#26372f!important;
+}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,html[data-theme="dark"] h4{color:#f8e9ce!important}
+html[data-theme="light"] h1,html[data-theme="light"] h2,
+html[data-theme="light"] h3,html[data-theme="light"] h4{color:#31483a!important}
+button,.btn,.button{
+  background:linear-gradient(135deg,#a82f3d,#c44450)!important;
+  color:#fffaf1!important;border:1px solid rgba(229,190,119,.28)!important;
+  box-shadow:0 6px 16px rgba(123,37,47,.16)!important;
+}
+.youth-global-actions .youth-theme{
+  background:linear-gradient(135deg,#245b42,#347654)!important;color:#fff!important;
+}
+.youth-global-actions .youth-logout{
+  background:rgba(168,47,61,.16)!important;border-color:rgba(168,47,61,.28)!important;
+}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{
+  background:#12231d!important;color:#f8f2e7!important;border-color:rgba(218,184,112,.22)!important;
+}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{
+  background:#fffdf8!important;color:#26372f!important;border-color:rgba(139,54,57,.18)!important;
+}
+.youth-dock{
+  background:rgba(18,39,31,.9)!important;border-color:rgba(211,174,98,.35)!important;
+  box-shadow:0 15px 42px rgba(0,0,0,.28),0 0 22px rgba(180,139,69,.08)!important;
+}
+html[data-theme="light"] .youth-dock{
+  background:rgba(255,252,244,.94)!important;border-color:rgba(160,55,61,.2)!important;
+}
+.youth-dock-item{background:linear-gradient(145deg,rgba(44,112,76,.22),rgba(168,47,61,.14))!important}
+.youth-dock-item:hover,.youth-dock-item:focus-visible{
+  background:linear-gradient(145deg,#286344,#a83242)!important;box-shadow:0 10px 22px rgba(82,52,35,.28)!important;
+}
+.youth-version{color:var(--ui-muted)!important}
+@media(max-width:600px){.youth-globalbar::after{font-size:10px;letter-spacing:2px;left:8px;opacity:.45}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
