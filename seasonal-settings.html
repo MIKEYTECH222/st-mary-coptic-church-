@@ -1,116 +1,198 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102653">
-<title>إعدادات الزينة الموسمية | الكنيسة</title>
-<link rel="stylesheet" href="./theme.css?v=31">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102653"><title>مواسم وأعياد الكنيسة | إعدادات الزينة</title>
+<link rel="stylesheet" href="./theme.css?v=32">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:Arial,Tahoma,sans-serif;background:#081832;color:#f5f9ff}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px max(18px,calc((100% - 950px)/2));background:rgba(8,22,49,.88);border-bottom:1px solid rgba(150,205,240,.2);backdrop-filter:blur(18px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px max(18px,calc((100% - 1050px)/2));background:rgba(8,22,49,.9);border-bottom:1px solid rgba(150,205,240,.2);backdrop-filter:blur(18px)}
 header nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 a,button{border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:11px 16px;background:#24648f;color:#fff;text-decoration:none;font:700 14px Arial;cursor:pointer}
-main{width:min(950px,calc(100% - 28px));margin:28px auto 90px;display:grid;gap:18px}
-.panel{padding:22px;border:1px solid rgba(150,205,240,.2);border-radius:20px;background:rgba(13,35,74,.86);box-shadow:0 15px 38px rgba(0,0,0,.16);backdrop-filter:blur(10px)}
-h1{margin:0 0 9px;font-size:clamp(24px,4vw,32px)}h2{margin:0 0 12px;font-size:19px}
-p{line-height:1.8;color:#bcd0e8}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.field{display:grid;gap:8px;min-width:0}
-.field label,.toggle-label{font-weight:700;color:#eaf5ff}
-input[type=date],select{width:100%;min-height:46px;padding:10px 12px;border:1px solid rgba(151,198,230,.3);border-radius:12px;background:rgba(8,25,55,.88);color:#f5f9ff;font:inherit}
-.toggle-row{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid rgba(151,198,230,.2);border-radius:14px;background:rgba(255,255,255,.045)}
-.toggle-row input{width:20px;height:20px;accent-color:#57b4df}
-.hint{margin:5px 0 0;font-size:13px;color:#9bbbd6}
-.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+main{width:min(1050px,calc(100% - 28px));margin:26px auto 95px;display:grid;gap:17px}
+.panel{padding:22px;border:1px solid rgba(150,205,240,.2);border-radius:20px;background:rgba(13,35,74,.84);box-shadow:0 15px 38px rgba(0,0,0,.16);backdrop-filter:blur(11px)}
+h1{margin:0 0 9px;font-size:clamp(23px,4vw,32px)}h2{margin:0 0 14px;font-size:19px}
+p{line-height:1.8;color:#bdd1e7}
+.field{display:grid;gap:8px;min-width:0}.field label,.toggle-label{font-weight:700;color:#eaf5ff}
+select,input[type=date],input[type=search]{width:100%;min-height:46px;padding:10px 12px;border:1px solid rgba(151,198,230,.3);border-radius:12px;background:rgba(8,25,55,.9);color:#f5f9ff;font:inherit}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.toggle-row{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid rgba(151,198,230,.2);border-radius:14px;background:rgba(255,255,255,.045)}
+.toggle-row input,.component input,.person input{width:18px;height:18px;accent-color:#58b6df;flex:0 0 auto}
+.hint{margin:0;font-size:13px;color:#9bbbd6}
+#elementGroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.component{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid rgba(151,198,230,.17);border-radius:12px;background:rgba(255,255,255,.035);min-height:48px}
+.component .emoji{font-size:21px;width:26px;text-align:center}
+.component span:last-child{font-size:14px}
+.scope-box{display:grid;gap:13px;padding:15px;border:1px solid rgba(151,198,230,.18);border-radius:15px;background:rgba(255,255,255,.035)}
+.people-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+#peopleList{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:7px;max-height:280px;overflow:auto;padding:4px}
+.person{display:flex;gap:9px;align-items:center;padding:9px 10px;border:1px solid rgba(151,198,230,.14);border-radius:10px;background:rgba(255,255,255,.035)}
+.person small{color:#9bbbd6;margin-right:auto}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:17px}
 #save{background:linear-gradient(135deg,#2675a2,#50a9d1)}
-#message{min-height:24px;margin:0;color:#f5d58c}
-#currentStatus{padding:12px 14px;border-radius:12px;background:rgba(99,163,198,.09);border:1px solid rgba(137,194,224,.2);color:#c8e7f6}
-.preview-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.preview-item{padding:12px;border:1px solid rgba(150,205,240,.18);border-radius:13px;background:rgba(255,255,255,.04)}
-.preview-item strong{display:block;margin-bottom:5px}
-@media(max-width:600px){header{padding:13px}.form-grid{grid-template-columns:1fr}.panel{padding:17px}}
+#message{min-height:25px;margin:0;color:#f6d58b}
+#currentStatus{padding:12px 14px;border-radius:12px;background:rgba(99,163,198,.09);border:1px solid rgba(137,194,224,.2);color:#c8e7f6;line-height:1.8}
+#selectedCount{font-size:13px;color:#b2d8ef}
+.tip{font-size:13px;color:#a9c4de}
+@media(max-width:620px){header{padding:13px}main{margin-top:17px}.panel{padding:17px}.form-grid{grid-template-columns:1fr}.people-toolbar{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="admin-dashboard">
-<header>
-<strong>❄️ إعدادات الزينة الموسمية</strong>
-<nav><a href="./admin.html">لوحة الإدارة</a><button id="logout" type="button">تسجيل الخروج</button></nav>
-</header>
+<header><strong>✝️ مواسم وأعياد الكنيسة</strong><nav><a href="./admin.html">لوحة الإدارة</a><button id="logout" type="button">تسجيل الخروج</button></nav></header>
 <main>
 <section class="panel">
-<h1>تحكم في شكل الموسم على الموقع</h1>
-<p>اختار شكل الزينة اللي يظهر لكل المستخدمين، وحدد فترة تشغيله. الموقع هيبدّل الشكل تلقائيًا حسب التاريخ، من غير ما تحتاج تدخل كل مرة.</p>
+<h1>مكتبة الأعياد والمواسم الكنسية</h1>
+<p>اختار العيد، وحدد العناصر اللي تظهر فيه، ومين يشوفها، وفترة تشغيله. إعدادات كل عيد محفوظة لوحدها، وتقدر تجهز مواسم السنة كلها مرة واحدة.</p>
 <div id="currentStatus">جاري تحميل الإعدادات...</div>
 </section>
 <form class="panel" id="settingsForm">
-<h2>الشكل وموعد الظهور</h2>
-<div class="field">
-<label class="toggle-row"><input type="checkbox" id="enabled"><span class="toggle-label">تفعيل الزينة الموسمية</span></label>
+<h2>1. اختيار العيد</h2>
+<div class="form-grid">
+<div class="field"><label for="holidaySelect">المناسبة الكنسية</label><select id="holidaySelect"></select></div>
+<div class="field"><label class="toggle-row"><input type="checkbox" id="enabled"><span class="toggle-label">تفعيل هذا العيد وعرض تشكيلاته</span></label><p class="hint">تقدر تجهز العيد وتسيبه متوقفًا لحد موعده.</p></div>
 </div>
-<div class="form-grid" style="margin-top:16px">
-<div class="field">
-<label for="preset">اختيار الشكل</label>
-<select id="preset" required>
-<option value="christmas">كريسماس كامل — شجرة وزينة ونجوم وبلورات وزلاجة</option>
-<option value="winter">مشهد شتوي هادئ — أشجار وثلج ونجوم بدون زلاجة</option>
-<option value="snow">تساقط الثلج فقط — بلورات بدون مشهد سفلي</option>
-<option value="crystals">بلورات فقط — بدون نجوم أو مشهد</option>
-<option value="stars">نجوم فقط — بدون بلورات أو مشهد</option>
-<option value="none">إيقاف كل الأشكال</option>
-</select>
-</div>
-<div class="field">
-<label for="startsOn">تاريخ بداية الظهور</label>
-<input id="startsOn" type="date">
-<p class="hint">اتركه فارغًا لو عايز الشكل يبدأ فور الحفظ.</p>
-</div>
-<div class="field">
-<label for="endsOn">تاريخ نهاية الظهور</label>
-<input id="endsOn" type="date">
-<p class="hint">آخر يوم للظهور محسوب ضمن الفترة. اتركه فارغًا لو من غير موعد انتهاء.</p>
+<hr style="border:0;border-top:1px solid rgba(151,198,230,.18);margin:20px 0">
+<h2>2. عناصر الشكل</h2>
+<p class="hint">كل عنصر له اختيار مستقل. شيل العلامة من أي عنصر مش عايزه يظهر في المناسبة دي.</p>
+<div id="elementGroups"></div>
+<hr style="border:0;border-top:1px solid rgba(151,198,230,.18);margin:20px 0">
+<h2>3. مين يشوف الشكل؟</h2>
+<div class="scope-box">
+<div class="field"><label for="audienceScope">نطاق الظهور</label><select id="audienceScope">
+<option value="all">كل الناس — كل حسابات الموقع</option>
+<option value="selected">أشخاص محددين — أنا اللي أختارهم</option>
+<option value="self">أنا فقط — حساب الـ Super Admin</option>
+</select></div>
+<div id="peoplePicker" hidden>
+<div class="people-toolbar"><input id="peopleSearch" type="search" placeholder="ابحث بالاسم..."><span id="selectedCount">لم يتم اختيار أشخاص</span></div>
+<div id="peopleList"></div>
+<p class="hint">اختار الأشخاص المسموح لهم برؤية زينة هذا العيد فقط.</p>
 </div>
 </div>
-<div class="actions">
-<button id="save" type="submit">حفظ الإعدادات</button>
-<button id="resetDates" type="button">مسح الفترة الزمنية</button>
-<p id="message" role="status"></p>
+<hr style="border:0;border-top:1px solid rgba(151,198,230,.18);margin:20px 0">
+<h2>4. فترة الظهور</h2>
+<div class="form-grid">
+<div class="field"><label for="startsOn">تاريخ بداية الظهور</label><input id="startsOn" type="date"><p class="hint">اتركه فارغًا ليبدأ فورًا.</p></div>
+<div class="field"><label for="endsOn">تاريخ نهاية الظهور</label><input id="endsOn" type="date"><p class="hint">آخر يوم مشمول في الفترة.</p></div>
 </div>
+<div class="actions"><button id="save" type="submit">حفظ إعدادات هذا العيد</button><button id="preview" type="button">معاينة على الصفحة</button><p id="message" role="status"></p></div>
 </form>
 <section class="panel">
-<h2>الأشكال المتاحة</h2>
-<div class="preview-options">
-<div class="preview-item"><strong>🎄 كريسماس كامل</strong><span>الشجرة والزينة وتساقط النجوم والبلورات والمشهد المتحرك.</span></div>
-<div class="preview-item"><strong>❄️ شتاء هادئ</strong><span>المشهد الشتوي وتساقط النجوم والبلورات بدون زلاجة.</span></div>
-<div class="preview-item"><strong>✧ ثلج أو نجوم</strong><span>اختيار مؤثر متساقط واحد بخلفية نظيفة.</span></div>
-</div>
+<h2>المناسبات المتاحة</h2>
+<p id="holidayDirectory"></p>
+<p class="tip">ملاحظة: التواريخ قابلة للتحديد يدويًا لتناسب التقويم القبطي ومواعيد الكنيسة المحلية، لأن بعض الأعياد والصوم يتغير موعدها كل سنة.</p>
 </section>
 </main>
 <script type="module">
 import {supabase,logUserEvent} from "./supabase.js";
 const SUPER_ADMIN_ID="d21bc153-bb7f-4683-85a6-ee623b304be4";
+const CATALOG={"holidays":[{"id":"christmas","label":"عيد الميلاد المجيد","icon":"🎄","items":["tree","stars","crystals","snow","sleigh","reindeer","manger","gifts","bells"]},{"id":"circumcision","label":"عيد الختان","icon":"✝️","items":["cross","candles","light","flowers","bells"]},{"id":"epiphany","label":"عيد الغطاس والظهور الإلهي","icon":"💧","items":["water","dove","cross","rays","river","candles","light"]},{"id":"cana","label":"عرس قانا الجليل","icon":"🍇","items":["jars","water","grapes","flowers","stars","candles"]},{"id":"annunciation","label":"عيد البشارة","icon":"🕊️","items":["dove","lily","wings","rays","stars","flowers"]},{"id":"jonah_fast","label":"صوم يونان","icon":"🐋","items":["whale","waves","water","scroll","candles","stars"]},{"id":"great_lent","label":"الصوم الكبير","icon":"🕯️","items":["cross","candles","olive","curtain","dove","light"]},{"id":"lazarus_saturday","label":"سبت لعازر","icon":"🪨","items":["tomb","stone","cross","candles","olive","light"]},{"id":"palm_sunday","label":"أحد الشعانين","icon":"🌿","items":["palm","cross","bells","dove","procession","flowers"]},{"id":"holy_week","label":"أسبوع الآلام","icon":"✝️","items":["cross","crown","candles","dark_curtain","olive","light"]},{"id":"holy_thursday","label":"خميس العهد","icon":"🍞","items":["chalice","bread","cross","candles","olive","light"]},{"id":"good_friday","label":"الجمعة العظيمة","icon":"🕯️","items":["cross","crown","candles","dark_curtain","olive"]},{"id":"holy_saturday","label":"سبت النور","icon":"✨","items":["tomb","candles","dawn","stars","church","light"]},{"id":"resurrection","label":"عيد القيامة المجيد","icon":"🌅","items":["tomb","dawn","lily","dove","flowers","bells","light"]},{"id":"thomas_sunday","label":"أحد توما","icon":"📖","items":["cross","bible","candles","light","flowers"]},{"id":"ascension","label":"عيد الصعود","icon":"☁️","items":["cloud","dove","rays","cross","light","stars"]},{"id":"pentecost","label":"عيد العنصرة وحلول الروح القدس","icon":"🔥","items":["flames","dove","rays","light","olive"]},{"id":"st_mark","label":"عيد مارمرقس الرسول","icon":"📜","items":["lion","gospel","church","scroll","cross","light"]},{"id":"apostles","label":"عيد الرسل","icon":"📖","items":["gospel","olive","dove","flowers","church","cross"]},{"id":"st_mary_fast","label":"صوم السيدة العذراء","icon":"🌸","items":["lily","roses","candles","stars","church","dove"]},{"id":"virgin_feast","label":"عيد السيدة العذراء","icon":"🌸","items":["lily","roses","candles","stars","church","dove","flowers"]},{"id":"transfiguration","label":"عيد التجلي","icon":"☀️","items":["mountain","cloud","rays","light","dove","stars"]},{"id":"nayrouz","label":"عيد النيروز ورأس السنة القبطية","icon":"🌺","items":["roses","cross","lantern","bells","palm","light"]},{"id":"cross_feast","label":"عيد الصليب","icon":"✝️","items":["cross","candles","roses","rays","church","light"]},{"id":"st_george","label":"عيد مارجرجس","icon":"🐎","items":["horse","cross","roses","candles","light","church"]}],"elements":{"tree":["شجرة الكريسماس","🎄"],"stars":["نجوم مضيئة","✦"],"crystals":["بلورات ثلج","❄️"],"snow":["تساقط الثلج","❅"],"sleigh":["زلاجة بابا نويل","🛷"],"reindeer":["الغزلان","🦌"],"manger":["مذود الميلاد","🐑"],"gifts":["الهدايا","🎁"],"bells":["الأجراس","🔔"],"candles":["الشموع","🕯️"],"cross":["الصليب","✝️"],"light":["نور ولمعان","✨"],"flowers":["الزهور","🌸"],"water":["الماء","💧"],"dove":["الحمامة","🕊️"],"rays":["أشعة النور","☀️"],"river":["الأمواج والنهر","🌊"],"jars":["جرار قانا","🏺"],"grapes":["عناقيد العنب","🍇"],"lily":["الزنابق","🌷"],"wings":["أجنحة الملاك","🪽"],"whale":["الحوت","🐋"],"waves":["الأمواج","🌊"],"scroll":["اللفائف","📜"],"olive":["أغصان الزيتون","🌿"],"curtain":["الستار البنفسجي","🟣"],"tomb":["القبر","🪨"],"stone":["الحجر","🪨"],"palm":["سعف النخيل","🌿"],"procession":["موكب الشعانين","👣"],"crown":["إكليل الشوك","👑"],"dark_curtain":["الستار الداكن","▪️"],"chalice":["الكأس","🍷"],"bread":["الخبز","🍞"],"dawn":["الفجر","🌅"],"church":["الكنيسة","⛪"],"bible":["الكتاب المقدس","📖"],"cloud":["السحب","☁️"],"flames":["ألسنة النار","🔥"],"lion":["الأسد","🦁"],"gospel":["الإنجيل","📜"],"roses":["الورد","🌹"],"mountain":["الجبل","⛰️"],"lantern":["الفوانيس","🏮"],"horse":["الحصان","🐎"],"star":["نجمة الميلاد","⭐"]}};
 const $=id=>document.getElementById(id);
-const labels={christmas:"كريسماس كامل",winter:"مشهد شتوي هادئ",snow:"تساقط الثلج فقط",crystals:"بلورات فقط",stars:"نجوم فقط",none:"إيقاف كل الأشكال"};
-let currentUser=null;
+const holidayById=Object.fromEntries(CATALOG.holidays.map(h=>[h.id,h]));
+let currentUser=null,profiles=[],savedConfigs={},currentId="christmas",loadingUsers=false;
+const roleLabel={admin:"أدمن",servant:"خادم",member:"مخدوم"};
 function say(message,ok=false){$("message").textContent=message;$("message").style.color=ok?"#9fe0b7":"#ffd78a"}
-function todayLocal(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function isInPeriod(settings){const today=todayLocal();return (!settings.starts_on||today>=settings.starts_on)&&(!settings.ends_on||today<=settings.ends_on)}
-function paintStatus(settings){
- const today=todayLocal();let status;
- if(!settings.enabled||settings.preset==="none")status="الزينة متوقفة حاليًا.";
- else if(settings.starts_on&&today<settings.starts_on)status="الزينة مجدولة لتبدأ يوم "+settings.starts_on+".";
- else if(settings.ends_on&&today>settings.ends_on)status="انتهت فترة الزينة يوم "+settings.ends_on+".";
- else status="الزينة مفعّلة الآن: "+(labels[settings.preset]||settings.preset)+".";
- if(!settings.starts_on&&!settings.ends_on&&settings.enabled&&settings.preset!=="none")status+=" بدون فترة محددة؛ ستظل ظاهرة حتى تغيير الإعدادات.";
- $("currentStatus").textContent=status;
+function localDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function defaultConfig(id){
+ const holiday=holidayById[id];
+ const elements={};holiday.items.forEach(k=>elements[k]=true);
+ return {enabled:false,starts_on:null,ends_on:null,elements,audience_scope:"all",audience_user_ids:[],updated_at:null};
 }
-function fill(settings){
- $("enabled").checked=!!settings.enabled;
- $("preset").value=settings.preset||"christmas";
- $("startsOn").value=settings.starts_on||"";
- $("endsOn").value=settings.ends_on||"";
- paintStatus(settings);
+function ensureConfig(id){
+ if(!savedConfigs[id]){
+  const c=defaultConfig(id);
+  if(id==="christmas"&&savedConfigs.__legacy){
+   Object.assign(c,{enabled:!!savedConfigs.__legacy.enabled,starts_on:savedConfigs.__legacy.starts_on||null,ends_on:savedConfigs.__legacy.ends_on||null});
+   c.audience_scope=savedConfigs.__legacy.audience_scope||"all";
+   c.audience_user_ids=savedConfigs.__legacy.audience_user_ids||[];
+  }
+  savedConfigs[id]=c;
+ }
+ const c=savedConfigs[id],d=defaultConfig(id);
+ c.elements={...d.elements,...(c.elements||{})};
+ c.audience_scope=c.audience_scope||"all";
+ c.audience_user_ids=Array.isArray(c.audience_user_ids)?c.audience_user_ids:[];
+ return c;
+}
+function renderHolidayOptions(){
+ CATALOG.holidays.forEach(h=>{$("holidaySelect").add(new Option(h.icon+" "+h.label,h.id))});
+ $("holidayDirectory").textContent=CATALOG.holidays.map(h=>h.icon+" "+h.label).join(" • ");
+}
+function captureCurrent(){
+ const c=ensureConfig(currentId);
+ c.enabled=$("enabled").checked;
+ c.starts_on=$("startsOn").value||null;
+ c.ends_on=$("endsOn").value||null;
+ c.audience_scope=$("audienceScope").value;
+ c.audience_user_ids=[...$("peopleList").querySelectorAll("input[data-user-id]:checked")].map(x=>x.dataset.userId);
+ c.elements={};
+ $("elementGroups").querySelectorAll("input[data-element]:checked").forEach(x=>c.elements[x.dataset.element]=true);
+ $("elementGroups").querySelectorAll("input[data-element]:not(:checked)").forEach(x=>c.elements[x.dataset.element]=false);
+ return c;
+}
+function updateSelectedCount(){
+ const n=$("peopleList").querySelectorAll("input[data-user-id]:checked").length;
+ $("selectedCount").textContent=n?("تم اختيار "+n+" شخص"):"لم يتم اختيار أشخاص";
+}
+function renderPeople(selectedIds=[]){
+ const term=$("peopleSearch").value.trim().toLowerCase(),box=$("peopleList");
+ box.replaceChildren();
+ const filtered=profiles.filter(p=>(p.full_name||"").toLowerCase().includes(term));
+ if(!filtered.length){const msg=document.createElement("p");msg.className="hint";msg.textContent=profiles.length?"لا توجد أسماء مطابقة.":"لم يتم تحميل الحسابات المعتمدة.";box.append(msg)}
+ filtered.forEach(p=>{
+  const label=document.createElement("label");label.className="person";
+  const input=document.createElement("input");input.type="checkbox";input.dataset.userId=p.id;input.checked=selectedIds.includes(p.id);
+  const name=document.createElement("span");name.textContent=p.full_name||"بدون اسم";
+  const role=document.createElement("small");role.textContent=roleLabel[p.role]||p.role||"";
+  label.append(input,name,role);box.append(label);
+ });
+ updateSelectedCount();
+}
+function renderComponents(c){
+ const box=$("elementGroups");box.replaceChildren();
+ const holiday=holidayById[currentId];
+ holiday.items.forEach(id=>{
+  const info=CATALOG.elements[id];if(!info)return;
+  const label=document.createElement("label");label.className="component";
+  const input=document.createElement("input");input.type="checkbox";input.dataset.element=id;input.checked=c.elements[id]!==false;
+  const emoji=document.createElement("span");emoji.className="emoji";emoji.textContent=info[1];
+  const text=document.createElement("span");text.textContent=info[0];
+  label.append(input,emoji,text);box.append(label);
+ });
+}
+function fillCurrent(){
+ const c=ensureConfig(currentId);
+ $("enabled").checked=!!c.enabled;
+ $("startsOn").value=c.starts_on||"";
+ $("endsOn").value=c.ends_on||"";
+ $("audienceScope").value=c.audience_scope||"all";
+ $("peoplePicker").hidden=$("audienceScope").value!=="selected";
+ renderComponents(c);renderPeople(c.audience_user_ids||[]);
+ paintStatus();
+}
+function dateActive(c){const t=localDate();return (!c.starts_on||t>=c.starts_on)&&(!c.ends_on||t<=c.ends_on)}
+function audienceText(c){if(c.audience_scope==="self")return "أنا فقط";if(c.audience_scope==="selected")return "أشخاص محددون ("+(c.audience_user_ids||[]).length+")";return "كل الناس"}
+function paintStatus(){
+ const c=ensureConfig(currentId),h=holidayById[currentId],t=localDate();
+ let s=h.icon+" "+h.label+" — ";
+ if(!c.enabled)s+="غير مفعّل حاليًا.";
+ else if(c.starts_on&&t<c.starts_on)s+="مجدول ليبدأ "+c.starts_on+".";
+ else if(c.ends_on&&t>c.ends_on)s+="انتهت فترة عرضه "+c.ends_on+".";
+ else s+="مفعّل الآن.";
+ s+=" نطاق العرض: "+audienceText(c)+".";
+ $("currentStatus").textContent=s;
+}
+function validateConfig(c){
+ if(c.starts_on&&c.ends_on&&c.ends_on<c.starts_on)return "تاريخ النهاية لازم يكون بعد تاريخ البداية أو مساويًا له.";
+ if(c.audience_scope==="selected"&&!c.audience_user_ids.length)return "اختار شخصًا واحدًا على الأقل، أو غيّر نطاق الظهور.";
+ if(!Object.values(c.elements).some(Boolean))return "فعّل عنصرًا واحدًا على الأقل، أو أوقف المناسبة.";
+ return "";
+}
+function showPreview(c){
+ document.body.dataset.holidayPreset=currentId;
+ document.body.dataset.holidayElements=Object.keys(c.elements).filter(k=>c.elements[k]).join(" ");
+ document.body.dataset.seasonalEffect=currentId;
 }
 async function init(){
  const {data:{user},error:authError}=await supabase.auth.getUser();
@@ -119,31 +201,49 @@ async function init(){
  currentUser=user;
  const {data:profile,error:profileError}=await supabase.from("profiles").select("role,approval_status").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="admin"||profile.approval_status!=="approved"){location.replace("./dashboard.html");return}
- const {data,error}=await supabase.from("seasonal_appearance_settings").select("enabled,preset,starts_on,ends_on").eq("id",true).maybeSingle();
+ const [{data,error},{data:people,error:peopleError}]=await Promise.all([
+  supabase.from("seasonal_appearance_settings").select("enabled,preset,starts_on,ends_on,holiday_configs").eq("id",true).maybeSingle(),
+  supabase.from("profiles").select("id,full_name,role").eq("approval_status","approved").order("full_name")
+ ]);
  if(error){$("currentStatus").textContent="تعذر تحميل الإعدادات: "+error.message;return}
- fill(data||{enabled:true,preset:"christmas",starts_on:null,ends_on:null});
+ profiles=peopleError?[]:(people||[]);
+ if(peopleError)console.warn("Could not load audience list:",peopleError.message);
+ savedConfigs=data?.holiday_configs&&typeof data.holiday_configs==="object"?data.holiday_configs:{};
+ savedConfigs.__legacy={enabled:data?.enabled??true,preset:data?.preset||"christmas",starts_on:data?.starts_on||null,ends_on:data?.ends_on||null};
+ currentId=holidayById[data?.preset]?data.preset:"christmas";
+ renderHolidayOptions();$("holidaySelect").value=currentId;fillCurrent();
 }
-$("resetDates").addEventListener("click",()=>{$("startsOn").value="";$("endsOn").value="";say("تم مسح التاريخين. اضغط حفظ لتطبيق الإعداد.")});
+$("holidaySelect").addEventListener("change",()=>{
+ captureCurrent();currentId=$("holidaySelect").value;fillCurrent();
+});
+$("audienceScope").addEventListener("change",()=>{
+ $("peoplePicker").hidden=$("audienceScope").value!=="selected";
+});
+$("peopleSearch").addEventListener("input",()=>{
+ const old=[...$("peopleList").querySelectorAll("input[data-user-id]:checked")].map(x=>x.dataset.userId);
+ const stored=ensureConfig(currentId).audience_user_ids||[];
+ renderPeople([...new Set([...stored,...old])]);
+});
+$("peopleList").addEventListener("change",updateSelectedCount);
+$("enabled").addEventListener("change",paintStatus);
+$("startsOn").addEventListener("change",paintStatus);$("endsOn").addEventListener("change",paintStatus);
 $("settingsForm").addEventListener("submit",async event=>{
- event.preventDefault();
- if(!currentUser)return;
- const startsOn=$("startsOn").value||null,endsOn=$("endsOn").value||null;
- if(startsOn&&endsOn&&endsOn<startsOn){say("تاريخ النهاية لازم يكون بعد تاريخ البداية أو مساويًا له.");return}
- const settings={id:true,enabled:$("enabled").checked,preset:$("preset").value,starts_on:startsOn,ends_on:endsOn,updated_by:currentUser.id,updated_at:new Date().toISOString()};
- $("save").disabled=true;say("جاري حفظ الإعدادات...");
- const {data,error}=await supabase.from("seasonal_appearance_settings").upsert(settings,{onConflict:"id"}).select("enabled,preset,starts_on,ends_on").single();
+ event.preventDefault();if(!currentUser)return;
+ const c=captureCurrent(),problem=validateConfig(c);if(problem){say(problem);return}
+ c.updated_at=new Date().toISOString();
+ const holiday=holidayById[currentId];
+ const payload={id:true,enabled:c.enabled,preset:currentId,starts_on:c.starts_on,ends_on:c.ends_on,holiday_configs:Object.fromEntries(Object.entries(savedConfigs).filter(([k])=>k!=="__legacy")),updated_by:currentUser.id,updated_at:new Date().toISOString()};
+ $("save").disabled=true;say("جاري حفظ إعدادات "+holiday.label+"...");
+ const {data,error}=await supabase.from("seasonal_appearance_settings").upsert(payload,{onConflict:"id"}).select("enabled,preset,starts_on,ends_on,holiday_configs").single();
  $("save").disabled=false;
  if(error){say("فشل الحفظ: "+error.message);return}
- fill(data);
- document.body.dataset.seasonalEffect=data.enabled&&isInPeriod(data)?data.preset:"none";
- await logUserEvent("UPDATE_SEASONAL_APPEARANCE",{enabled:data.enabled,preset:data.preset,starts_on:data.starts_on,ends_on:data.ends_on});
- say("تم حفظ الإعدادات وتطبيق الشكل على هذه الصفحة.",true);
+ savedConfigs=data.holiday_configs||savedConfigs;fillCurrent();
+ say("تم حفظ إعدادات "+holiday.label+" بنجاح. إعدادات بقية الأعياد محفوظة كما هي.",true);
+ await logUserEvent("UPDATE_SEASONAL_APPEARANCE",{holiday:currentId,enabled:c.enabled,audience_scope:c.audience_scope,audience_user_count:c.audience_user_ids.length,starts_on:c.starts_on,ends_on:c.ends_on,element_count:Object.values(c.elements).filter(Boolean).length});
 });
+$("preview").addEventListener("click",()=>{const c=captureCurrent();showPreview(c);say("دي معاينة العناصر المختارة في الصفحة الحالية فقط، ولم يتم حفظها بعد.",true)});
 $("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut();location.replace("./index.html?logged_out=1")});
 await init();
 </script>
-<script src="./install.js"></script>
-<script src="./theme.js?v=24"></script>
-<script type="module" src="./activity-tracker.js?v=1"></script>
-</body>
-</html>
+<script src="./install.js"></script><script src="./theme.js?v=25"></script><script type="module" src="./activity-tracker.js?v=1"></script>
+</body></html>
