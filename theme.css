@@ -2050,6 +2050,12 @@ html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="sleigh"]
 html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="reindeer"]) .christmas-scene .santa-ride .deer,
 html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="reindeer"]) .christmas-scene .santa-ride .antler{display:none!important}
 html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="stars"]) .christmas-snowfall span.star{display:none!important}
-html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="crystals"]) .christmas-snowfall span.flake{display:none!important}
+html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="crystals"]):not([data-holiday-elements~="snow"]) .christmas-snowfall span.flake{display:none!important}
 html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="snow"]) .christmas-snowfall{display:none!important}
 @media(prefers-reduced-motion:reduce){html body .holiday-element{animation:none!important;top:22vh!important}}
+
+
+/* Holiday symbols and crystal controls for version 1.0.44. */
+html body[data-holiday-preset="christmas"][data-holiday-elements~="snow"] .christmas-snowfall span.flake,
+html body[data-holiday-preset="christmas"][data-holiday-elements~="crystals"] .christmas-snowfall span.flake{display:block!important}
+html body[data-holiday-preset="christmas"][data-holiday-elements~="stars"] .christmas-snowfall span.star{display:block!important}
