@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102653">
+<title>إعدادات الزينة الموسمية | الكنيسة</title>
+<link rel="stylesheet" href="./theme.css?v=31">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Tahoma,sans-serif;background:#081832;color:#f5f9ff}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px max(18px,calc((100% - 950px)/2));background:rgba(8,22,49,.88);border-bottom:1px solid rgba(150,205,240,.2);backdrop-filter:blur(18px)}
+header nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+a,button{border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:11px 16px;background:#24648f;color:#fff;text-decoration:none;font:700 14px Arial;cursor:pointer}
+main{width:min(950px,calc(100% - 28px));margin:28px auto 90px;display:grid;gap:18px}
+.panel{padding:22px;border:1px solid rgba(150,205,240,.2);border-radius:20px;background:rgba(13,35,74,.86);box-shadow:0 15px 38px rgba(0,0,0,.16);backdrop-filter:blur(10px)}
+h1{margin:0 0 9px;font-size:clamp(24px,4vw,32px)}h2{margin:0 0 12px;font-size:19px}
+p{line-height:1.8;color:#bcd0e8}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field{display:grid;gap:8px;min-width:0}
+.field label,.toggle-label{font-weight:700;color:#eaf5ff}
+input[type=date],select{width:100%;min-height:46px;padding:10px 12px;border:1px solid rgba(151,198,230,.3);border-radius:12px;background:rgba(8,25,55,.88);color:#f5f9ff;font:inherit}
+.toggle-row{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid rgba(151,198,230,.2);border-radius:14px;background:rgba(255,255,255,.045)}
+.toggle-row input{width:20px;height:20px;accent-color:#57b4df}
+.hint{margin:5px 0 0;font-size:13px;color:#9bbbd6}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+#save{background:linear-gradient(135deg,#2675a2,#50a9d1)}
+#message{min-height:24px;margin:0;color:#f5d58c}
+#currentStatus{padding:12px 14px;border-radius:12px;background:rgba(99,163,198,.09);border:1px solid rgba(137,194,224,.2);color:#c8e7f6}
+.preview-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.preview-item{padding:12px;border:1px solid rgba(150,205,240,.18);border-radius:13px;background:rgba(255,255,255,.04)}
+.preview-item strong{display:block;margin-bottom:5px}
+@media(max-width:600px){header{padding:13px}.form-grid{grid-template-columns:1fr}.panel{padding:17px}}
+</style>
+</head>
+<body class="admin-dashboard">
+<header>
+<strong>❄️ إعدادات الزينة الموسمية</strong>
+<nav><a href="./admin.html">لوحة الإدارة</a><button id="logout" type="button">تسجيل الخروج</button></nav>
+</header>
+<main>
+<section class="panel">
+<h1>تحكم في شكل الموسم على الموقع</h1>
+<p>اختار شكل الزينة اللي يظهر لكل المستخدمين، وحدد فترة تشغيله. الموقع هيبدّل الشكل تلقائيًا حسب التاريخ، من غير ما تحتاج تدخل كل مرة.</p>
+<div id="currentStatus">جاري تحميل الإعدادات...</div>
+</section>
+<form class="panel" id="settingsForm">
+<h2>الشكل وموعد الظهور</h2>
+<div class="field">
+<label class="toggle-row"><input type="checkbox" id="enabled"><span class="toggle-label">تفعيل الزينة الموسمية</span></label>
+</div>
+<div class="form-grid" style="margin-top:16px">
+<div class="field">
+<label for="preset">اختيار الشكل</label>
+<select id="preset" required>
+<option value="christmas">كريسماس كامل — شجرة وزينة ونجوم وبلورات وزلاجة</option>
+<option value="winter">مشهد شتوي هادئ — أشجار وثلج ونجوم بدون زلاجة</option>
+<option value="snow">تساقط الثلج فقط — بلورات بدون مشهد سفلي</option>
+<option value="crystals">بلورات فقط — بدون نجوم أو مشهد</option>
+<option value="stars">نجوم فقط — بدون بلورات أو مشهد</option>
+<option value="none">إيقاف كل الأشكال</option>
+</select>
+</div>
+<div class="field">
+<label for="startsOn">تاريخ بداية الظهور</label>
+<input id="startsOn" type="date">
+<p class="hint">اتركه فارغًا لو عايز الشكل يبدأ فور الحفظ.</p>
+</div>
+<div class="field">
+<label for="endsOn">تاريخ نهاية الظهور</label>
+<input id="endsOn" type="date">
+<p class="hint">آخر يوم للظهور محسوب ضمن الفترة. اتركه فارغًا لو من غير موعد انتهاء.</p>
+</div>
+</div>
+<div class="actions">
+<button id="save" type="submit">حفظ الإعدادات</button>
+<button id="resetDates" type="button">مسح الفترة الزمنية</button>
+<p id="message" role="status"></p>
+</div>
+</form>
+<section class="panel">
+<h2>الأشكال المتاحة</h2>
+<div class="preview-options">
+<div class="preview-item"><strong>🎄 كريسماس كامل</strong><span>الشجرة والزينة وتساقط النجوم والبلورات والمشهد المتحرك.</span></div>
+<div class="preview-item"><strong>❄️ شتاء هادئ</strong><span>المشهد الشتوي وتساقط النجوم والبلورات بدون زلاجة.</span></div>
+<div class="preview-item"><strong>✧ ثلج أو نجوم</strong><span>اختيار مؤثر متساقط واحد بخلفية نظيفة.</span></div>
+</div>
+</section>
+</main>
+<script type="module">
+import {supabase,logUserEvent} from "./supabase.js";
+const SUPER_ADMIN_ID="d21bc153-bb7f-4683-85a6-ee623b304be4";
+const $=id=>document.getElementById(id);
+const labels={christmas:"كريسماس كامل",winter:"مشهد شتوي هادئ",snow:"تساقط الثلج فقط",crystals:"بلورات فقط",stars:"نجوم فقط",none:"إيقاف كل الأشكال"};
+let currentUser=null;
+function say(message,ok=false){$("message").textContent=message;$("message").style.color=ok?"#9fe0b7":"#ffd78a"}
+function todayLocal(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function isInPeriod(settings){const today=todayLocal();return (!settings.starts_on||today>=settings.starts_on)&&(!settings.ends_on||today<=settings.ends_on)}
+function paintStatus(settings){
+ const today=todayLocal();let status;
+ if(!settings.enabled||settings.preset==="none")status="الزينة متوقفة حاليًا.";
+ else if(settings.starts_on&&today<settings.starts_on)status="الزينة مجدولة لتبدأ يوم "+settings.starts_on+".";
+ else if(settings.ends_on&&today>settings.ends_on)status="انتهت فترة الزينة يوم "+settings.ends_on+".";
+ else status="الزينة مفعّلة الآن: "+(labels[settings.preset]||settings.preset)+".";
+ if(!settings.starts_on&&!settings.ends_on&&settings.enabled&&settings.preset!=="none")status+=" بدون فترة محددة؛ ستظل ظاهرة حتى تغيير الإعدادات.";
+ $("currentStatus").textContent=status;
+}
+function fill(settings){
+ $("enabled").checked=!!settings.enabled;
+ $("preset").value=settings.preset||"christmas";
+ $("startsOn").value=settings.starts_on||"";
+ $("endsOn").value=settings.ends_on||"";
+ paintStatus(settings);
+}
+async function init(){
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user){location.replace("./account.html");return}
+ if(user.id!==SUPER_ADMIN_ID){location.replace("./admin.html");return}
+ currentUser=user;
+ const {data:profile,error:profileError}=await supabase.from("profiles").select("role,approval_status").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="admin"||profile.approval_status!=="approved"){location.replace("./dashboard.html");return}
+ const {data,error}=await supabase.from("seasonal_appearance_settings").select("enabled,preset,starts_on,ends_on").eq("id",true).maybeSingle();
+ if(error){$("currentStatus").textContent="تعذر تحميل الإعدادات: "+error.message;return}
+ fill(data||{enabled:true,preset:"christmas",starts_on:null,ends_on:null});
+}
+$("resetDates").addEventListener("click",()=>{$("startsOn").value="";$("endsOn").value="";say("تم مسح التاريخين. اضغط حفظ لتطبيق الإعداد.")});
+$("settingsForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!currentUser)return;
+ const startsOn=$("startsOn").value||null,endsOn=$("endsOn").value||null;
+ if(startsOn&&endsOn&&endsOn<startsOn){say("تاريخ النهاية لازم يكون بعد تاريخ البداية أو مساويًا له.");return}
+ const settings={id:true,enabled:$("enabled").checked,preset:$("preset").value,starts_on:startsOn,ends_on:endsOn,updated_by:currentUser.id,updated_at:new Date().toISOString()};
+ $("save").disabled=true;say("جاري حفظ الإعدادات...");
+ const {data,error}=await supabase.from("seasonal_appearance_settings").upsert(settings,{onConflict:"id"}).select("enabled,preset,starts_on,ends_on").single();
+ $("save").disabled=false;
+ if(error){say("فشل الحفظ: "+error.message);return}
+ fill(data);
+ document.body.dataset.seasonalEffect=data.enabled&&isInPeriod(data)?data.preset:"none";
+ await logUserEvent("UPDATE_SEASONAL_APPEARANCE",{enabled:data.enabled,preset:data.preset,starts_on:data.starts_on,ends_on:data.ends_on});
+ say("تم حفظ الإعدادات وتطبيق الشكل على هذه الصفحة.",true);
+});
+$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut();location.replace("./index.html?logged_out=1")});
+await init();
+</script>
+<script src="./install.js"></script>
+<script src="./theme.js?v=24"></script>
+<script type="module" src="./activity-tracker.js?v=1"></script>
+</body>
+</html>
