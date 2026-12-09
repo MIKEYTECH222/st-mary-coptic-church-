@@ -809,3 +809,138 @@ html[data-theme="light"] .youth-dock{
 .youth-version{color:var(--ui-muted)!important}
 @media(max-width:600px){.youth-globalbar::after{font-size:10px;letter-spacing:2px;left:8px;opacity:.45}}
 @media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
+
+
+/* === Winter Christmas UI inspired by the supplied reference === */
+:root{
+ --ui-primary:#4db9ee!important;--ui-primary-hover:#79d0f6!important;
+ --ui-bg:#0b1940!important;--ui-surface:#132653!important;--ui-surface2:#1b3263!important;
+ --ui-text:#f4f8ff!important;--ui-muted:#b5c9e8!important;
+ --ui-border:rgba(112,190,242,.22)!important;
+ --bg:#0b1940!important;--background:#0b1940!important;--surface:#132653!important;
+ --surface-2:#1b3263!important;--card:#132653!important;--text:#f4f8ff!important;
+ --muted:#b5c9e8!important;--border:rgba(112,190,242,.22)!important;
+ --primary:#4db9ee!important;--accent:#75d5f5!important;
+}
+html[data-theme="dark"],html:not([data-theme]){
+ color-scheme:dark;
+ --ui-bg:#0b1940!important;--ui-surface:#132653!important;--ui-surface2:#1b3263!important;
+ --ui-text:#f4f8ff!important;--ui-muted:#b5c9e8!important;
+ --ui-primary:#4db9ee!important;--ui-primary-hover:#79d0f6!important;
+ --bg:#0b1940!important;--background:#0b1940!important;--surface:#132653!important;
+ --surface-2:#1b3263!important;--card:#132653!important;--text:#f4f8ff!important;
+ --muted:#b5c9e8!important;--primary:#4db9ee!important;--accent:#75d5f5!important;
+}
+html[data-theme="dark"] body,html:not([data-theme]) body{
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(43,105,180,.28),transparent 48%),
+  radial-gradient(circle at 12% 28%,rgba(255,255,255,.13) 0 1px,transparent 2px),
+  radial-gradient(circle at 79% 42%,rgba(255,255,255,.16) 0 1.5px,transparent 2.5px),
+  linear-gradient(180deg,#102451 0%,#0b1940 72%,#0a1738 100%)!important;
+ color:#f4f8ff!important;
+}
+html[data-theme="dark"] .youth-globalbar,html:not([data-theme]) .youth-globalbar{
+ position:sticky!important;overflow:visible!important;
+ background:rgba(12,29,68,.94)!important;
+ border-bottom:1px solid rgba(94,184,240,.25)!important;
+ box-shadow:0 8px 30px rgba(0,0,0,.24)!important;
+}
+html[data-theme="dark"] .youth-globalbar::before,html:not([data-theme]) .youth-globalbar::before{
+ content:""!important;display:block!important;position:absolute!important;z-index:2!important;
+ left:0!important;right:0!important;top:-1px!important;height:19px!important;
+ pointer-events:none!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,#1e9b65 0 34%,transparent 36%) 0 0/105px 24px repeat-x,
+  radial-gradient(ellipse at 50% 0%,#176b50 0 36%,transparent 39%) 52px 4px/105px 24px repeat-x,
+  radial-gradient(circle at 12px 15px,#ffcc48 0 3px,transparent 4px),
+  radial-gradient(circle at 62px 17px,#ef4554 0 4px,transparent 5px),
+  radial-gradient(circle at 88px 12px,#59c7f4 0 3px,transparent 4px);
+ background-size:105px 24px,105px 24px,105px 24px,105px 24px,105px 24px;
+ border-bottom:2px solid rgba(38,158,106,.9);
+ filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));
+}
+html[data-theme="dark"] .youth-globalbar::after,html:not([data-theme]) .youth-globalbar::after{
+ content:"✦  ❄  ✦"!important;position:absolute!important;right:18px!important;left:auto!important;
+ top:50%!important;transform:translateY(-50%)!important;color:#dff5ff!important;
+ opacity:.8!important;font-size:13px!important;letter-spacing:5px!important;
+}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .form-card,
+html[data-theme="dark"] .glass,html[data-theme="dark"] .card,
+html[data-theme="dark"] .item,html[data-theme="dark"] .stat,
+html[data-theme="dark"] .welcome,html[data-theme="dark"] .quiz-question-card,
+html[data-theme="dark"] .quiz-review-attempt,html[data-theme="dark"] .quiz-review-question,
+html:not([data-theme]) .panel,html:not([data-theme]) .form-card,
+html:not([data-theme]) .glass,html:not([data-theme]) .card,
+html:not([data-theme]) .item,html:not([data-theme]) .stat,
+html:not([data-theme]) .welcome{
+ background:rgba(19,38,83,.91)!important;color:#f4f8ff!important;
+ border-color:rgba(100,190,245,.2)!important;
+ box-shadow:0 15px 38px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)!important;
+}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,html:not([data-theme]) h1,html:not([data-theme]) h2,
+html:not([data-theme]) h3,html:not([data-theme]) h4{color:#f5f9ff!important}
+html[data-theme="dark"] .item h3,html[data-theme="dark"] .card h3{color:#8bdcff!important}
+html[data-theme="dark"] button,html[data-theme="dark"] .btn,html[data-theme="dark"] .button,
+html:not([data-theme]) button,html:not([data-theme]) .btn,html:not([data-theme]) .button{
+ background:linear-gradient(135deg,#279edb,#53c2f1)!important;color:#061a3b!important;
+ border:1px solid rgba(177,230,255,.35)!important;
+ box-shadow:0 7px 18px rgba(31,151,211,.2)!important;
+}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,
+html:not([data-theme]) input,html:not([data-theme]) select,html:not([data-theme]) textarea{
+ background:#0d2049!important;color:#f4f8ff!important;border-color:rgba(112,190,242,.25)!important;
+}
+html[data-theme="dark"] .youth-global-actions .youth-theme,
+html:not([data-theme]) .youth-global-actions .youth-theme{
+ background:linear-gradient(135deg,#1c9b70,#35bd89)!important;color:#fff!important;
+}
+html[data-theme="dark"] .youth-dock,html:not([data-theme]) .youth-dock{
+ background:rgba(12,29,68,.93)!important;border-color:rgba(100,190,245,.28)!important;
+}
+html[data-theme="dark"] .youth-dock-item,html:not([data-theme]) .youth-dock-item{
+ background:linear-gradient(145deg,rgba(64,174,231,.24),rgba(45,84,155,.3))!important;
+}
+html[data-theme="dark"] .youth-dock-item:hover,html[data-theme="dark"] .youth-dock-item:focus-visible,
+html:not([data-theme]) .youth-dock-item:hover,html:not([data-theme]) .youth-dock-item:focus-visible{
+ background:linear-gradient(145deg,#36b6ec,#2769b9)!important;color:#fff!important;
+}
+html[data-theme="dark"] body::before,html:not([data-theme]) body::before{
+ display:block!important;content:""!important;position:fixed!important;inset:0!important;
+ z-index:99970!important;pointer-events:none!important;opacity:.48!important;
+ background-image:
+  radial-gradient(2px 2px at 35px 45px,#fff 98%,transparent),
+  radial-gradient(2px 2px at 115px 135px,rgba(255,255,255,.9) 98%,transparent),
+  radial-gradient(1.5px 1.5px at 205px 85px,rgba(255,255,255,.9) 98%,transparent),
+  radial-gradient(2px 2px at 285px 185px,rgba(255,255,255,.8) 98%,transparent);
+ background-size:320px 230px!important;
+ animation:christmasSnow 22s linear infinite!important;
+}
+html[data-theme="dark"] body::after,html:not([data-theme]) body::after{
+ content:""!important;display:block!important;position:fixed!important;z-index:1!important;
+ pointer-events:none!important;left:0!important;right:0!important;bottom:0!important;height:105px!important;
+ opacity:.92!important;
+ background:
+  radial-gradient(ellipse at 50% 100%,#f4f8ff 0 18%,transparent 19%) 0 0/100% 100% no-repeat,
+  radial-gradient(ellipse at 8% 100%,#dcecff 0 18%,transparent 19%) 0 0/100% 100% no-repeat,
+  radial-gradient(ellipse at 92% 100%,#dcecff 0 20%,transparent 21%) 0 0/100% 100% no-repeat,
+  linear-gradient(180deg,transparent 0 48%,rgba(7,20,51,.2) 49% 100%);
+ mask-image:linear-gradient(to top,#000 0%,#000 60%,transparent 100%);
+}
+html[data-theme="light"]{
+ --ui-primary:#168dc5!important;--ui-primary-hover:#36a9dc!important;
+ --ui-bg:#edf6ff!important;--ui-surface:#fff!important;--ui-surface2:#e8f3ff!important;
+ --ui-text:#13264d!important;--ui-muted:#526987!important;
+ --bg:#edf6ff!important;--background:#edf6ff!important;--surface:#fff!important;
+ --surface-2:#e8f3ff!important;--card:#fff!important;--text:#13264d!important;
+ --muted:#526987!important;--primary:#168dc5!important;--accent:#168dc5!important;
+}
+html[data-theme="light"] body{background:linear-gradient(180deg,#eaf5ff,#f7fbff)!important;color:#13264d!important}
+html[data-theme="light"] .panel,html[data-theme="light"] .form-card,html[data-theme="light"] .glass,
+html[data-theme="light"] .card,html[data-theme="light"] .item,html[data-theme="light"] .stat,
+html[data-theme="light"] .welcome{background:rgba(255,255,255,.95)!important;color:#13264d!important;border-color:rgba(35,142,197,.18)!important}
+@media(max-width:600px){
+ html[data-theme="dark"] .youth-globalbar::before,html:not([data-theme]) .youth-globalbar::before{height:14px!important}
+ html[data-theme="dark"] body::after,html:not([data-theme]) body::after{height:65px!important}
+}
+@media(prefers-reduced-motion:reduce){html[data-theme="dark"] body::before,html:not([data-theme]) body::before{animation:none!important}}
