@@ -2,7 +2,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.44';
+ const appVersion='1.0.45';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -205,6 +205,98 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
  const holidayOrder=["christmas","circumcision","epiphany","cana","annunciation","jonah_fast","great_lent","lazarus_saturday","palm_sunday","holy_week","holy_thursday","good_friday","holy_saturday","resurrection","thomas_sunday","ascension","pentecost","st_mark","apostles","st_mary_fast","virgin_feast","transfiguration","nayrouz","cross_feast","st_george"];
  const holidayGlyphs={"tree":"🎄","stars":"✦","crystals":"❄️","snow":"❅","sleigh":"🛷","reindeer":"🦌","manger":"🐑","gifts":"🎁","bells":"🔔","candles":"🕯️","cross":"✝️","light":"✨","flowers":"🌸","water":"💧","dove":"🕊️","rays":"☀️","river":"🌊","jars":"🏺","grapes":"🍇","lily":"🌷","wings":"🪽","whale":"🐋","waves":"🌊","scroll":"📜","olive":"🌿","curtain":"🟣","tomb":"🪨","stone":"🪨","palm":"🌿","procession":"👣","crown":"👑","dark_curtain":"▪️","chalice":"🍷","bread":"🍞","dawn":"🌅","church":"⛪","bible":"📖","cloud":"☁️","flames":"🔥","lion":"🦁","gospel":"📜","roses":"🌹","mountain":"⛰️","lantern":"🏮","horse":"🐎","star":"⭐"};
  const SUPER_ADMIN_ID='d21bc153-bb7f-4683-85a6-ee623b304be4';
+ const holidayPalettes={
+  christmas:['#163b70','#6bc5ef','#f2c66d','#eaf6ff'],
+  circumcision:['#4b244f','#c68bd2','#e6c58b','#fff2fa'],
+  epiphany:['#123e67','#55b9d7','#e7cf83','#eafaff'],
+  cana:['#4b285d','#bd80cf','#d9b66e','#fff3ff'],
+  annunciation:['#244c69','#8fc9df','#e8c98a','#f1fbff'],
+  jonah_fast:['#123e58','#43a9bd','#d5c17b','#e9fbff'],
+  great_lent:['#35254e','#9d83bd','#c8ad83','#f5efff'],
+  lazarus_saturday:['#3c493e','#9dbb8b','#d5bd86','#f3fff0'],
+  palm_sunday:['#254b3d','#8ebc83','#e1c77e','#f3fff1'],
+  holy_week:['#29283c','#8e789f','#bba58d','#f1eff8'],
+  holy_thursday:['#3c2d4d','#b39acb','#d8c28c','#faf4ff'],
+  good_friday:['#292b34','#9b777c','#c6b39b','#f6f0ef'],
+  holy_saturday:['#253d55','#83b9d8','#e0c27d','#effaff'],
+  resurrection:['#28513d','#91c99a','#e8cf78','#f2fff3'],
+  thomas_sunday:['#30435e','#9eb8d8','#d8c58e','#f3f7ff'],
+  ascension:['#304d78','#9ec9e8','#e6d08d','#f2f9ff'],
+  pentecost:['#632d28','#e28b55','#e6c878','#fff5ed'],
+  st_mark:['#4a3828','#c49b63','#e0ca91','#fff8e9'],
+  apostles:['#3d4857','#9eafbd','#ddc58b','#f7fbff'],
+  st_mary_fast:['#533b67','#c49bd5','#e5c88d','#fff5ff'],
+  virgin_feast:['#49325f','#c69bd7','#e7cc8d','#fff5ff'],
+  transfiguration:['#4b482b','#d3bf70','#f1dfa0','#fffced'],
+  nayrouz:['#653b32','#d98d70','#e5c078','#fff5ef'],
+  cross_feast:['#56352d','#c48b70','#e6c47c','#fff6ef'],
+  st_george:['#3f382d','#b68d58','#e2c77f','#fff9ed']
+ };
+ const applyHolidayPalette=id=>{
+  let style=document.getElementById('holiday-palette-style');
+  if(!style){style=document.createElement('style');style.id='holiday-palette-style';document.head.append(style)}
+  const p=holidayPalettes[id];
+  if(!p){style.textContent='';return}
+  const [deep,accent,gold,pale]=p;
+  style.textContent=`
+   html body[data-holiday-preset="${id}"]{
+    background:
+     radial-gradient(ellipse at 50% -12%,color-mix(in srgb,${accent} 34%,transparent),transparent 54%),
+     radial-gradient(ellipse at 8% 78%,color-mix(in srgb,${gold} 12%,transparent),transparent 42%),
+     linear-gradient(155deg,${deep} 0%,color-mix(in srgb,${deep} 78%,#07152c) 100%)!important;
+    color:${pale}!important;
+   }
+   html[data-theme="light"] body[data-holiday-preset="${id}"]{
+    background:
+     radial-gradient(ellipse at 50% -12%,#fff 0%,transparent 55%),
+     radial-gradient(ellipse at 8% 78%,color-mix(in srgb,${accent} 18%,transparent),transparent 45%),
+     linear-gradient(155deg,color-mix(in srgb,${pale} 88%,white) 0%,#fff 54%,color-mix(in srgb,${accent} 13%,white) 100%)!important;
+    color:${deep}!important;
+   }
+   html body[data-holiday-preset="${id}"] .panel,
+   html body[data-holiday-preset="${id}"] .form-card,
+   html body[data-holiday-preset="${id}"] .glass,
+   html body[data-holiday-preset="${id}"] .card,
+   html body[data-holiday-preset="${id}"] .item,
+   html body[data-holiday-preset="${id}"] .stat,
+   html body[data-holiday-preset="${id}"] .welcome,
+   html body[data-holiday-preset="${id}"] .metric,
+   html body[data-holiday-preset="${id}"] .thread,
+   html body[data-holiday-preset="${id}"] .member{
+    border-color:color-mix(in srgb,${accent} 35%,transparent)!important;
+    box-shadow:0 14px 36px color-mix(in srgb,${deep} 22%,transparent),inset 0 1px 0 rgba(255,255,255,.12)!important;
+   }
+   html body[data-holiday-preset="${id}"] .youth-globalbar{
+    border-color:color-mix(in srgb,${accent} 35%,transparent)!important;
+    background:color-mix(in srgb,${deep} 88%,transparent)!important;
+   }
+   html[data-theme="light"] body[data-holiday-preset="${id}"] .panel,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] .form-card,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] .glass,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] .card,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] .item,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] .stat,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] .welcome,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] .metric,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] .thread,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] .member{
+    background:color-mix(in srgb,white 94%,${pale})!important;
+    color:${deep}!important;
+    border-color:color-mix(in srgb,${accent} 25%,white)!important;
+    box-shadow:0 14px 34px color-mix(in srgb,${deep} 10%,transparent),inset 0 1px 0 white!important;
+   }
+   html[data-theme="light"] body[data-holiday-preset="${id}"] h1,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] h2,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] h3,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] strong,
+   html[data-theme="light"] body[data-holiday-preset="${id}"] label{color:${deep}!important}
+   html body[data-holiday-preset="${id}"] .holiday-element{
+    filter:drop-shadow(0 0 8px color-mix(in srgb,${accent} 60%,transparent))!important;
+   }
+   html[data-theme="light"] body[data-holiday-preset="${id}"] .holiday-element{color:${deep}!important}
+   html[data-theme="dark"] body[data-holiday-preset="${id}"] .holiday-element{color:${pale}!important}
+  `;
+ };
  const inHolidayPeriod=(cfg,today)=>((!cfg.starts_on||today>=cfg.starts_on)&&(!cfg.ends_on||today<=cfg.ends_on));
  const allowedHolidayAudience=async(cfg,holidayId,uid,supabase)=>{
   if(cfg.audience_scope==='self')return uid===SUPER_ADMIN_ID;
@@ -221,6 +313,7 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
   const elements=config?.elements||{};
   const keys=Object.keys(elements).filter(key=>elements[key]&&holidayGlyphs[key]);
   document.body.dataset.holidayPreset=holidayId||'none';
+  applyHolidayPalette(holidayId);
   document.body.dataset.holidayElements=keys.join(' ');
   const selected=holidayId==='christmas'?keys.filter(key=>!['tree','sleigh','reindeer','stars','crystals','snow'].includes(key)):keys;
   let n=0;
@@ -270,7 +363,7 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
     active=[{id:data.preset||'christmas',cfg:legacy}];
    }
    if(!active.length){
-    document.body.dataset.seasonalEffect='none';document.body.dataset.holidayPreset='none';
+    document.body.dataset.seasonalEffect='none';document.body.dataset.holidayPreset='none';applyHolidayPalette(null);
     document.body.dataset.holidayElements='';document.querySelector('.holiday-elements-layer')?.remove();
     document.querySelector('.christmas-scene')?.style.setProperty('display','none','important');
     document.querySelector('.christmas-snowfall')?.style.setProperty('display','none','important');
