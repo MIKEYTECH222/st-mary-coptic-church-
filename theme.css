@@ -1282,3 +1282,70 @@ html[data-theme="light"] .youth-account::after{
 }
 html[data-theme="dark"] body::after,html:not([data-theme]) body::after,
 html[data-theme="light"] body::after{display:none!important;content:none!important}
+
+
+/* Requested finish: remove top garland, use crisp SVG flakes, add a delicate snow edge. */
+html .youth-globalbar::before{
+ display:none!important;content:none!important;background:none!important;
+}
+.christmas-snowfall span{
+ display:block!important;width:19px!important;height:19px!important;
+ padding:0!important;font-size:0!important;line-height:0!important;
+ color:#e9f7ff!important;opacity:.78!important;
+ filter:drop-shadow(0 1px 5px rgba(133,202,255,.58))!important;
+}
+.christmas-snowfall span svg{
+ display:block!important;width:100%!important;height:100%!important;
+ overflow:visible!important;
+}
+.christmas-snowfall span:nth-child(1),
+.christmas-snowfall span:nth-child(7){width:24px!important;height:24px!important}
+.christmas-snowfall span:nth-child(3),
+.christmas-snowfall span:nth-child(5),
+.christmas-snowfall span:nth-child(9),
+.christmas-snowfall span:nth-child(12){width:17px!important;height:17px!important}
+.christmas-snowfall span:nth-child(2),
+.christmas-snowfall span:nth-child(4),
+.christmas-snowfall span:nth-child(6),
+.christmas-snowfall span:nth-child(8),
+.christmas-snowfall span:nth-child(10),
+.christmas-snowfall span:nth-child(11){width:12px!important;height:12px!important;opacity:.58!important}
+html[data-theme="light"] .christmas-snowfall span{
+ color:#7fb5dc!important;opacity:.62!important;
+ filter:drop-shadow(0 1px 4px rgba(76,147,196,.3))!important;
+}
+/* Delicate snow settled along the top rim of cards, not a thick border. */
+.panel,.form-card,.glass,.card,.item,.stat,.welcome,
+.quiz-question-card,.quiz-review-attempt,.quiz-review-question,
+fieldset,.auth-container{
+ border-top-color:rgba(231,246,255,.62)!important;
+ background-image:
+  radial-gradient(ellipse 9px 4px at 7% 0%,rgba(255,255,255,.9) 0 55%,transparent 100%),
+  radial-gradient(ellipse 13px 4px at 28% 0%,rgba(225,242,255,.78) 0 52%,transparent 100%),
+  radial-gradient(ellipse 8px 4px at 53% 0%,rgba(255,255,255,.82) 0 54%,transparent 100%),
+  radial-gradient(ellipse 12px 4px at 77% 0%,rgba(224,241,255,.76) 0 52%,transparent 100%),
+  radial-gradient(ellipse 7px 4px at 94% 0%,rgba(255,255,255,.82) 0 55%,transparent 100%),
+  linear-gradient(180deg,rgba(218,239,255,.10),transparent 13px)!important;
+ background-repeat:no-repeat!important;
+ box-shadow:inset 0 2px 0 rgba(230,246,255,.10),0 14px 36px rgba(0,8,30,.16)!important;
+}
+html[data-theme="light"] .panel,html[data-theme="light"] .form-card,
+html[data-theme="light"] .glass,html[data-theme="light"] .card,
+html[data-theme="light"] .item,html[data-theme="light"] .stat,
+html[data-theme="light"] .welcome,html[data-theme="light"] .quiz-question-card,
+html[data-theme="light"] .quiz-review-attempt,html[data-theme="light"] .quiz-review-question,
+html[data-theme="light"] fieldset,html[data-theme="light"] .auth-container{
+ border-top-color:rgba(255,255,255,.98)!important;
+ background-image:
+  radial-gradient(ellipse 9px 4px at 7% 0%,rgba(255,255,255,.98) 0 55%,transparent 100%),
+  radial-gradient(ellipse 13px 4px at 28% 0%,rgba(224,243,255,.9) 0 52%,transparent 100%),
+  radial-gradient(ellipse 8px 4px at 53% 0%,rgba(255,255,255,.98) 0 54%,transparent 100%),
+  radial-gradient(ellipse 12px 4px at 77% 0%,rgba(224,243,255,.88) 0 52%,transparent 100%),
+  radial-gradient(ellipse 7px 4px at 94% 0%,rgba(255,255,255,.98) 0 55%,transparent 100%),
+  linear-gradient(180deg,rgba(214,238,255,.22),transparent 13px)!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.75),0 14px 36px rgba(46,100,150,.10)!important;
+}
+@media(max-width:700px){
+ .christmas-snowfall span:nth-child(even){display:none!important}
+ .panel,.form-card,.glass,.card,.item,.stat,.welcome{background-size:100% 12px!important}
+}
