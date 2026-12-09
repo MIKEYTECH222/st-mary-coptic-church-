@@ -2,7 +2,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.53';
+ const appVersion='1.0.54';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -419,8 +419,8 @@ html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d
   }
   document.body.append(layer);
   const scene=document.querySelector('.christmas-scene'),snow=document.querySelector('.christmas-snowfall');
-  if(scene){scene.style.setProperty('z-index','0','important');scene.style.setProperty('display',holidayId==='christmas'&&(keys.includes('tree')||keys.includes('sleigh')||keys.includes('reindeer'))?'block':'none','important')}
-  if(snow){snow.style.setProperty('z-index','0','important');snow.style.setProperty('display',holidayId==='christmas'&&(keys.includes('snow')||keys.includes('crystals')||keys.includes('stars'))?'block':'none','important')}
+  if(scene){scene.style.setProperty('z-index','3','important');scene.style.setProperty('pointer-events','none','important');scene.style.setProperty('display',holidayId==='christmas'&&(keys.includes('tree')||keys.includes('sleigh')||keys.includes('reindeer'))?'block':'none','important')}
+  if(snow){snow.style.setProperty('z-index','4','important');snow.style.setProperty('pointer-events','none','important');snow.style.setProperty('display',holidayId==='christmas'&&(keys.includes('snow')||keys.includes('crystals')||keys.includes('stars'))?'block':'none','important')}
  };
  window.previewChurchHoliday=(holidayId,config)=>{document.body.dataset.seasonalEffect=holidayId;renderHolidayLayer(holidayId,config||{elements:{}});};
  const syncSeasonalAppearance=async()=>{
