@@ -44,7 +44,7 @@ const APP_FILES = [
   "./theme.js?v=26",
   "./theme.js?v=27",
   "./theme.js?v=28",
-  "./theme.js?v=30",
+  "./theme.js?v=29",
   "./theme.js?v=30",
   "./theme.css?v=19",
   "./theme.css?v=28",
@@ -55,7 +55,7 @@ const APP_FILES = [
   "./theme.css?v=35",
   "./theme.css?v=36",
   "./theme.css?v=37",
-  "./theme.css?v=39",
+  "./theme.css?v=38",
   "./theme.css?v=39",
   "./app.js?v=8",
   "./admin-demo.js",
@@ -307,11 +307,11 @@ self.addEventListener("fetch", event => {
 
   // Serve the current theme engine to pages that still reference the previous cache-busted URL.
   if (url.origin === self.location.origin && url.pathname.endsWith("/theme.js") && ["25","26","27","28","29"].includes(url.searchParams.get("v"))) {
-    event.respondWith(fetch(new URL("./theme.js?v=29", self.location.href), { cache: "reload" }));
+    event.respondWith(fetch(new URL("./theme.js?v=30", self.location.href), { cache: "reload" }));
     return;
   }
   if (url.origin === self.location.origin && url.pathname.endsWith("/theme.css") && ["33","34","35","36","37","38"].includes(url.searchParams.get("v"))) {
-    event.respondWith(fetch(new URL("./theme.css?v=38", self.location.href), { cache: "reload" }));
+    event.respondWith(fetch(new URL("./theme.css?v=39", self.location.href), { cache: "reload" }));
     return;
   }
 
