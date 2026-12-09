@@ -1800,3 +1800,34 @@ html[data-theme="light"] .christmas-scene .snow-ridge{
 @media(max-width:700px){
  html[data-theme="light"] .christmas-snowfall span{opacity:.94!important}
 }
+
+
+/* Continuous top-to-bottom crystal snowfall in light mode. */
+html[data-theme="light"] body .christmas-snowfall{
+ position:fixed!important;inset:0!important;overflow:hidden!important;pointer-events:none!important;z-index:99969!important;
+}
+html[data-theme="light"] body .christmas-snowfall span{
+ display:block!important;position:absolute!important;top:-12vh!important;
+ animation-name:winterLightCrystalFall!important;
+ animation-timing-function:linear!important;
+ animation-iteration-count:infinite!important;
+ animation-duration:26s!important;
+ will-change:transform!important;
+}
+html[data-theme="light"] body .christmas-snowfall span:nth-child(5n+1){animation-duration:19s!important}
+html[data-theme="light"] body .christmas-snowfall span:nth-child(5n+2){animation-duration:23s!important}
+html[data-theme="light"] body .christmas-snowfall span:nth-child(5n+3){animation-duration:28s!important}
+html[data-theme="light"] body .christmas-snowfall span:nth-child(5n+4){animation-duration:32s!important}
+html[data-theme="light"] body .christmas-snowfall span:nth-child(5n){animation-duration:25s!important}
+@keyframes winterLightCrystalFall{
+ 0%{transform:translate3d(0,-8vh,0) rotate(0deg)}
+ 38%{transform:translate3d(var(--sway,24px),40vh,0) rotate(145deg)}
+ 72%{transform:translate3d(calc(var(--sway,24px)*-.55),82vh,0) rotate(275deg)}
+ 100%{transform:translate3d(calc(var(--sway,24px)*.35),122vh,0) rotate(360deg)}
+}
+@media(max-width:700px){
+ html[data-theme="light"] body .christmas-snowfall span{display:block!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme="light"] body .christmas-snowfall span{animation:none!important;top:18vh!important}
+}
