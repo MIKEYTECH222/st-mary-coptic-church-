@@ -1932,3 +1932,90 @@ html[data-theme="dark"] body .christmas-scene .starshine{
  html[data-theme="light"] body .christmas-snowfall span,
  html[data-theme="dark"] body .christmas-snowfall span{animation:none!important;top:18vh!important}
 }
+
+
+/* Falling decorations stay behind frosted cards; the same controls apply in both themes. */
+html body{isolation:isolate!important}
+html body .christmas-snowfall{z-index:1!important;pointer-events:none!important}
+html body .christmas-scene{z-index:0!important;pointer-events:none!important}
+html body main,html body .page-shell,html body .page-content,html body .content-wrap{
+ position:relative!important;z-index:2!important;
+}
+html body .panel,html body .form-card,html body .glass,html body .card,
+html body .item,html body .stat,html body .welcome,
+html body .quiz-question-card,html body .quiz-review-attempt,
+html body .quiz-review-question,html body fieldset,html body .auth-container,
+html body .thread,html body .metric,html body .check-card,
+html body .prayer,html body .day,html body .member,html body .entry{
+ position:relative!important;z-index:3!important;
+ backdrop-filter:blur(10px) saturate(125%)!important;
+ -webkit-backdrop-filter:blur(10px) saturate(125%)!important;
+}
+html[data-theme="light"] body .panel,
+html[data-theme="light"] body .form-card,
+html[data-theme="light"] body .glass,
+html[data-theme="light"] body .card,
+html[data-theme="light"] body .item,
+html[data-theme="light"] body .stat,
+html[data-theme="light"] body .welcome,
+html[data-theme="light"] body .quiz-question-card,
+html[data-theme="light"] body .quiz-review-attempt,
+html[data-theme="light"] body .quiz-review-question,
+html[data-theme="light"] body fieldset,
+html[data-theme="light"] body .auth-container,
+html[data-theme="light"] body .thread,
+html[data-theme="light"] body .metric,
+html[data-theme="light"] body .check-card,
+html[data-theme="light"] body .prayer,
+html[data-theme="light"] body .day,
+html[data-theme="light"] body .member,
+html[data-theme="light"] body .entry{
+ background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(247,251,255,.82))!important;
+}
+html[data-theme="dark"] body .panel,
+html[data-theme="dark"] body .form-card,
+html[data-theme="dark"] body .glass,
+html[data-theme="dark"] body .card,
+html[data-theme="dark"] body .item,
+html[data-theme="dark"] body .stat,
+html[data-theme="dark"] body .welcome,
+html[data-theme="dark"] body .quiz-question-card,
+html[data-theme="dark"] body .quiz-review-attempt,
+html[data-theme="dark"] body .quiz-review-question,
+html[data-theme="dark"] body fieldset,
+html[data-theme="dark"] body .auth-container,
+html[data-theme="dark"] body .thread,
+html[data-theme="dark"] body .metric,
+html[data-theme="dark"] body .check-card,
+html[data-theme="dark"] body .prayer,
+html[data-theme="dark"] body .day,
+html[data-theme="dark"] body .member,
+html[data-theme="dark"] body .entry{
+ background:linear-gradient(145deg,rgba(15,37,77,.88),rgba(10,27,59,.82))!important;
+}
+
+/* Shared seasonal presets selected by the Super Admin. */
+html body[data-seasonal-effect="none"] .christmas-snowfall,
+html body[data-seasonal-effect="none"] .christmas-scene{display:none!important}
+html body[data-seasonal-effect="snow"] .christmas-snowfall .star,
+html body[data-seasonal-effect="crystals"] .christmas-snowfall .star{display:none!important}
+html body[data-seasonal-effect="stars"] .christmas-snowfall .flake{display:none!important}
+html body[data-seasonal-effect="snow"] .christmas-scene::after,
+html body[data-seasonal-effect="snow"] .christmas-scene .santa-ride,
+html body[data-seasonal-effect="snow"] .christmas-scene .tree,
+html body[data-seasonal-effect="snow"] .christmas-scene .winter-cabin,
+html body[data-seasonal-effect="snow"] .christmas-scene .hill-deer,
+html body[data-seasonal-effect="snow"] .christmas-scene .hill-antler,
+html body[data-seasonal-effect="snow"] .christmas-scene .starshine{display:none!important}
+html body[data-seasonal-effect="stars"] .christmas-scene,
+html body[data-seasonal-effect="crystals"] .christmas-scene{display:none!important}
+html body[data-seasonal-effect="winter"] .christmas-scene::after,
+html body[data-seasonal-effect="winter"] .christmas-scene .santa-ride{display:none!important}
+html body[data-seasonal-effect="winter"] .christmas-snowfall .star,
+html body[data-seasonal-effect="winter"] .christmas-snowfall .flake{display:block!important}
+@media(prefers-reduced-motion:reduce){
+ html body .panel,html body .form-card,html body .glass,html body .card,
+ html body .item,html body .stat,html body .welcome{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+}
