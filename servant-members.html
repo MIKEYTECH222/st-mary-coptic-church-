@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة أعضاء المجموعة | كنيسة العذراء مريم والبابا كيرلس السادس – باغخان</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}header{padding:16px max(18px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#11182a;border-bottom:1px solid #30394d}main{max-width:1050px;margin:28px auto;padding:0 14px}.panel,.member{background:#171f31;border:1px solid #30394d;border-radius:15px;padding:18px;margin-bottom:15px}p{color:#b9c5dc;line-height:1.8}a,button{padding:11px 16px;border:0;border-radius:9px;background:#405b9b;color:white;text-decoration:none;cursor:pointer;font-weight:bold;font:inherit}select,input{padding:11px;border-radius:9px;border:1px solid #46536d;background:#101827;color:white;width:100%;margin-top:7px}.filters,.controls{display:grid;gap:10px}.filters{grid-template-columns:1fr 1fr}.member{display:grid;grid-template-columns:1fr 2fr;gap:16px;align-items:center}.controls{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end}.member h3{margin:0;color:#b7c4ff}#message{min-height:25px;color:#ffd36a}@media(max-width:700px){.member{grid-template-columns:1fr}.controls,.filters{grid-template-columns:1fr 1fr}.controls button{grid-column:1/-1}}
-</style>  <link rel="stylesheet" href="./theme.css?v=19">
+</style>  <link rel="stylesheet" href="./theme.css?v=25">
 </head><body>
 <header><strong>👥 إدارة أعضاء مجموعتي</strong><nav><a href="servant.html">لوحة الخادم</a> <button id="logout">خروج</button></nav></header>
 <main><section class="panel"><h1>قبول الأعضاء وتعيين الخدام</h1><p>تقدر تقبل أو ترفض طلبات الانضمام لمجموعاتك، وتحوّل العضو إلى خادم وتعيّن له مجموعة من مجموعاتك. لا يمكنك إدارة حسابات خارج مجموعاتك أو تغيير حساب أدمن.</p><div class="filters"><label>عرض الحسابات<select id="filter"><option value="pending">طلبات معلقة</option><option value="all">كل الحسابات المتاحة</option><option value="approved">المقبولة</option><option value="rejected">المرفوضة</option></select></label><label>بحث بالاسم<input id="search" placeholder="اكتب اسم العضو"></label></div><p id="message">جاري تحميل البيانات...</p></section><section id="list"></section></main>
@@ -51,6 +51,6 @@ $("filter").addEventListener("change",render);$("search").addEventListener("inpu
 $("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT"); await supabase.auth.signOut();
   location.replace("./index.html?logged_out=1");});
 await init();
-</script><script src="./install.js"></script>  <script src="./theme.js?v=18"></script>
+</script><script src="./install.js"></script>  <script src="./theme.js?v=20"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
 </body></html>
