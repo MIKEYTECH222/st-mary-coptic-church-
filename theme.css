@@ -1628,3 +1628,25 @@ html[data-theme="light"] .christmas-scene .hill-deer-eye{fill:#173e67!important}
   animation:none!important;
  }
 }
+
+
+/* Keep the hill deer crisp and readable in both themes after splitting its moving parts. */
+.christmas-scene .hill-deer-body{
+ fill:#d8efff!important;stroke:#d8efff!important;stroke-width:3.4!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.christmas-scene .hill-deer-legs{
+ fill:none!important;stroke:#d8efff!important;stroke-width:4!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.christmas-scene .hill-antler{
+ fill:none!important;stroke:#d8efff!important;stroke-width:2.6!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+html[data-theme="light"] .christmas-scene .hill-deer-body{
+ fill:#d9eafa!important;stroke:#315b86!important;
+}
+html[data-theme="light"] .christmas-scene .hill-deer-legs,
+html[data-theme="light"] .christmas-scene .hill-antler{
+ stroke:#315b86!important;
+}
