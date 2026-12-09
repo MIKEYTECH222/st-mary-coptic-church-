@@ -220,14 +220,21 @@ async function init(){
  currentUser=user;
  const {data:profile,error:profileError}=await supabase.from("profiles").select("role,approval_status").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="admin"||profile.approval_status!=="approved"){location.replace("./dashboard.html");return}
- const [{data,error},{data:people,error:peopleError}]=await Promise.all([
+ const [{data,error},{data:people,error:peopleError},{data:audienceRows,error:audienceError}]=await Promise.all([
   supabase.from("seasonal_appearance_settings").select("enabled,preset,starts_on,ends_on,holiday_configs").eq("id",true).maybeSingle(),
-  supabase.from("profiles").select("id,full_name,role").eq("approval_status","approved").order("full_name")
+  supabase.from("profiles").select("id,full_name,role").eq("approval_status","approved").order("full_name"),
+  supabase.from("seasonal_appearance_audience").select("holiday_id,user_id")
  ]);
  if(error){$("currentStatus").textContent="تعذر تحميل الإعدادات: "+error.message;return}
  profiles=peopleError?[]:(people||[]);
  if(peopleError)console.warn("Could not load audience list:",peopleError.message);
  savedConfigs=data?.holiday_configs&&typeof data.holiday_configs==="object"?data.holiday_configs:{};
+ if(!audienceError)(audienceRows||[]).forEach(row=>{
+  if(!holidayById[row.holiday_id])return;
+  const cfg=ensureConfig(row.holiday_id);
+  cfg.audience_user_ids.push(row.user_id);
+ });
+ if(audienceError)console.warn("Could not load audience assignments:",audienceError.message);
  savedConfigs.__legacy={enabled:data?.enabled??true,preset:data?.preset||"christmas",starts_on:data?.starts_on||null,ends_on:data?.ends_on||null};
  currentId=holidayById[data?.preset]?data.preset:"christmas";
  renderHolidayOptions();$("holidaySelect").value=currentId;fillCurrent();
@@ -247,12 +254,27 @@ $("settingsForm").addEventListener("submit",async event=>{
  const c=captureCurrent(),problem=validateConfig(c);if(problem){say(problem);return}
  c.updated_at=new Date().toISOString();
  const holiday=holidayById[currentId];
- const payload={id:true,enabled:c.enabled,preset:currentId,starts_on:c.starts_on,ends_on:c.ends_on,holiday_configs:Object.fromEntries(Object.entries(savedConfigs).filter(([k])=>k!=="__legacy")),updated_by:currentUser.id,updated_at:new Date().toISOString()};
+ const configsForDb={};
+ Object.entries(savedConfigs).filter(([k])=>k!=="__legacy").forEach(([id,value])=>{
+  const clean={...value};delete clean.audience_user_ids;configsForDb[id]=clean;
+ });
+ const payload={id:true,enabled:c.enabled,preset:currentId,starts_on:c.starts_on,ends_on:c.ends_on,holiday_configs:configsForDb,updated_by:currentUser.id,updated_at:new Date().toISOString()};
  $("save").disabled=true;say("جاري حفظ إعدادات "+holiday.label+"...");
  const {data,error}=await supabase.from("seasonal_appearance_settings").upsert(payload,{onConflict:"id"}).select("enabled,preset,starts_on,ends_on,holiday_configs").single();
- $("save").disabled=false;
- if(error){say("فشل الحفظ: "+error.message);return}
- savedConfigs=data.holiday_configs||savedConfigs;fillCurrent();
+ if(error){$("save").disabled=false;say("فشل حفظ إعدادات العيد: "+error.message);return}
+ const {error:deleteAudienceError}=await supabase.from("seasonal_appearance_audience").delete().eq("holiday_id",currentId);
+ if(deleteAudienceError){$("save").disabled=false;say("تم حفظ شكل العيد، لكن فشل تحديث قائمة الأشخاص: "+deleteAudienceError.message);return}
+ if(c.audience_scope==="selected"&&c.audience_user_ids.length){
+  const rows=c.audience_user_ids.map(user_id=>({holiday_id:currentId,user_id}));
+  const {error:insertAudienceError}=await supabase.from("seasonal_appearance_audience").insert(rows);
+  if(insertAudienceError){$("save").disabled=false;say("تم حفظ شكل العيد، لكن فشل حفظ الأشخاص المحددين: "+insertAudienceError.message);return}
+ }
+ const localAudience={};
+ Object.entries(savedConfigs).forEach(([id,value])=>{if(id!=="__legacy")localAudience[id]=value.audience_user_ids||[]});
+ savedConfigs=data.holiday_configs||{};
+ Object.entries(localAudience).forEach(([id,ids])=>{if(savedConfigs[id])savedConfigs[id].audience_user_ids=ids});
+ ensureConfig(currentId).audience_user_ids=c.audience_user_ids;
+ $("save").disabled=false;fillCurrent();
  say("تم حفظ إعدادات "+holiday.label+" بنجاح. إعدادات بقية الأعياد محفوظة كما هي.",true);
  await logUserEvent("UPDATE_SEASONAL_APPEARANCE",{holiday:currentId,enabled:c.enabled,audience_scope:c.audience_scope,audience_user_count:c.audience_user_ids.length,starts_on:c.starts_on,ends_on:c.ends_on,element_count:Object.values(c.elements).filter(Boolean).length});
 });
