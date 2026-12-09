@@ -2019,3 +2019,37 @@ html body[data-seasonal-effect="winter"] .christmas-snowfall .flake{display:bloc
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  }
 }
+
+
+/* Holiday library: per-feast decoration selection and audience-safe rendering. */
+html body .holiday-elements-layer{
+ position:fixed!important;inset:0!important;z-index:1!important;overflow:hidden!important;pointer-events:none!important;
+}
+html body .holiday-element{
+ position:absolute!important;top:-12vh!important;display:block!important;line-height:1!important;
+ font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif!important;
+ opacity:.67!important;filter:drop-shadow(0 0 7px rgba(130,196,234,.34))!important;
+ animation:holidaySymbolFall 25s linear infinite!important;will-change:transform!important;
+}
+html[data-theme="light"] body .holiday-element{
+ color:#276f9b!important;filter:drop-shadow(0 0 3px rgba(255,255,255,.8)) drop-shadow(0 0 8px rgba(68,142,185,.25))!important;
+}
+html[data-theme="dark"] body .holiday-element{
+ color:#d9f0ff!important;filter:drop-shadow(0 0 4px rgba(255,255,255,.42)) drop-shadow(0 0 9px rgba(92,169,219,.34))!important;
+}
+@keyframes holidaySymbolFall{
+ 0%{transform:translate3d(0,-12vh,0) rotate(-14deg);opacity:0}
+ 10%{opacity:.72}
+ 48%{transform:translate3d(var(--holiday-sway,24px),48vh,0) rotate(145deg)}
+ 100%{transform:translate3d(calc(var(--holiday-sway,24px)*-.35),116vh,0) rotate(340deg);opacity:.08}
+}
+html body[data-holiday-preset]:not([data-holiday-preset="christmas"]) .christmas-scene,
+html body[data-holiday-preset]:not([data-holiday-preset="christmas"]) .christmas-snowfall{display:none!important}
+html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="tree"]) .christmas-scene::after{display:none!important}
+html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="sleigh"]) .christmas-scene .santa-ride{display:none!important}
+html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="reindeer"]) .christmas-scene .santa-ride .deer,
+html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="reindeer"]) .christmas-scene .santa-ride .antler{display:none!important}
+html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="stars"]) .christmas-snowfall span.star{display:none!important}
+html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="crystals"]) .christmas-snowfall span.flake{display:none!important}
+html body[data-holiday-preset="christmas"]:not([data-holiday-elements~="snow"]) .christmas-snowfall{display:none!important}
+@media(prefers-reduced-motion:reduce){html body .holiday-element{animation:none!important;top:22vh!important}}
