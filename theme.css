@@ -1487,3 +1487,18 @@ html[data-theme="light"] .christmas-scene .window{fill:#e7af4f!important}
  .christmas-snowfall span{animation:none!important;top:14vh!important;opacity:.5!important}
 }
 
+
+
+/* Highest-specificity kill switch: absolutely no decoration on the top header. */
+html[data-theme="dark"] body .youth-globalbar::before,
+html[data-theme="dark"] body .youth-globalbar::after,
+html[data-theme="light"] body .youth-globalbar::before,
+html[data-theme="light"] body .youth-globalbar::after,
+html:not([data-theme]) body .youth-globalbar::before,
+html:not([data-theme]) body .youth-globalbar::after,
+html body .youth-globalbar::before,
+html body .youth-globalbar::after{
+ content:none!important;display:none!important;visibility:hidden!important;
+ opacity:0!important;background:none!important;border:0!important;
+ box-shadow:none!important;filter:none!important;height:0!important;min-height:0!important;
+}
