@@ -1502,3 +1502,51 @@ html body .youth-globalbar::after{
  opacity:0!important;background:none!important;border:0!important;
  box-shadow:none!important;filter:none!important;height:0!important;min-height:0!important;
 }
+
+
+/* Subtle animated Santa sleigh and reindeer along the snowy bottom edge. */
+.christmas-scene{overflow:hidden!important;isolation:isolate!important}
+.christmas-scene .santa-ride{
+ transform-box:view-box!important;transform-origin:0 0!important;
+ animation:santaSleighCrossing 94s linear infinite!important;
+ opacity:.82!important;will-change:transform!important;
+}
+.christmas-scene .santa-ride-art{transform-origin:0 0!important}
+.christmas-scene .ride-deer{fill:#dceeff!important;stroke:#dceeff!important;stroke-width:2.1!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.christmas-scene .ride-deer-back{opacity:.78!important}
+.christmas-scene .ride-legs,.christmas-scene .ride-antlers{
+ fill:none!important;stroke:#dceeff!important;stroke-width:2.6!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.christmas-scene .ride-nose{fill:#f27683!important;stroke:none!important}
+.christmas-scene .ride-reins{fill:none!important;stroke:#d2b47d!important;stroke-width:1.7!important;opacity:.8!important}
+.christmas-scene .sleigh-body{fill:#b8324d!important;stroke:#f3c8ce!important;stroke-width:1.6!important}
+.christmas-scene .sleigh-runner,.christmas-scene .sleigh-rail{
+ fill:none!important;stroke:#e7c77e!important;stroke-width:3!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.christmas-scene .santa-coat{fill:#c9344b!important;stroke:#f6dfe2!important;stroke-width:1.4!important}
+.christmas-scene .santa-face{fill:#f1c7a9!important;stroke:#fff1e9!important;stroke-width:1!important}
+.christmas-scene .santa-beard{fill:#fff!important;stroke:#dcecff!important;stroke-width:1!important}
+.christmas-scene .santa-hat{fill:#cf344d!important;stroke:#9d263d!important;stroke-width:1!important}
+.christmas-scene .santa-hat-trim{fill:none!important;stroke:#fff!important;stroke-width:3!important;stroke-linecap:round!important}
+.christmas-scene .santa-hat-tip{fill:#fff!important;stroke:#e4eff8!important;stroke-width:1!important}
+.christmas-scene .santa-arm{fill:none!important;stroke:#f4d7d9!important;stroke-width:3!important;stroke-linecap:round!important}
+.christmas-scene .gift{stroke:#fff1d4!important;stroke-width:1!important}
+.christmas-scene .gift-blue{fill:#5cbfe9!important}
+.christmas-scene .gift-gold{fill:#e6b85f!important}
+@keyframes santaSleighCrossing{
+ 0%{transform:translateX(-28%)}
+ 100%{transform:translateX(150%)}
+}
+html[data-theme="light"] .christmas-scene .santa-ride{opacity:.72!important}
+html[data-theme="light"] .christmas-scene .ride-deer{fill:#d9eafa!important;stroke:#315b86!important}
+html[data-theme="light"] .christmas-scene .ride-legs,
+html[data-theme="light"] .christmas-scene .ride-antlers{fill:none!important;stroke:#315b86!important}
+html[data-theme="light"] .christmas-scene .sleigh-runner,
+html[data-theme="light"] .christmas-scene .sleigh-rail{stroke:#b58d45!important}
+@media(max-width:700px){
+ .christmas-scene .santa-ride-art{transform:scale(1.55)!important}
+ .christmas-scene .santa-ride{animation-duration:80s!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .christmas-scene .santa-ride{animation:none!important;transform:translateX(4%)!important}
+}
