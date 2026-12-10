@@ -37,7 +37,7 @@ body{margin:0;min-height:100vh;color:var(--ui-text,#f3f7ff)}
 .toggle-line input{width:19px;height:19px;accent-color:var(--ui-primary,#43a6d6)}
 .editor-title{margin:20px 0 11px;font-size:1rem}
 .entry-editor{display:grid;gap:10px}
-.entry-row{display:grid;grid-template-columns:.82fr .72fr .72fr 1.2fr 1.1fr auto;gap:9px;align-items:end;padding:12px;border:1px solid var(--liturgy-border);border-radius:15px;background:rgba(100,160,205,.055)}
+.entry-row{display:grid;grid-template-columns:.95fr 1fr 1fr 1.25fr .85fr 1.1fr auto;gap:9px;align-items:end;padding:12px;border:1px solid var(--liturgy-border);border-radius:15px;background:rgba(100,160,205,.055)}
 .entry-field{display:grid;gap:6px;min-width:0}
 .entry-field label{font-size:.82rem;color:var(--liturgy-muted);font-weight:700}
 .entry-field input,.entry-field select{min-height:41px;padding:8px 10px}
@@ -53,18 +53,18 @@ body{margin:0;min-height:100vh;color:var(--ui-text,#f3f7ff)}
 .schedule-list h3{margin:0;font-size:1.12rem}
 .schedule-description{margin:7px 0 15px;color:var(--liturgy-muted);line-height:1.7}
 .schedule-items{display:grid;gap:9px}
-.schedule-item{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(90px,.65fr) minmax(0,1.5fr);gap:8px;align-items:center;border:1px solid var(--liturgy-border);border-radius:13px;padding:10px 12px;background:rgba(100,160,205,.07)}
+.schedule-item{display:grid;grid-template-columns:minmax(90px,.7fr) minmax(150px,1fr) minmax(0,1.5fr) auto;gap:8px;align-items:center;border:1px solid var(--liturgy-border);border-radius:13px;padding:10px 12px;background:rgba(100,160,205,.07)}
 .schedule-day{font-weight:800}
 .schedule-time{font-weight:850;color:var(--ui-primary,#65bce6);white-space:normal;line-height:1.7}
-.schedule-place{min-width:0;overflow-wrap:anywhere}
+.schedule-place{min-width:0;overflow-wrap:anywhere}.schedule-floor{color:var(--liturgy-muted);font-size:.9rem;white-space:nowrap}
 .schedule-note{grid-column:1/-1;color:var(--liturgy-muted);font-size:.88rem;padding-top:5px;border-top:1px solid var(--liturgy-border)}
 .list-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:14px;color:var(--liturgy-muted);font-size:.85rem}
 .state-pill{font-size:.78rem;border-radius:999px;padding:5px 10px;background:rgba(74,174,126,.13);color:#69c99a;border:1px solid rgba(74,174,126,.25)}
 .state-pill.off{background:rgba(190,120,70,.12);color:#e3ad76;border-color:rgba(190,120,70,.25)}
 .empty-state{padding:28px 14px;border:1px dashed var(--liturgy-border);border-radius:16px;text-align:center;color:var(--liturgy-muted);line-height:1.8}
 .inline-status{margin:12px 0 0;min-height:22px;color:var(--liturgy-muted)}
-@media(max-width:760px){.entry-row{grid-template-columns:1fr 1fr}.entry-field.place-field,.entry-field.note-field,.remove-entry{grid-column:span 2}.remove-entry{width:100%}.schedule-item{grid-template-columns:1fr auto}.schedule-place{grid-column:1/-1}.schedule-note{grid-column:1/-1}}
-@media(max-width:520px){.page-heading{margin-top:18px}.intro-panel{align-items:flex-start}.intro-icon{width:48px;height:48px;flex-basis:48px;font-size:24px}.form-grid{grid-template-columns:1fr}.entry-row{grid-template-columns:1fr 1fr}.entry-field.day-field,.entry-field.start-time-field,.entry-field.end-time-field{grid-column:span 1}.entry-field.place-field,.entry-field.note-field,.remove-entry{grid-column:span 2}.schedule-item{grid-template-columns:1fr auto}}
+@media(max-width:760px){.entry-row{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-field.note-field,.remove-entry{grid-column:1/-1}.remove-entry{width:100%}.schedule-item{grid-template-columns:minmax(0,1fr) auto}.schedule-place,.schedule-floor,.schedule-note{grid-column:1/-1}}
+@media(max-width:520px){.page-heading{margin-top:18px}.intro-panel{align-items:flex-start}.intro-icon{width:48px;height:48px;flex-basis:48px;font-size:24px}.form-grid{grid-template-columns:1fr}.entry-row{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-field.day-field,.entry-field.start-time-field,.entry-field.end-time-field,.entry-field.floor-field{grid-column:span 1}.entry-field.place-field,.entry-field.note-field,.remove-entry{grid-column:span 2}.schedule-item{grid-template-columns:minmax(0,1fr) auto}}
 </style>
 </head>
 <body>
@@ -75,11 +75,11 @@ body{margin:0;min-height:100vh;color:var(--ui-text,#f3f7ff)}
 <main class="liturgy-main">
  <section class="liturgy-panel intro-panel">
   <div class="intro-icon" aria-hidden="true">✝️</div>
-  <div><h2>«بيتي بيت الصلاة يُدعى»</h2><p>اختار القائمة المناسبة وشوف اليوم والساعة ومكان القداس. القوائم دي بيحدّثها الأدمن باستمرار.</p></div>
+  <div><h2>«بيتي بيت الصلاة يُدعى»</h2><p>اختار القائمة المناسبة وشوف يوم القداس واسم الكنيسة والدور ووقت البداية والنهاية.</p></div>
  </section>
 
  <section id="adminPanel" class="liturgy-panel admin-tools" hidden>
-  <div class="section-heading"><div><h2>إدارة قوائم القداسات</h2><p class="muted">أنشئ قوائم متعددة، وحدد لكل قداس وقت البداية ووقت الانتهاء ومكانه.</p></div></div>
+  <div class="section-heading"><div><h2>إدارة قوائم القداسات</h2><p class="muted">أنشئ قوائم متعددة، وحدد لكل قداس يوم الأسبوع واسم الكنيسة والدور ووقت البداية والنهاية.</p></div></div>
   <div class="form-grid">
    <div class="field"><label for="manageList">القائمة المحفوظة</label><select id="manageList"><option value="__new__">+ إنشاء قائمة جديدة</option></select></div>
    <div class="field"><label for="listTitle">اسم القائمة</label><input id="listTitle" maxlength="120" required placeholder="مثال: قداسات كنيسة العذراء"></div>
@@ -134,11 +134,12 @@ function createEntryEditor(entry={}){
  day.value=DAY_LABELS[entry.day]?entry.day:"friday";
  const startTime=document.createElement("input");startTime.type="time";startTime.required=true;startTime.dataset.field="start_time";startTime.value=entry.start_time||entry.time||"";startTime.setAttribute("aria-label","وقت بداية القداس");
  const endTime=document.createElement("input");endTime.type="time";endTime.required=true;endTime.dataset.field="end_time";endTime.value=entry.end_time||"";endTime.setAttribute("aria-label","وقت انتهاء القداس");
- const place=document.createElement("input");place.type="text";place.maxLength=180;place.required=true;place.dataset.field="place";place.placeholder="اسم الكنيسة أو المكان";place.value=entry.place||"";place.setAttribute("aria-label","مكان القداس");
+ const place=document.createElement("input");place.type="text";place.maxLength=180;place.required=true;place.dataset.field="place";place.placeholder="مثال: كنيسة العذراء مريم";place.value=entry.place||"";place.setAttribute("aria-label","اسم الكنيسة");
+ const floor=document.createElement("input");floor.type="text";floor.maxLength=80;floor.required=true;floor.dataset.field="floor";floor.placeholder="مثال: الأرضي أو الثاني";floor.value=entry.floor||"";floor.setAttribute("aria-label","الدور");
  const note=document.createElement("input");note.type="text";note.maxLength=240;note.dataset.field="note";note.placeholder="ملاحظة اختيارية";note.value=entry.note||"";note.setAttribute("aria-label","ملاحظة");
  const remove=document.createElement("button");remove.type="button";remove.className="action-btn action-danger remove-entry";remove.textContent="حذف";remove.setAttribute("aria-label","حذف هذا الموعد");
  remove.addEventListener("click",()=>{row.remove();if(!$("entriesEditor").children.length)$("entriesEditor").append(createEntryEditor());});
- row.append(makeField("يبدأ الساعة",startTime,"start-time-field"),makeField("ينتهي الساعة",endTime,"end-time-field"),makeField("الكنيسة / المكان",place,"place-field"),makeField("ملاحظات",note,"note-field"),remove);
+ row.append(makeField("يوم الأسبوع",day,"day-field"),makeField("وقت البداية",startTime,"start-time-field"),makeField("وقت النهاية",endTime,"end-time-field"),makeField("اسم الكنيسة",place,"place-field"),makeField("الدور",floor,"floor-field"),makeField("ملاحظات",note,"note-field"),remove);
  return row;
 }
 function readEntries(){
@@ -151,10 +152,11 @@ function readEntries(){
   const startTime=row.querySelector('[data-field="start_time"]').value;
   const endTime=row.querySelector('[data-field="end_time"]').value;
   const place=row.querySelector('[data-field="place"]').value.trim();
+  const floor=row.querySelector('[data-field="floor"]').value.trim();
   const note=row.querySelector('[data-field="note"]').value.trim();
-  if(!startTime||!endTime||!place)return {error:"أكمل اليوم ووقت البداية ووقت الانتهاء ومكان القداس في الموعد رقم "+(index+1)+"."};
+  if(!day||!startTime||!endTime||!place||!floor)return {error:"أكمل يوم الأسبوع ووقت البداية ووقت النهاية واسم الكنيسة والدور في الموعد رقم "+(index+1)+"."};
   if(startTime===endTime)return {error:"وقت البداية ووقت الانتهاء لازم يكونوا مختلفين في الموعد رقم "+(index+1)+"."};
-  entries.push({day,time:startTime,start_time:startTime,end_time:endTime,place,note});
+  entries.push({day,time:startTime,start_time:startTime,end_time:endTime,place,floor,note});
  }
  return {entries};
 }
@@ -214,8 +216,9 @@ function renderPublicLists(){
    const endValue=entry.end_time||"";
    const time=document.createElement("time");time.className="schedule-time";
    time.textContent=startValue&&endValue?"من "+formatTime(startValue)+" إلى "+formatTime(endValue):startValue?"البداية "+formatTime(startValue)+" • وقت الانتهاء غير محدد":"الوقت غير محدد";
-   const place=document.createElement("span");place.className="schedule-place";place.textContent=entry.place||"";
-   item.append(day,time,place);
+   const place=document.createElement("span");place.className="schedule-place";place.textContent=entry.place?"⛪ "+entry.place:"اسم الكنيسة غير محدد";
+   const floor=document.createElement("span");floor.className="schedule-floor";floor.textContent=entry.floor?"الدور: "+entry.floor:"الدور غير محدد";
+   item.append(day,time,place,floor);
    if(entry.note){
     const note=document.createElement("div");note.className="schedule-note";note.textContent=entry.note;item.append(note);
    }
