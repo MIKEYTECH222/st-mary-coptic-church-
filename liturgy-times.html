@@ -273,9 +273,8 @@ function renderPublicLists(){
    const endValue=entry.end_time||"";
    const time=document.createElement("time");time.className="schedule-time";
    time.textContent=startValue&&endValue?"من "+formatTime(startValue)+" إلى "+formatTime(endValue):startValue?"البداية "+formatTime(startValue)+" • وقت الانتهاء غير محدد":"الوقت غير محدد";
-   const place=document.createElement("span");place.className="schedule-place";place.textContent=entry.place?"⛪ "+entry.place:"اسم الكنيسة غير محدد";
-   const floor=document.createElement("span");floor.className="schedule-floor";floor.textContent=entry.floor?"الدور: "+entry.floor:"الدور غير محدد";
-   item.append(day,time,place,floor);
+   const place=document.createElement("span");place.className="schedule-place";place.textContent=entry.place?"⛪ "+entry.place+(entry.floor?" - "+entry.floor:""):"الكنيسة والدور غير محددين";
+   item.append(day,time,place);
    if(entry.note){
     const note=document.createElement("div");note.className="schedule-note";note.textContent=entry.note;item.append(note);
    }
