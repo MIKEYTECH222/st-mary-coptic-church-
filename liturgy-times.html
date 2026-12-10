@@ -40,7 +40,7 @@ body{margin:0;min-height:100vh;color:var(--ui-text,#f3f7ff)}
 .entry-row{display:grid;grid-template-columns:.95fr 1fr 1fr 1.25fr .85fr 1.1fr auto;gap:9px;align-items:end;padding:12px;border:1px solid var(--liturgy-border);border-radius:15px;background:rgba(100,160,205,.055)}
 .entry-field{display:grid;gap:6px;min-width:0}
 .entry-field label{font-size:.82rem;color:var(--liturgy-muted);font-weight:700}
-.entry-field input,.entry-field select{min-height:41px;padding:8px 10px}
+.entry-field input,.entry-field select{min-height:41px;padding:8px 10px}.type-options{display:flex;gap:7px;flex-wrap:wrap}.type-option{display:flex;align-items:center;gap:6px;border:1px solid var(--liturgy-border);border-radius:10px;padding:7px 10px;font-size:.82rem}.type-option input{width:16px;min-height:16px}.entry-types{grid-column:1/-1}.event-type-pill{display:inline-flex;border:1px solid var(--liturgy-border);border-radius:999px;padding:4px 9px;margin:2px;font-size:.78rem}.attend-box{display:grid;gap:10px;padding:12px;border:1px solid var(--liturgy-border);border-radius:14px;background:rgba(75,160,210,.07)}.attend-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.attend-controls input,.attend-controls select{min-height:40px;border:1px solid var(--liturgy-border);border-radius:10px;background:var(--ui-bg,rgba(4,15,34,.3));color:var(--ui-text,#fff);padding:7px 10px;font:inherit}.attend-state,.reminder-note{font-size:.82rem;color:var(--liturgy-muted);line-height:1.7}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .action-btn{border:0;border-radius:12px;padding:11px 17px;font:inherit;font-weight:750;cursor:pointer}
 .action-primary{background:linear-gradient(135deg,#168fc9,#54bce8);color:#fff}
@@ -86,7 +86,7 @@ body{margin:0;min-height:100vh;color:var(--ui-text,#f3f7ff)}
    <div class="field"><label for="listDescription">وصف أو مكان القائمة</label><input id="listDescription" maxlength="300" placeholder="مثال: كنيسة العذراء مريم - باغخان"></div>
    <div class="field"><label class="toggle-line" for="listActive"><input id="listActive" type="checkbox" checked> إظهار القائمة للمستخدمين</label></div>
   </div>
-  <h3 class="editor-title">مواعيد القداسات داخل القائمة</h3>
+  <h3 class="editor-title">المواعيد والأنشطة داخل القائمة</h3>
   <div id="entriesEditor" class="entry-editor"></div>
   <div class="actions">
    <button id="addEntry" class="action-btn action-secondary" type="button">＋ إضافة موعد</button>
@@ -119,6 +119,10 @@ const DAY_OPTIONS = [
  ["thursday","الخميس"],["friday","الجمعة"],["special","حسب المناسبة"]
 ];
 let user=null,profile=null,lists=[],selectedListId=null;
+const DAY_NUMBERS={sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6},TYPE_NAMES={tasbeha:"تسبحة",vespers:"عشية",mass:"قداس",vigil:"سهرة"};let reminderTimer=null,alarmContext=null;
+const selectionKey=()=>"liturgy-attendance:"+user.id;function getSelections(){try{return JSON.parse(localStorage.getItem(selectionKey())||"[]")}catch{return []}}function saveSelections(items){localStorage.setItem(selectionKey(),JSON.stringify(items))}
+function playAlarm(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;alarmContext=alarmContext||new AC();if(alarmContext.state==="suspended")alarmContext.resume();[0,.32,.64].forEach((d,i)=>{const o=alarmContext.createOscillator(),g=alarmContext.createGain();o.type="sine";o.frequency.value=i===1?880:660;g.gain.setValueAtTime(.0001,alarmContext.currentTime+d);g.gain.exponentialRampToValueAtTime(.2,alarmContext.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.0001,alarmContext.currentTime+d+.25);o.connect(g);g.connect(alarmContext.destination);o.start(alarmContext.currentTime+d);o.stop(alarmContext.currentTime+d+.26)})}catch(e){console.warn(e)}}
+function startReminderChecks(){if(reminderTimer)clearInterval(reminderTimer);const check=()=>{const now=Date.now(),items=getSelections();let changed=false;for(const x of items){if(x.reminded)continue;const target=new Date(x.datetime).getTime(),lead=(Number(x.remind_before)||15)*60000;if(target-lead<=now&&target>now-60000){x.reminded=true;changed=true;if("Notification"in window&&Notification.permission==="granted")try{new Notification("ميعاد كنسي بعد قليل",{body:(x.types||[]).map(v=>TYPE_NAMES[v]||v).join(" + ")+" • "+x.place+" • "+x.time,tag:"liturgy-"+x.id,requireInteraction:true})}catch(e){}playAlarm()}else if(target<=now){x.reminded=true;changed=true}}if(changed)saveSelections(items)};check();reminderTimer=setInterval(check,15000)}
 
 function setStatus(message){$("pageStatus").textContent=message;}
 function sayAdmin(message,isError=false){$("adminMessage").textContent=message;$("adminMessage").style.color=isError?"#e98c91":"var(--liturgy-muted)";}
@@ -135,10 +139,11 @@ function createEntryEditor(entry={}){
  const startTime=document.createElement("input");startTime.type="time";startTime.required=true;startTime.dataset.field="start_time";startTime.value=entry.start_time||entry.time||"";startTime.setAttribute("aria-label","وقت بداية القداس");
  const endTime=document.createElement("input");endTime.type="time";endTime.required=true;endTime.dataset.field="end_time";endTime.value=entry.end_time||"";endTime.setAttribute("aria-label","وقت انتهاء القداس");
  const place=document.createElement("input");place.type="text";place.maxLength=240;place.required=true;place.dataset.field="place";place.placeholder="مثال: كنيسة العذراء مريم - الدور الثاني";place.value=entry.place?(entry.floor?entry.place+" - "+entry.floor:entry.place):"";place.setAttribute("aria-label","الكنيسة والدور");
+ const typesWrap=document.createElement("div");typesWrap.className="entry-field entry-types";const typesLabel=document.createElement("label");typesLabel.textContent="نوع المناسبة (يمكن اختيار أكثر من نوع)";const typesOptions=document.createElement("div");typesOptions.className="type-options";[["tasbeha","تسبحة"],["vespers","عشية"],["mass","قداس"],["vigil","سهرة"]].forEach(([v,l])=>{const tag=document.createElement("label");tag.className="type-option";const check=document.createElement("input");check.type="checkbox";check.value=v;check.checked=Array.isArray(entry.event_types)?entry.event_types.includes(v):v==="mass";tag.append(check,document.createTextNode(l));typesOptions.append(tag)});typesWrap.append(typesLabel,typesOptions);
  const note=document.createElement("input");note.type="text";note.maxLength=240;note.dataset.field="note";note.placeholder="ملاحظة اختيارية";note.value=entry.note||"";note.setAttribute("aria-label","ملاحظة");
  const remove=document.createElement("button");remove.type="button";remove.className="action-btn action-danger remove-entry";remove.textContent="حذف";remove.setAttribute("aria-label","حذف هذا الموعد");
  remove.addEventListener("click",()=>{row.remove();if(!$("entriesEditor").children.length)$("entriesEditor").append(createEntryEditor());});
- row.append(makeField("يوم الأسبوع",day,"day-field"),makeField("وقت البداية",startTime,"start-time-field"),makeField("وقت النهاية",endTime,"end-time-field"),makeField("الكنيسة والدور",place,"place-field"),makeField("ملاحظات",note,"note-field"),remove);
+ row.append(makeField("يوم الأسبوع",day,"day-field"),makeField("وقت البداية",startTime,"start-time-field"),makeField("وقت النهاية",endTime,"end-time-field"),makeField("الكنيسة والدور",place,"place-field"),typesWrap,makeField("ملاحظات",note,"note-field"),remove);
  return row;
 }
 function readEntries(){
@@ -151,10 +156,10 @@ function readEntries(){
   const startTime=row.querySelector('[data-field="start_time"]').value;
   const endTime=row.querySelector('[data-field="end_time"]').value;
   const place=row.querySelector('[data-field="place"]').value.trim();
-  const note=row.querySelector('[data-field="note"]').value.trim();
+  const note=row.querySelector('[data-field="note"]').value.trim();const event_types=[...row.querySelectorAll(".type-options input:checked")].map(x=>x.value);if(!event_types.length)return {error:"اختار نوع مناسبة واحد على الأقل في الموعد رقم "+(index+1)+"."};
   if(!day||!startTime||!endTime||!place)return {error:"أكمل يوم الأسبوع ووقت البداية ووقت النهاية والكنيسة والدور في الموعد رقم "+(index+1)+"."};
   if(startTime===endTime)return {error:"وقت البداية ووقت الانتهاء لازم يكونوا مختلفين في الموعد رقم "+(index+1)+"."};
-  entries.push({day,time:startTime,start_time:startTime,end_time:endTime,place,floor:"",note});
+  entries.push({day,time:startTime,start_time:startTime,end_time:endTime,place,floor:"",note,event_types});
  }
  return {entries};
 }
@@ -214,8 +219,7 @@ function renderPublicLists(){
    const endValue=entry.end_time||"";
    const time=document.createElement("time");time.className="schedule-time";
    time.textContent=startValue&&endValue?"من "+formatTime(startValue)+" إلى "+formatTime(endValue):startValue?"البداية "+formatTime(startValue)+" • وقت الانتهاء غير محدد":"الوقت غير محدد";
-   const place=document.createElement("span");place.className="schedule-place";place.textContent=entry.place?"⛪ "+entry.place+(entry.floor?" - "+entry.floor:""):"الكنيسة والدور غير محددين";
-   item.append(day,time,place);
+   const place=document.createElement("span");place.className="schedule-place";place.textContent=entry.place?"⛪ "+entry.place+(entry.floor?" - "+entry.floor:""):"الكنيسة والدور غير محددين";const typeNames={tasbeha:"تسبحة",vespers:"عشية",mass:"قداس",vigil:"سهرة"};const types=document.createElement("div");types.className="schedule-note";(Array.isArray(entry.event_types)&&entry.event_types.length?entry.event_types:["mass"]).forEach(v=>{const pill=document.createElement("span");pill.className="event-type-pill";pill.textContent=typeNames[v]||v;types.append(pill)});const attend=document.createElement("div");attend.className="attend-box";const at=document.createElement("strong");at.textContent="هتحضر الموعد ده؟";const controls=document.createElement("div");controls.className="attend-controls";const date=document.createElement("input");date.type="date";date.min=new Date().toISOString().slice(0,10);const reminder=document.createElement("select");[[5,"قبلها بـ 5 دقائق"],[15,"قبلها بـ 15 دقيقة"],[30,"قبلها بـ 30 دقيقة"],[60,"قبلها بساعة"]].forEach(([v,l])=>reminder.add(new Option(l,String(v))));const btn=document.createElement("button");btn.type="button";btn.className="action-btn action-primary";btn.textContent="اختيار الميعاد";const state=document.createElement("span");state.className="attend-state";const entryIndex=(list.entries||[]).indexOf(entry),saved=getSelections().find(x=>x.list_id===list.id&&x.entry_index===entryIndex);if(saved){date.value=saved.date;reminder.value=String(saved.remind_before||15);state.textContent="✓ اخترت حضور الموعد يوم "+saved.date}btn.addEventListener("click",async()=>{if(!date.value){state.textContent="اختار تاريخ الحضور الأول.";return}const chosen=new Date(date.value+"T12:00:00");if(entry.day!=="daily"&&entry.day!=="special"&&chosen.getDay()!==DAY_NUMBERS[entry.day]){state.textContent="التاريخ المختار مش موافق ليوم "+(DAY_LABELS[entry.day]||"الموعد")+".";return}if(!("Notification"in window)){state.textContent="المتصفح لا يدعم الإشعارات.";return}if(Notification.permission!=="granted"&&await Notification.requestPermission()!=="granted"){state.textContent="اسمح بإشعارات المتصفح لتفعيل التنبيه.";return}const dt=new Date(date.value+"T"+startValue+":00");if(dt.getTime()<=Date.now()){state.textContent="اختار ميعادًا في المستقبل.";return}const arr=getSelections().filter(x=>!(x.list_id===list.id&&x.entry_index===entryIndex));arr.push({id:crypto.randomUUID(),list_id:list.id,entry_index:entryIndex,date:date.value,datetime:dt.toISOString(),time:startValue,place:entry.place||"",types:Array.isArray(entry.event_types)&&entry.event_types.length?entry.event_types:["mass"],remind_before:Number(reminder.value),reminded:false});saveSelections(arr);state.textContent="✓ تم اختيار الميعاد وتفعيل التذكير والرنة طالما الموقع مفتوح.";playAlarm()});controls.append(date,reminder,btn);const tip=document.createElement("div");tip.className="reminder-note";tip.textContent="اختار تاريخ حضورك ووقت التذكير. اسمح بإشعارات المتصفح واترك الموقع مفتوحًا ليعمل التنبيه والرنة.";attend.append(at,controls,state,tip);item.append(attend);
    if(entry.note){
     const note=document.createElement("div");note.className="schedule-note";note.textContent=entry.note;item.append(note);
    }
@@ -295,12 +299,13 @@ async function init(){
  }
  $("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut();location.replace("./index.html?logged_out=1")});
  await loadLists();
+ startReminderChecks();
  if(p.role==="admin"&&!lists.length)startNewList();
 }
 await init();
 </script>
 <script src="./install.js"></script>
-<script src="./theme.js?v=38"></script>
+<script src="./theme.js?v=39"></script>
 <script type="module" src="./activity-tracker.js?v=1"></script>
 </body>
 </html>
