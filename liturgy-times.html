@@ -231,6 +231,8 @@ function renderPublicLists(){
    [[5,"5 دقايق"],[15,"15 دقيقة"],[30,"30 دقيقة"],[60,"ساعة"]].forEach(([minutes,label])=>{const option=document.createElement("button");option.type="button";option.className="bell-option";option.textContent="قبلها بـ "+label;option.addEventListener("click",async()=>{if(!date.value){menuHint.textContent="اختار تاريخ حضورك الأول.";date.focus();return}const chosen=new Date(date.value+"T12:00:00");if(entry.day!=="daily"&&entry.day!=="special"&&chosen.getDay()!==DAY_NUMBERS[entry.day]){menuHint.textContent="التاريخ المختار مش موافق ليوم "+(DAY_LABELS[entry.day]||"الموعد")+".";return}if(!("Notification"in window)){menuHint.textContent="المتصفح لا يدعم الإشعارات.";return}if(Notification.permission!=="granted"&&await Notification.requestPermission()!=="granted"){menuHint.textContent="اسمح بإشعارات المتصفح لتفعيل التنبيه.";return}const dt=new Date(date.value+"T"+startValue+":00");if(dt.getTime()<=Date.now()){menuHint.textContent="اختار ميعادًا في المستقبل.";return}const arr=getSelections().filter(x=>!(x.list_id===list.id&&x.entry_index===entryIndex));arr.push({id:crypto.randomUUID(),list_id:list.id,entry_index:entryIndex,date:date.value,datetime:dt.toISOString(),time:startValue,place:entry.place||"",types:Array.isArray(entry.event_types)&&entry.event_types.length?entry.event_types:["mass"],remind_before:minutes,reminded:false});saveSelections(arr);bell.classList.add("is-set");reminderMenu.hidden=true;bell.setAttribute("aria-label","تم ضبط التذكير، اضغط للتعديل");bell.title="التذكير مضبوط";menuHint.textContent="";});reminderMenu.append(option)});
    bell.addEventListener("click",()=>{reminderMenu.hidden=!reminderMenu.hidden});
    const timeWrap=document.createElement("div");timeWrap.className="schedule-time-wrap";timeWrap.append(time,bell,reminderMenu);
+   // Render every schedule field inside the visible row.
+   item.append(day,timeWrap,place,types);
    if(entry.note){
     const note=document.createElement("div");note.className="schedule-note";note.textContent=entry.note;item.append(note);
    }
@@ -316,7 +318,7 @@ async function init(){
 await init();
 </script>
 <script src="./install.js"></script>
-<script src="./theme.js?v=40"></script>
+<script src="./theme.js?v=41"></script>
 <script type="module" src="./activity-tracker.js?v=1"></script>
 </body>
 </html>
