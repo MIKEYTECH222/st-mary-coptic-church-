@@ -48,9 +48,6 @@ body{margin:0;min-height:100vh;color:var(--ui-text,#f3f7ff)}
 .action-danger{background:rgba(195,66,78,.12);border:1px solid rgba(220,94,101,.3);color:#f18e94}
 .action-btn:disabled{opacity:.5;cursor:not-allowed}
 .remove-entry{height:41px;padding:0 13px}
-.church-name-tools{display:grid;gap:12px;margin:18px 0;padding:15px;border:1px solid var(--liturgy-border);border-radius:16px;background:rgba(100,160,205,.045)}
-.church-name-add{display:flex;gap:9px;flex-wrap:wrap}.church-name-add input{flex:1;min-width:190px;min-height:43px;border:1px solid var(--liturgy-border);border-radius:12px;background:var(--ui-bg,rgba(4,15,34,.3));color:var(--ui-text,#fff);padding:9px 12px;font:inherit}
-.church-name-chips{display:flex;gap:8px;flex-wrap:wrap}.church-name-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--liturgy-border);border-radius:999px;padding:6px 9px 6px 6px;background:rgba(100,160,205,.09)}.church-name-chip button{border:0;border-radius:50%;width:25px;height:25px;background:rgba(195,66,78,.15);color:#e98c91;cursor:pointer;font:inherit}
 .lists-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
 .schedule-list{border:1px solid var(--liturgy-border);border-radius:18px;padding:18px;background:rgba(100,160,205,.055);min-width:0}
 .schedule-list h3{margin:0;font-size:1.12rem}
@@ -89,12 +86,6 @@ body{margin:0;min-height:100vh;color:var(--ui-text,#f3f7ff)}
    <div class="field"><label for="listDescription">وصف أو مكان القائمة</label><input id="listDescription" maxlength="300" placeholder="مثال: كنيسة العذراء مريم - باغخان"></div>
    <div class="field"><label class="toggle-line" for="listActive"><input id="listActive" type="checkbox" checked> إظهار القائمة للمستخدمين</label></div>
   </div>
-  <div class="church-name-tools">
-   <div><strong>أسماء الكنائس المحفوظة</strong><p class="muted" style="margin:5px 0 0">احفظ اسم الكنيسة مرة واحدة، وهيظهر بعد كده في قائمة الاختيار لكل المواعيد.</p></div>
-   <div class="church-name-add"><input id="newChurchName" maxlength="180" placeholder="اكتب اسم الكنيسة للحفظ"><button id="saveChurchName" class="action-btn action-secondary" type="button">＋ حفظ اسم الكنيسة</button></div>
-   <div id="savedChurchNames" class="church-name-chips"></div>
-   <p id="churchNamesMessage" class="inline-status" role="status"></p>
-  </div>
   <h3 class="editor-title">مواعيد القداسات داخل القائمة</h3>
   <div id="entriesEditor" class="entry-editor"></div>
   <div class="actions">
@@ -127,7 +118,7 @@ const DAY_OPTIONS = [
  ["monday","الاثنين"],["tuesday","الثلاثاء"],["wednesday","الأربعاء"],
  ["thursday","الخميس"],["friday","الجمعة"],["special","حسب المناسبة"]
 ];
-let user=null,profile=null,lists=[],churchNames=[],selectedListId=null;
+let user=null,profile=null,lists=[],selectedListId=null;
 
 function setStatus(message){$("pageStatus").textContent=message;}
 function sayAdmin(message,isError=false){$("adminMessage").textContent=message;$("adminMessage").style.color=isError?"#e98c91":"var(--liturgy-muted)";}
@@ -143,61 +134,12 @@ function createEntryEditor(entry={}){
  day.value=DAY_LABELS[entry.day]?entry.day:"friday";
  const startTime=document.createElement("input");startTime.type="time";startTime.required=true;startTime.dataset.field="start_time";startTime.value=entry.start_time||entry.time||"";startTime.setAttribute("aria-label","وقت بداية القداس");
  const endTime=document.createElement("input");endTime.type="time";endTime.required=true;endTime.dataset.field="end_time";endTime.value=entry.end_time||"";endTime.setAttribute("aria-label","وقت انتهاء القداس");
- const place=document.createElement("select");place.required=true;place.dataset.field="place";place.setAttribute("aria-label","اسم الكنيسة");
- place.add(new Option("اختر اسم الكنيسة المحفوظ",""));
- churchNames.forEach(item=>place.add(new Option(item.name,item.name)));
- if(entry.place&&!churchNames.some(item=>item.name===entry.place))place.add(new Option(entry.place,entry.place));
- place.value=entry.place||"";
- const floor=document.createElement("input");floor.type="text";floor.maxLength=80;floor.required=true;floor.dataset.field="floor";floor.placeholder="مثال: الأرضي أو الثاني";floor.value=entry.floor||"";floor.setAttribute("aria-label","الدور");
+ const place=document.createElement("input");place.type="text";place.maxLength=240;place.required=true;place.dataset.field="place";place.placeholder="مثال: كنيسة العذراء مريم - الدور الثاني";place.value=entry.place?(entry.floor?entry.place+" - "+entry.floor:entry.place):"";place.setAttribute("aria-label","الكنيسة والدور");
  const note=document.createElement("input");note.type="text";note.maxLength=240;note.dataset.field="note";note.placeholder="ملاحظة اختيارية";note.value=entry.note||"";note.setAttribute("aria-label","ملاحظة");
  const remove=document.createElement("button");remove.type="button";remove.className="action-btn action-danger remove-entry";remove.textContent="حذف";remove.setAttribute("aria-label","حذف هذا الموعد");
  remove.addEventListener("click",()=>{row.remove();if(!$("entriesEditor").children.length)$("entriesEditor").append(createEntryEditor());});
- row.append(makeField("يوم الأسبوع",day,"day-field"),makeField("وقت البداية",startTime,"start-time-field"),makeField("وقت النهاية",endTime,"end-time-field"),makeField("اسم الكنيسة",place,"place-field"),makeField("الدور",floor,"floor-field"),makeField("ملاحظات",note,"note-field"),remove);
+ row.append(makeField("يوم الأسبوع",day,"day-field"),makeField("وقت البداية",startTime,"start-time-field"),makeField("وقت النهاية",endTime,"end-time-field"),makeField("الكنيسة والدور",place,"place-field"),makeField("ملاحظات",note,"note-field"),remove);
  return row;
-}
-async function loadChurchNames(){
- const {data,error}=await supabase.from("liturgy_church_names").select("id,name,is_active,sort_order").eq("is_active",true).order("sort_order",{ascending:true}).order("name",{ascending:true});
- if(error){$("churchNamesMessage").textContent="تعذر تحميل أسماء الكنائس المحفوظة: "+error.message;return false}
- churchNames=data||[];renderChurchNames();return true;
-}
-function renderChurchNames(){
- const box=$("savedChurchNames");if(!box)return;box.replaceChildren();
- if(!churchNames.length){box.textContent="لا توجد أسماء محفوظة حتى الآن.";return}
- churchNames.forEach(item=>{
-  const chip=document.createElement("span");chip.className="church-name-chip";
-  const name=document.createElement("span");name.textContent=item.name;chip.append(name);
-  if(profile?.role==="admin"){
-   const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="حذف الاسم من القائمة المحفوظة";
-   remove.addEventListener("click",()=>deleteChurchName(item));chip.append(remove);
-  }
-  box.append(chip);
- });
-}
-async function addChurchName(){
- if(profile?.role!=="admin")return;
- const name=$("newChurchName").value.trim();
- if(!name){$("churchNamesMessage").textContent="اكتب اسم الكنيسة أولًا.";return}
- if(churchNames.some(item=>item.name.toLocaleLowerCase()===name.toLocaleLowerCase())){$("churchNamesMessage").textContent="الاسم ده محفوظ بالفعل.";return}
- const button=$("saveChurchName");button.disabled=true;
- const {error}=await supabase.from("liturgy_church_names").insert({name,created_by:user.id});
- button.disabled=false;
- if(error){$("churchNamesMessage").textContent="تعذر حفظ الاسم: "+error.message;return}
- $("newChurchName").value="";await loadChurchNames();
- $("entriesEditor").querySelectorAll('[data-field="place"]').forEach(select=>{const current=select.value;select.replaceChildren(new Option("اختر اسم الكنيسة المحفوظ",""));churchNames.forEach(item=>select.add(new Option(item.name,item.name)));select.value=current});
- $("churchNamesMessage").textContent="تم حفظ اسم «"+name+"»، وهيظهر في كل المواعيد.";
-}
-async function deleteChurchName(item){
- if(profile?.role!=="admin"||!confirm("حذف «"+item.name+"» من أسماء الكنائس المحفوظة؟\nالمواعيد القديمة اللي بتستخدم الاسم مش هتتمسح."))return;
- const {error}=await supabase.from("liturgy_church_names").delete().eq("id",item.id);
- if(error){$("churchNamesMessage").textContent="تعذر حذف الاسم: "+error.message;return}
- await loadChurchNames();$("churchNamesMessage").textContent="تم حذف الاسم من القائمة المحفوظة، والمواعيد القديمة لم تتغير.";
-}
-async function seedNamesFromSchedules(){
- const used=[...new Set(lists.flatMap(list=>(Array.isArray(list.entries)?list.entries:[]).map(entry=>(entry.place||"").trim()).filter(Boolean)))];
- const missing=used.filter(name=>!churchNames.some(item=>item.name.toLocaleLowerCase()===name.toLocaleLowerCase()));
- if(!missing.length)return;
- const {error}=await supabase.from("liturgy_church_names").upsert(missing.map(name=>({name,created_by:user.id})),{onConflict:"name",ignoreDuplicates:true});
- if(!error)await loadChurchNames();
 }
 function readEntries(){
  const rows=[...$("entriesEditor").querySelectorAll(".entry-row")];
@@ -209,11 +151,10 @@ function readEntries(){
   const startTime=row.querySelector('[data-field="start_time"]').value;
   const endTime=row.querySelector('[data-field="end_time"]').value;
   const place=row.querySelector('[data-field="place"]').value.trim();
-  const floor=row.querySelector('[data-field="floor"]').value.trim();
   const note=row.querySelector('[data-field="note"]').value.trim();
-  if(!day||!startTime||!endTime||!place||!floor)return {error:"أكمل يوم الأسبوع ووقت البداية ووقت النهاية واسم الكنيسة والدور في الموعد رقم "+(index+1)+"."};
+  if(!day||!startTime||!endTime||!place)return {error:"أكمل يوم الأسبوع ووقت البداية ووقت النهاية والكنيسة والدور في الموعد رقم "+(index+1)+"."};
   if(startTime===endTime)return {error:"وقت البداية ووقت الانتهاء لازم يكونوا مختلفين في الموعد رقم "+(index+1)+"."};
-  entries.push({day,time:startTime,start_time:startTime,end_time:endTime,place,floor,note});
+  entries.push({day,time:startTime,start_time:startTime,end_time:endTime,place,floor:"",note});
  }
  return {entries};
 }
@@ -343,8 +284,6 @@ async function init(){
  $("homeLink").href=p.role==="admin"?"./admin.html":p.role==="servant"?"./servant.html":"./dashboard.html";
  if(p.role==="admin"){
   $("adminPanel").hidden=false;
-  $("saveChurchName").addEventListener("click",addChurchName);
-  $("newChurchName").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();addChurchName()}});
   $("addEntry").addEventListener("click",()=>{if($("entriesEditor").children.length>=200){sayAdmin("وصلت للحد الأقصى 200 موعد.");return}$("entriesEditor").append(createEntryEditor())});
   $("saveList").addEventListener("click",saveList);
   $("deleteList").addEventListener("click",deleteList);
@@ -355,14 +294,13 @@ async function init(){
   });
  }
  $("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut();location.replace("./index.html?logged_out=1")});
- await loadChurchNames();
  await loadLists();
- if(p.role==="admin"){await seedNamesFromSchedules();if(!lists.length)startNewList();}
+ if(p.role==="admin"&&!lists.length)startNewList();
 }
 await init();
 </script>
 <script src="./install.js"></script>
-<script src="./theme.js?v=37"></script>
+<script src="./theme.js?v=38"></script>
 <script type="module" src="./activity-tracker.js?v=1"></script>
 </body>
 </html>
