@@ -183,7 +183,7 @@ async function addChurchName(){
  button.disabled=false;
  if(error){$("churchNamesMessage").textContent="تعذر حفظ الاسم: "+error.message;return}
  $("newChurchName").value="";await loadChurchNames();
- $("entriesEditor").querySelectorAll('[data-field="place"]').forEach(select=>{const current=select.value;select.replaceChildren(new Option("اختر اسم الكنيسة المحفوظ",""));churchNames.forEach(item=>select.add(new Option(item.name,item.name)));select.value=current||name});
+ $("entriesEditor").querySelectorAll('[data-field="place"]').forEach(select=>{const current=select.value;select.replaceChildren(new Option("اختر اسم الكنيسة المحفوظ",""));churchNames.forEach(item=>select.add(new Option(item.name,item.name)));select.value=current});
  $("churchNamesMessage").textContent="تم حفظ اسم «"+name+"»، وهيظهر في كل المواعيد.";
 }
 async function deleteChurchName(item){
