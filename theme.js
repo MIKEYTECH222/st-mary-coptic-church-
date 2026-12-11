@@ -2,7 +2,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.63';
+ const appVersion='1.0.64';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -190,6 +190,43 @@ html[data-theme="light"] .christmas-scene{opacity:.7!important}
 html[data-theme="light"] .christmas-scene .deer,html[data-theme="light"] .christmas-scene .antler{fill:#315b86!important;stroke:#315b86!important}
 html[data-theme="light"] .christmas-scene .tree{fill:#315b86!important;stroke:#d3eaff!important}
 @media(max-width:700px){.christmas-snowfall span:nth-child(even){display:none!important}.christmas-scene{height:90px!important}}
+
+/* Make every delete control unmistakably red across the whole site. */
+html body button.action-danger,
+html body button.btn-danger,
+html body button.danger,
+html body button[class*="delete"],
+html body a.action-danger,
+html body a.btn-danger,
+html body [data-action="delete"],
+html body button[aria-label*="حذف"],
+html body button[title*="حذف"],
+html body input[type="button"][value*="حذف"],
+html body input[type="submit"][value*="حذف"]{
+ background:linear-gradient(135deg,#b91c1c,#ef4444)!important;
+ color:#fff!important;
+ border:1px solid #991b1b!important;
+ box-shadow:0 6px 18px rgba(185,28,28,.25)!important;
+}
+html body button.action-danger:hover,
+html body button.btn-danger:hover,
+html body button.danger:hover,
+html body button[class*="delete"]:hover,
+html body a.action-danger:hover,
+html body a.btn-danger:hover,
+html body [data-action="delete"]:hover,
+html body button[aria-label*="حذف"]:hover,
+html body button[title*="حذف"]:hover{
+ background:linear-gradient(135deg,#991b1b,#dc2626)!important;
+ border-color:#7f1d1d!important;
+}
+html body button.action-danger:disabled,
+html body button.btn-danger:disabled,
+html body button.danger:disabled,
+html body button[class*="delete"]:disabled{
+ background:linear-gradient(135deg,#b91c1c,#ef4444)!important;
+ color:#fff!important;opacity:.55!important;box-shadow:none!important;
+}
 `;
    document.head.append(winterStyle);
   }
