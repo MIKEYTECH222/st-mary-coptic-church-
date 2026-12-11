@@ -1,5 +1,8 @@
 import { supabase } from "./supabase.js";
 
+if (!window.__shababnaActivityTrackerStarted) {
+window.__shababnaActivityTrackerStarted = true;
+
 // One shared tracker is loaded by every page. Database triggers separately
 // record successful INSERT/UPDATE/DELETE operations on all current app tables.
 let pageViewRecorded = false;
@@ -126,3 +129,5 @@ document.addEventListener("submit", event => {
     submitter: cleanLabel(submitter?.innerText || submitter?.value || submitter?.id)
   });
 }, true);
+
+}
