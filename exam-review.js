@@ -641,7 +641,7 @@ function renderLiveAttempts(liveAttempts, questions) {
     const card=createElement("article","review-attempt");
     card.append(createElement("h3","",student.member_name||"مخدوم"));
     const age=Math.max(0,Math.floor((Date.now()-new Date(student.updated_at).getTime())/1000));
-    const currentNumber=Number(student.current_question_index||1);
+    const currentNumber=Number(student.current_question_number || (Number(student.current_question_index||0)+1));
     const state=student.presence?.status==="away"?"خارج صفحة الامتحان":age>35?"آخر اتصال قديم":"متصل ويحل الآن";
     card.append(createElement("p","review-meta",state+" • السؤال الحالي: "+currentNumber+" • آخر تحديث: "+new Date(student.updated_at).toLocaleTimeString("ar-EG")+" • منذ "+formatDuration(age)));
     const order=Array.isArray(student.question_order)?student.question_order:[];
