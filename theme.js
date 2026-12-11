@@ -3,7 +3,7 @@
   let style=document.getElementById('shababna-app-loader-style');
   if(!style){
    style=document.createElement('style');style.id='shababna-app-loader-style';
-   style.textContent=\`
+   style.textContent=`
     #shababna-app-loader{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 34%,rgba(50,91,155,.34),transparent 48%),linear-gradient(145deg,#101f3d,#080f20 72%);color:#fff;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease;font-family:Arial,Tahoma,sans-serif}
     #shababna-app-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
     #shababna-app-loader .loader-content{width:min(330px,88vw);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
@@ -16,7 +16,7 @@
     @keyframes shababnaLoaderMove{0%{transform:translateX(260%)}100%{transform:translateX(-290%)}}
     @keyframes shababnaLoaderPulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.055);opacity:1}}
     @media(prefers-reduced-motion:reduce){#shababna-app-loader img,#shababna-app-loader .loader-progress{animation:none}}
-   \`;
+   `;
    (document.head||document.documentElement).append(style);
   }
   let layer=document.getElementById('shababna-app-loader');
