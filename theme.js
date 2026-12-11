@@ -1,8 +1,60 @@
 (()=>{
+ const ensureAppLoader=()=>{
+  let style=document.getElementById('shababna-app-loader-style');
+  if(!style){
+   style=document.createElement('style');style.id='shababna-app-loader-style';
+   style.textContent=\`
+    #shababna-app-loader{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 34%,rgba(50,91,155,.34),transparent 48%),linear-gradient(145deg,#101f3d,#080f20 72%);color:#fff;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease;font-family:Arial,Tahoma,sans-serif}
+    #shababna-app-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+    #shababna-app-loader .loader-content{width:min(330px,88vw);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+    #shababna-app-loader img{width:94px;height:94px;object-fit:contain;filter:drop-shadow(0 8px 22px rgba(104,169,255,.24));animation:shababnaLoaderPulse 1.8s ease-in-out infinite}
+    #shababna-app-loader .loader-title{font-size:17px;font-weight:700;letter-spacing:.2px}
+    #shababna-app-loader .loader-subtitle{font-size:12px;color:#b9c9e6;opacity:.88}
+    #shababna-app-loader .loader-track{width:100%;height:7px;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.28)}
+    #shababna-app-loader .loader-progress{height:100%;width:38%;border-radius:20px;background:linear-gradient(90deg,#61a8f5,#a6d9ff,#61a8f5);box-shadow:0 0 14px rgba(111,181,255,.62);animation:shababnaLoaderMove 1.25s ease-in-out infinite}
+    #shababna-app-loader .loader-message{font-size:13px;color:#d8e7ff}
+    @keyframes shababnaLoaderMove{0%{transform:translateX(260%)}100%{transform:translateX(-290%)}}
+    @keyframes shababnaLoaderPulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.055);opacity:1}}
+    @media(prefers-reduced-motion:reduce){#shababna-app-loader img,#shababna-app-loader .loader-progress{animation:none}}
+   \`;
+   (document.head||document.documentElement).append(style);
+  }
+  let layer=document.getElementById('shababna-app-loader');
+  if(!layer){
+   layer=document.createElement('div');layer.id='shababna-app-loader';layer.setAttribute('role','status');layer.setAttribute('aria-live','polite');
+   layer.innerHTML='<div class="loader-content"><img src="./Untitled-1.png" alt="شعار الكنيسة"><div class="loader-title">كنيسة العذراء مريم والبابا كيرلس السادس</div><div class="loader-subtitle">باغخان</div><div class="loader-track"><div class="loader-progress"></div></div><div class="loader-message">جاري التحميل...</div></div>';
+   (document.body||document.documentElement).append(layer);
+  }
+  return layer;
+ };
+ window.showAppLoader=(message)=>{
+  const layer=ensureAppLoader();const label=layer.querySelector('.loader-message');
+  if(label)label.textContent=message||'جاري التحميل...';
+  layer.classList.remove('is-hidden');
+ };
+ window.hideAppLoader=()=>{
+  const layer=document.getElementById('shababna-app-loader');if(!layer)return;
+  layer.classList.add('is-hidden');
+  setTimeout(()=>{if(layer.classList.contains('is-hidden'))layer.remove()},360);
+ };
+ window.showAppLoader('جاري تحميل الصفحة...');
+ if(document.readyState==='complete')setTimeout(()=>window.hideAppLoader(),250);
+ else window.addEventListener('load',()=>setTimeout(()=>window.hideAppLoader(),220),{once:true});
+ document.addEventListener('click',event=>{
+  const link=event.target.closest?.('a[href]');if(!link)return;
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  if((link.target&&link.target!=='_self')||link.hasAttribute('download'))return;
+  let target;try{target=new URL(link.href,location.href)}catch(_){return}
+  if(target.origin!==location.origin||(target.pathname===location.pathname&&target.search===location.search&&target.hash))return;
+  window.showAppLoader('جاري فتح الصفحة...');
+ },true);
+})();
+
+(()=>{
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.68';
+ const appVersion='1.0.69';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
