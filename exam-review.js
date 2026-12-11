@@ -247,8 +247,8 @@ function getStudentAnswer(question, attempt) {
 
 function questionMatchesEvent(event, question, index) {
   const text=String(event.current_question_text||"");
-  return text.includes("السؤال "+(index+1)+":") ||
-    (!!question.question_text && text.includes(question.question_text));
+  if(question.question_text && text.includes(question.question_text)) return true;
+  return !question.question_text && text.includes("السؤال "+(index+1)+":");
 }
 
 function getExitNotes(attempt, question, index) {
