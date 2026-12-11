@@ -163,30 +163,66 @@ function getPresenceText(presence, events = []) {
 // ======================================
 
 function getStudentAnswer(question, attempt) {
-
   const answer = attempt.answers?.[question.id];
-  if(question.question_type==="essay"){
-    const subtype=question.options?.subtype;
-    if(subtype==="fill"){
-      try{const values=JSON.parse(answer||"[]");return (values||[]).map((v,i)=>"الفراغ "+(i+1)+": "+(v||"بدون إجابة")).join("\n");}catch{return String(answer??"لم يسجل إجابة");}
+
+  if (question.question_type === "essay") {
+    const subtype = question.options?.subtype;
+    let parsed = answer;
+
+    if (typeof answer === "string") {
+      try { parsed = JSON.parse(answer); } catch (_) {}
     }
-    if(subtype==="matching"){
-      try{const values=JSON.parse(answer||"{}");return (question.options?.pairs||[]).map(pair=>pair[0]+" ← "+(values[pair[0]]||"بدون إجابة")).join("\n");}catch{return String(answer??"لم يسجل إجابة");}
+
+    if (subtype === "fill") {
+      const values = Array.isArray(parsed)
+        ? parsed
+        : parsed == null || parsed === "" ? [] : [parsed];
+
+      return values.map((value, index) =>
+        "الفراغ " + (index + 1) + ": " +
+        (value === null || value === undefined || value === ""
+          ? "بدون إجابة"
+          : String(value))
+      ).join("\n") || "لم يسجل إجابة";
     }
-    return String(answer??"لم يسجل إجابة");
+
+    if (subtype === "matching") {
+      const values = parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? parsed
+        : {};
+
+      return (question.options?.pairs || []).map(pair => {
+        const key = Array.isArray(pair) ? pair[0] : pair.left;
+        const value = values[key];
+        return String(key) + " ← " +
+          (value === null || value === undefined || value === ""
+            ? "بدون إجابة"
+            : String(value));
+      }).join("\n") || "لم يسجل إجابة";
+    }
+
+    if (answer === null || answer === undefined || answer === "") {
+      return "لم يسجل إجابة";
+    }
+
+    return typeof answer === "object"
+      ? JSON.stringify(answer, null, 2)
+      : String(answer);
   }
 
+  const options = Array.isArray(question.options) ? question.options : [];
   const index = Number(answer);
 
   if (
+    answer === null || answer === undefined || answer === "" ||
     !Number.isInteger(index) ||
     index < 0 ||
-    (question.options || [])[index] === undefined
+    options[index] === undefined
   ) {
     return "لم يسجل إجابة";
   }
 
-  return String(question.options[index]);
+  return String(options[index]);
 }
 
 
@@ -265,50 +301,40 @@ function buildAttempt(attempt, questions) {
 
     // عرض الاختيارات
 
-    const optionsBox = createElement(
-      "div",
-      "review-options"
-    );
+    const options = Array.isArray(question.options) ? question.options : [];
 
-    (question.options || []).forEach((option, optionIndex) => {
+    // أسئلة المقالي قد تخزن إعداداتها في options ككائن (fill/matching)،
+    // لذلك لا نتعامل معها كقائمة اختيارات حتى لا يتوقف رسم بطاقة الطالب.
+    if (options.length) {
+      const optionsBox = createElement("div", "review-options");
 
-      let className = "review-option";
+      options.forEach((option, optionIndex) => {
+        let className = "review-option";
 
-      if (
-        hasAnswer &&
-        chosen === optionIndex
-      ) {
-        className += " chosen";
-      }
+        if (hasAnswer && chosen === optionIndex) {
+          className += " chosen";
+        }
 
-      if (correctIndex === optionIndex) {
-        className += " correct";
-      }
+        if (correctIndex === optionIndex) {
+          className += " correct";
+        }
 
-      let text =
-        String.fromCharCode(65 + optionIndex) +
-        ") " +
-        option;
+        let optionText =
+          String.fromCharCode(65 + optionIndex) + ") " + option;
 
-      if (
-        hasAnswer &&
-        chosen === optionIndex
-      ) {
-        text += " — إجابة الطالب";
-      }
+        if (hasAnswer && chosen === optionIndex) {
+          optionText += " — إجابة الطالب";
+        }
 
-      if (correctIndex === optionIndex) {
-        text += " — الإجابة الأصلية الصحيحة";
-      }
+        if (correctIndex === optionIndex) {
+          optionText += " — الإجابة الأصلية الصحيحة";
+        }
 
-      optionsBox.append(
-        createElement("div", className, text)
-      );
+        optionsBox.append(createElement("div", className, optionText));
+      });
 
-    });
-
-
-    block.append(optionsBox);
+      block.append(optionsBox);
+    }
 
 
     if(question.image_url){
