@@ -244,3 +244,21 @@ SET group_id = '46a36ce3-6570-4d96-a17f-400acae5e19d'::uuid
 WHERE role = 'member'
   AND approval_status = 'approved'
   AND group_id IS NULL;
+
+
+-- Extend the sanitized activity audit to newer staff-managed content tables.
+-- The sanitizer removes private profile fields, contact data, and free text.
+DROP TRIGGER IF EXISTS audit_liturgy_schedule_lists ON public.liturgy_schedule_lists;
+CREATE TRIGGER audit_liturgy_schedule_lists
+AFTER INSERT OR UPDATE OR DELETE ON public.liturgy_schedule_lists
+FOR EACH ROW EXECUTE FUNCTION public.capture_activity_log();
+
+DROP TRIGGER IF EXISTS audit_seasonal_appearance_settings ON public.seasonal_appearance_settings;
+CREATE TRIGGER audit_seasonal_appearance_settings
+AFTER INSERT OR UPDATE OR DELETE ON public.seasonal_appearance_settings
+FOR EACH ROW EXECUTE FUNCTION public.capture_activity_log();
+
+DROP TRIGGER IF EXISTS audit_seasonal_appearance_audience ON public.seasonal_appearance_audience;
+CREATE TRIGGER audit_seasonal_appearance_audience
+AFTER INSERT OR UPDATE OR DELETE ON public.seasonal_appearance_audience
+FOR EACH ROW EXECUTE FUNCTION public.capture_activity_log();
