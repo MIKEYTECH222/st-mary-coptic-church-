@@ -92,3 +92,72 @@ FOR UPDATE
 TO authenticated
 USING (public.is_admin())
 WITH CHECK (public.is_admin());
+
+-- One-time historical backfill: notify about the latest confirmed consecutive
+-- absence pair for each member/group. LEFT JOIN is intentional: a meeting with
+-- no attendance row breaks the consecutive sequence rather than being skipped.
+WITH members AS (
+  SELECT DISTINCT s.group_id, ar.member_id
+    FROM public.attendance_sessions s
+    JOIN public.attendance_records ar ON ar.session_id = s.id
+   WHERE ar.member_id IS NOT NULL
+),
+session_status AS (
+  SELECT s.id AS session_id, s.group_id, s.session_date, s.created_at,
+         m.member_id, ar.status,
+         LAG(ar.status) OVER (
+           PARTITION BY s.group_id, m.member_id
+           ORDER BY s.session_date, s.created_at, s.id
+         ) AS previous_status
+    FROM public.attendance_sessions s
+    JOIN members m ON m.group_id = s.group_id
+    LEFT JOIN public.attendance_records ar
+      ON ar.session_id = s.id AND ar.member_id = m.member_id
+),
+latest_consecutive_pairs AS (
+  SELECT DISTINCT ON (member_id, group_id)
+         member_id, group_id, session_date
+    FROM session_status
+   WHERE status = 'absent' AND previous_status = 'absent'
+   ORDER BY member_id, group_id, session_date DESC
+),
+notification_targets AS (
+  SELECT pair.member_id, pair.group_id, pair.session_date,
+         p.full_name AS member_name, g.name AS group_name,
+         recipients.recipient_id
+    FROM latest_consecutive_pairs pair
+    JOIN public.profiles p ON p.id = pair.member_id
+    JOIN public.ministry_groups g ON g.id = pair.group_id
+    CROSS JOIN LATERAL (
+      SELECT admin.id AS recipient_id
+        FROM public.profiles admin
+       WHERE admin.role = 'admin'
+      UNION
+      SELECT a.servant_id
+        FROM public.servant_group_assignments a
+        JOIN public.profiles servant
+          ON servant.id = a.servant_id
+         AND servant.role = 'servant'
+         AND servant.approval_status = 'approved'
+       WHERE a.group_id = pair.group_id
+    ) recipients
+)
+INSERT INTO public.servant_notifications
+  (servant_id, member_id, message, notification_type)
+SELECT target.recipient_id, target.member_id,
+       'تنبيه غياب متتالي (سجل سابق): ' ||
+       COALESCE(target.member_name, 'أحد المخدومين') ||
+       ' غاب في اجتماعين متتاليين بمجموعة ' ||
+       COALESCE(target.group_name, 'المجموعة') ||
+       '. آخر غياب متتالي بتاريخ ' || to_char(target.session_date, 'YYYY-MM-DD') || '.',
+       'attendance'
+  FROM notification_targets target
+ WHERE NOT EXISTS (
+   SELECT 1
+     FROM public.servant_notifications old
+    WHERE old.servant_id = target.recipient_id
+      AND old.member_id = target.member_id
+      AND old.notification_type = 'attendance'
+      AND old.message LIKE 'تنبيه غياب متتالي (سجل سابق)%'
+      AND old.message LIKE '%' || target.group_name || '%'
+ );
