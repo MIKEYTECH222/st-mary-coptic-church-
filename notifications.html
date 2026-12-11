@@ -20,7 +20,7 @@ button:disabled{opacity:.5}
 #message{color:#ffd36a;line-height:1.8}
 .empty{color:#aab4cc;text-align:center;padding:25px}
 </style>
-  <link rel="stylesheet" href="./theme.css?v=28">
+  <link rel="stylesheet" href="./theme.css?v=39">
 </head>
 <body>
 <header>
@@ -114,7 +114,7 @@ function setupLiveNotifications(){
       loadNotifications();
       if("Notification" in window && Notification.permission==="granted"){
         const title="كنيسة العذراء مريم والبابا كيرلس السادس – باغخان | تنبيه جديد";
-        const options={body:n.message,icon:"./shababna-icon-192.png",tag:"absence-"+n.id};
+        const options={body:n.message,icon:"./Untitled-1.png",tag:"absence-"+n.id};
         if("serviceWorker" in navigator){
           navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,options)).catch(()=>{
             new Notification(title,options);
@@ -217,7 +217,7 @@ $("logout").addEventListener("click",async()=>{
 init();
 </script>
   <script src="./install.js"></script>
-  <script src="./theme.js?v=25"></script>
-  <script type="module" src="./activity-tracker.js?v=1"></script>
+  <script src="./theme.js?v=45"></script>
+  <script type="module" src="./activity-tracker.js?v=3"></script>
 </body>
 </html>
