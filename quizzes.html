@@ -552,6 +552,12 @@ async function init(){
     return;
   }
 
+  if(profile.role!=="member"){
+    const destinations={admin:"admin.html",servant:"servant.html",member:"dashboard.html"};
+    location.replace(destinations[profile.role]||"account.html");
+    return;
+  }
+
   const {data,error}=await supabase.rpc(
     "get_member_quizzes"
   );
