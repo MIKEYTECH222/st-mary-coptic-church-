@@ -27,34 +27,29 @@
   }
   return layer;
  };
+ let appLoaderTimer=null;
  window.showAppLoader=(message)=>{
-  const layer=ensureAppLoader();const label=layer.querySelector('.loader-message');
-  if(label)label.textContent=message||'جاري التحميل...';
-  layer.classList.remove('is-hidden');
+  if(appLoaderTimer)clearTimeout(appLoaderTimer);
+  appLoaderTimer=setTimeout(()=>{
+   appLoaderTimer=null;
+   const layer=ensureAppLoader();const label=layer.querySelector('.loader-message');
+   if(label)label.textContent=message||'جاري التحميل...';
+   layer.classList.remove('is-hidden');
+  },450);
  };
  window.hideAppLoader=()=>{
+  if(appLoaderTimer){clearTimeout(appLoaderTimer);appLoaderTimer=null}
   const layer=document.getElementById('shababna-app-loader');if(!layer)return;
   layer.classList.add('is-hidden');
   setTimeout(()=>{if(layer.classList.contains('is-hidden'))layer.remove()},360);
  };
- window.showAppLoader('جاري تحميل الصفحة...');
- if(document.readyState==='complete')setTimeout(()=>window.hideAppLoader(),250);
- else window.addEventListener('load',()=>setTimeout(()=>window.hideAppLoader(),220),{once:true});
- document.addEventListener('click',event=>{
-  const link=event.target.closest?.('a[href]');if(!link)return;
-  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  if((link.target&&link.target!=='_self')||link.hasAttribute('download'))return;
-  let target;try{target=new URL(link.href,location.href)}catch(_){return}
-  if(target.origin!==location.origin||(target.pathname===location.pathname&&target.search===location.search&&target.hash))return;
-  window.showAppLoader('جاري فتح الصفحة...');
- },true);
 })();
 
 (()=>{
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.69';
+ const appVersion='1.0.70';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
