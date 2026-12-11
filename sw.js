@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v86";
+const CACHE_NAME = "shababna-app-v87";
 
 const APP_FILES = [
   "./",
@@ -271,7 +271,11 @@ self.addEventListener("push", event => {
       icon: "./Untitled-1.png",
       badge: "./Untitled-1.png",
       data: { url: data.url || "./notifications.html" },
-      tag: data.tag || "shababna-notification"
+      tag: data.tag || "shababna-notification",
+      requireInteraction: true,
+      renotify: true,
+      silent: false,
+      vibrate: [250, 120, 250, 120, 600]
     })
   );
 });
