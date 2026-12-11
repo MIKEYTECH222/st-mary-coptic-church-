@@ -173,6 +173,21 @@ function getStudentAnswer(question, attempt) {
       try { parsed = JSON.parse(answer); } catch (_) {}
     }
 
+    if (subtype === "multi_fill") {
+      const values = Array.isArray(parsed) ? parsed : (parsed == null || parsed === "" ? [] : [parsed]);
+      return values.map((value, index) => "الفراغ " + (index + 1) + ": " + (value ?? "بدون إجابة")).join("\\n") || "لم يسجل إجابة";
+    }
+
+    if (subtype === "ordering") {
+      return Array.isArray(parsed) ? parsed.map((value, index) => (index + 1) + ". " + value).join("\\n") : String(parsed ?? "لم يسجل إجابة");
+    }
+
+    if (subtype === "grid_word") {
+      return parsed && typeof parsed === "object"
+        ? ("الكلمة التي كتبها: " + (parsed.word || "لم يكتب كلمة") + (parsed.crossed?.length ? "\\nالحروف المحددة: " + parsed.crossed.length : ""))
+        : String(parsed ?? "لم يسجل إجابة");
+    }
+
     if (subtype === "fill") {
       const values = Array.isArray(parsed)
         ? parsed
@@ -229,6 +244,26 @@ function getStudentAnswer(question, attempt) {
 // ======================================
 // بناء بطاقة محاولة الطالب
 // ======================================
+
+function questionMatchesEvent(event, question, index) {
+  const text=String(event.current_question_text||"");
+  return text.includes("السؤال "+(index+1)+":") ||
+    (!!question.question_text && text.includes(question.question_text));
+}
+
+function getExitNotes(attempt, question, index) {
+  const events=attempt.presence_events||[];
+  const leaves=events.filter(event=>event.event_type==="leave" && questionMatchesEvent(event,question,index));
+  return leaves.map(leave=>{
+    const leftAt=new Date(leave.occurred_at).getTime();
+    const returned=events.find(event=>event.event_type==="return" && new Date(event.occurred_at).getTime()>=leftAt);
+    let seconds=returned?.duration_seconds;
+    if(seconds==null && returned) seconds=Math.max(0,Math.floor((new Date(returned.occurred_at).getTime()-leftAt)/1000));
+    if(seconds==null && attempt.presence?.status==="away" && attempt.presence?.left_at)
+      seconds=Math.max(0,Math.floor((Date.now()-new Date(attempt.presence.left_at).getTime())/1000));
+    return "⚠️ خرج المخدوم من صفحة الامتحان أو بدّل التبويب أثناء هذا السؤال لمدة "+(seconds==null?"لم تنتهِ بعد":formatDuration(seconds))+".";
+  });
+}
 
 function buildAttempt(attempt, questions) {
 
@@ -294,9 +329,9 @@ function buildAttempt(attempt, questions) {
       question.id
     );
 
-    const correctIndex = Number(
-      question.correct_option
-    );
+    const correctIndex = question.correct_option===null || question.correct_option===undefined
+      ? -1
+      : Number(question.correct_option);
 
 
     // عرض الاختيارات
@@ -315,7 +350,7 @@ function buildAttempt(attempt, questions) {
           className += " chosen";
         }
 
-        if (correctIndex === optionIndex) {
+        if (correctIndex >= 0 && correctIndex === optionIndex) {
           className += " correct";
         }
 
@@ -351,10 +386,8 @@ function buildAttempt(attempt, questions) {
         getStudentAnswer(question, attempt)
       )
     );
-    const leaveEvents=(attempt.presence_events||[]).filter(e=>e.event_type==="leave" && e.current_question_text && (e.current_question_text.includes("السؤال "+(index+1)+":") || e.current_question_text.includes(question.question_text||"")));
-    leaveEvents.forEach(ev=>{
-      const alertBox=createElement("div","presence","⚠️ خروج/تبديل تبويب أثناء "+(ev.current_question_text||("السؤال "+(index+1)))+" — "+new Date(ev.occurred_at).toLocaleString("ar-EG"));
-      block.append(alertBox);
+    getExitNotes(attempt,question,index).forEach(note=>{
+      block.append(createElement("div","presence",note));
     });
 
 
@@ -595,6 +628,42 @@ function buildAttempt(attempt, questions) {
 // تحميل بيانات المراجعة
 // ======================================
 
+function renderLiveAttempts(liveAttempts, questions) {
+  const root=$("liveAttemptsList");
+  if(!root)return;
+  root.replaceChildren();
+  if(!liveAttempts?.length){
+    root.append(createElement("p","muted","لا يوجد مخدوم يحل هذا الامتحان حاليًا."));
+    return;
+  }
+  const byId=new Map((questions||[]).map(question=>[String(question.id),question]));
+  liveAttempts.forEach(student=>{
+    const card=createElement("article","review-attempt");
+    card.append(createElement("h3","",student.member_name||"مخدوم"));
+    const age=Math.max(0,Math.floor((Date.now()-new Date(student.updated_at).getTime())/1000));
+    const currentNumber=Number(student.current_question_index||1);
+    const state=student.presence?.status==="away"?"خارج صفحة الامتحان":age>35?"آخر اتصال قديم":"متصل ويحل الآن";
+    card.append(createElement("p","review-meta",state+" • السؤال الحالي: "+currentNumber+" • آخر تحديث: "+new Date(student.updated_at).toLocaleTimeString("ar-EG")+" • منذ "+formatDuration(age)));
+    const order=Array.isArray(student.question_order)?student.question_order:[];
+    const ordered=order.map(id=>byId.get(String(id))).filter(Boolean);
+    const list=ordered.length?ordered:(questions||[]);
+    list.forEach((question,index)=>{
+      const block=createElement("section","review-q");
+      const isCurrent=String(question.id)===String(student.current_question_id);
+      block.append(createElement("h4","",(isCurrent?"🟡 ":"")+"السؤال "+(index+1)+": "+(question.question_text||"سؤال بالصورة")));
+      if(question.image_url){
+        const img=document.createElement("img");img.src=question.image_url;img.alt="صورة السؤال";
+        img.style.cssText="max-width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin:10px 0";
+        block.append(img);
+      }
+      block.append(createElement("p","muted","إجابة المخدوم: "+getStudentAnswer(question,student)));
+      getExitNotes(student,question,index).forEach(note=>block.append(createElement("div","presence",note)));
+      card.append(block);
+    });
+    root.append(card);
+  });
+}
+
 async function loadReviewData(showLoading = true) {
 
   const quizId = $("quizSelect").value;
@@ -637,6 +706,8 @@ async function loadReviewData(showLoading = true) {
 
   reviewData = data;
 
+  renderLiveAttempts(data.live_attempts||[],data.questions||[]);
+
   const target = $("attemptsList");
 
   target.replaceChildren();
@@ -648,7 +719,7 @@ async function loadReviewData(showLoading = true) {
       createElement(
         "p",
         "muted",
-        "لا توجد محاولات مسجلة لهذا الامتحان."
+        "لا توجد أوراق امتحان تم تسليمها حتى الآن."
       )
     );
 
@@ -703,6 +774,12 @@ async function refreshPresenceOnly() {
     return;
   }
 
+
+  const {data:latest,error:latestError}=await supabase.rpc("get_quiz_review_data",{p_quiz_id:currentQuizId});
+  if(!latestError && latest){
+    reviewData=latest;
+    renderLiveAttempts(latest.live_attempts||[],latest.questions||[]);
+  }
 
   data.forEach(presence => {
 
@@ -877,7 +954,7 @@ async function init() {
   );
 
 
-  // تحديث الخروج والعودة كل 10 ثوانٍ
+  // تحديث حالة الخروج وأوراق الحل المباشر كل 10 ثوانٍ
 
   refreshTimer = setInterval(
     refreshPresenceOnly,
