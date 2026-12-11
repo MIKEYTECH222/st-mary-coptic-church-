@@ -11,6 +11,7 @@ DECLARE
   v_group_name text;
   v_session_date date;
   v_session_created_at timestamptz;
+  v_session_title text;
   v_member_name text;
   v_previous_status text;
   v_message text;
@@ -23,13 +24,13 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  SELECT s.group_id, s.session_date, s.created_at, g.name
-    INTO v_group_id, v_session_date, v_session_created_at, v_group_name
+  SELECT s.group_id, s.session_date, s.created_at, s.title, g.name
+    INTO v_group_id, v_session_date, v_session_created_at, v_session_title, v_group_name
     FROM public.attendance_sessions s
     JOIN public.ministry_groups g ON g.id = s.group_id
    WHERE s.id = NEW.session_id;
 
-  IF v_group_id IS NULL THEN
+  IF v_group_id IS NULL OR v_session_title ILIKE 'TEST%' THEN
     RETURN NEW;
   END IF;
 
@@ -40,6 +41,7 @@ BEGIN
       ON ar.session_id = s.id
      AND ar.member_id = NEW.member_id
    WHERE s.group_id = v_group_id
+     AND s.title NOT ILIKE 'TEST%'
      AND (s.session_date, s.created_at, s.id)
          < (v_session_date, v_session_created_at, NEW.session_id)
    ORDER BY s.session_date DESC, s.created_at DESC, s.id DESC
@@ -111,6 +113,7 @@ session_status AS (
          ) AS previous_status
     FROM public.attendance_sessions s
     JOIN members m ON m.group_id = s.group_id
+   WHERE s.title NOT ILIKE 'TEST%'
     LEFT JOIN public.attendance_records ar
       ON ar.session_id = s.id AND ar.member_id = m.member_id
 ),
