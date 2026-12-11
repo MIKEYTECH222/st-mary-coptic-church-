@@ -21,7 +21,7 @@ body{margin:0;min-height:100vh;color:var(--ui-text,#f3f7ff)}
 .intro-panel{display:flex;align-items:center;gap:18px}
 .intro-icon{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:18px;background:rgba(92,165,211,.15);font-size:29px}
 .intro-panel h2{margin:0 0 5px;font-size:1.15rem}
-.intro-panel p{margin:0;color:var(--liturgy-muted);line-height:1.8}
+.intro-panel p{margin:0;color:var(--liturgy-muted);line-height:1.8}.push-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.push-controls button{min-height:42px}.push-controls .action-btn{font-size:.9rem}.push-controls button:disabled{opacity:.55}.push-controls+#pushStatus{margin-top:8px}
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .section-heading h2{margin:0;font-size:1.2rem}
 .muted{color:var(--liturgy-muted)}
@@ -75,7 +75,7 @@ body{margin:0;min-height:100vh;color:var(--ui-text,#f3f7ff)}
 <main class="liturgy-main">
  <section class="liturgy-panel intro-panel">
   <div class="intro-icon" aria-hidden="true">✝️</div>
-  <div><h2>«بيتي بيت الصلاة يُدعى»</h2><p>اختار القائمة المناسبة وشوف يوم القداس واسم الكنيسة والدور ووقت البداية والنهاية.</p></div>
+  <div><h2>«بيتي بيت الصلاة يُدعى»</h2><p>اختار القائمة المناسبة وشوف يوم القداس واسم الكنيسة والدور ووقت البداية والنهاية.</p><div class="push-controls"><button id="enablePushAlerts" class="action-btn action-primary" type="button">🔔 تفعيل تنبيهات الموبايل</button><button id="testPushAlert" class="action-btn action-secondary" type="button">اختبار التنبيه</button></div><p id="pushStatus" class="reminder-note" role="status">فعّل التنبيهات مرة واحدة عشان توصلك رسالة على الموبايل حتى لو قفلت الموقع.</p></div>
  </section>
 
  <section id="adminPanel" class="liturgy-panel admin-tools" hidden>
@@ -118,11 +118,101 @@ const DAY_OPTIONS = [
  ["monday","الاثنين"],["tuesday","الثلاثاء"],["wednesday","الأربعاء"],
  ["thursday","الخميس"],["friday","الجمعة"],["special","حسب المناسبة"]
 ];
-let user=null,profile=null,lists=[],selectedListId=null;
-const DAY_NUMBERS={sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6},TYPE_NAMES={tasbeha:"تسبحة",vespers:"عشية",mass:"قداس",vigil:"سهرة"};let reminderTimer=null,alarmContext=null;
-const selectionKey=()=>"liturgy-attendance:"+user.id;function getSelections(){try{return JSON.parse(localStorage.getItem(selectionKey())||"[]")}catch{return []}}function saveSelections(items){localStorage.setItem(selectionKey(),JSON.stringify(items))}
-function playAlarm(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;alarmContext=alarmContext||new AC();if(alarmContext.state==="suspended")alarmContext.resume();[0,.32,.64].forEach((d,i)=>{const o=alarmContext.createOscillator(),g=alarmContext.createGain();o.type="sine";o.frequency.value=i===1?880:660;g.gain.setValueAtTime(.0001,alarmContext.currentTime+d);g.gain.exponentialRampToValueAtTime(.2,alarmContext.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.0001,alarmContext.currentTime+d+.25);o.connect(g);g.connect(alarmContext.destination);o.start(alarmContext.currentTime+d);o.stop(alarmContext.currentTime+d+.26)})}catch(e){console.warn(e)}}
-function startReminderChecks(){if(reminderTimer)clearInterval(reminderTimer);const check=()=>{const now=Date.now(),items=getSelections();let changed=false;for(const x of items){if(x.reminded)continue;const target=new Date(x.datetime).getTime(),lead=(Number(x.remind_before)||15)*60000;if(target-lead<=now&&target>now-60000){x.reminded=true;changed=true;if("Notification"in window&&Notification.permission==="granted")try{new Notification("ميعاد كنسي بعد قليل",{body:(x.types||[]).map(v=>TYPE_NAMES[v]||v).join(" + ")+" • "+x.place+" • "+x.time,tag:"liturgy-"+x.id,requireInteraction:true})}catch(e){}playAlarm()}else if(target<=now){x.reminded=true;changed=true}}if(changed)saveSelections(items)};check();reminderTimer=setInterval(check,15000)}
+let user=null,profile=null,lists=[],selectedListId=null,savedReminders=[];
+const DAY_NUMBERS={sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6};
+const TYPE_NAMES={tasbeha:"تسبحة",vespers:"عشية",mass:"قداس",vigil:"سهرة"};
+const VAPID_PUBLIC_KEY="BFaU-p-vTQy56yXvp_VbvXu7zO2s1vgzWwyuAyIodlP7Imthc7hLKPQTbwqcsH_x-0MS1zHHqdqnIcJH0KWkWcU";
+const selectionKey=()=>"liturgy-attendance:"+user.id;
+function getSelections(){try{return JSON.parse(localStorage.getItem(selectionKey())||"[]")}catch{return []}}
+function saveSelections(items){localStorage.setItem(selectionKey(),JSON.stringify(items))}
+function localDateString(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")}
+function urlBase64ToUint8Array(value){
+ const padding="=".repeat((4-value.length%4)%4);
+ const base64=(value+padding).replace(/-/g,"+").replace(/_/g,"/");
+ const raw=atob(base64);const output=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
+ return output;
+}
+async function ensurePushSubscription(){
+ if(!window.isSecureContext)throw new Error("التنبيهات تحتاج فتح الموقع من اتصال آمن HTTPS.");
+ if(!("Notification"in window)||!("serviceWorker"in navigator)||!("PushManager"in window))
+  throw new Error("المتصفح الحالي لا يدعم إشعارات المواعيد الخارجية.");
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ if(isIOS&&!isStandalone)
+  throw new Error("على iPhone لازم تثبّت الموقع أولًا: Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية، وبعدها افتح التطبيق من الأيقونة.");
+ if(Notification.permission!=="granted"){
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted")throw new Error(permission==="denied"?"الإشعارات مرفوضة. فعّلها من إعدادات المتصفح أو الهاتف.":"لم يتم السماح بالإشعارات.");
+ }
+ const registration=await navigator.serviceWorker.ready;
+ if(!registration.pushManager)throw new Error("خدمة الإشعارات لم تجهز على هذا الجهاز.");
+ let subscription=await registration.pushManager.getSubscription();
+ if(!subscription){
+  subscription=await registration.pushManager.subscribe({
+   userVisibleOnly:true,
+   applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+  });
+ }
+ const payload=subscription.toJSON();
+ if(!payload.keys?.p256dh||!payload.keys?.auth)throw new Error("تعذر قراءة مفاتيح اشتراك الإشعارات من المتصفح.");
+ const {error}=await supabase.from("push_subscriptions").upsert({
+  user_id:user.id,endpoint:subscription.endpoint,p256dh:payload.keys.p256dh,
+  auth:payload.keys.auth,user_agent:(navigator.userAgent||"").slice(0,500),updated_at:new Date().toISOString()
+ },{onConflict:"user_id,endpoint"});
+ if(error)throw new Error("تعذر ربط هذا الجهاز بخدمة التنبيهات: "+error.message);
+ return {subscription,registration};
+}
+function reminderText(entry,list,minutes,startValue,overrides={}){
+ const types=overrides.types||entry.event_types||["mass"];
+ const typeNames=types.map(v=>TYPE_NAMES[v]||v).join(" و ");
+ const place=overrides.place||entry.place||"الكنيسة";
+ const title="⏰ ميعاد "+typeNames+" قرب";
+ const body="فاضل "+minutes+" دقيقة على "+typeNames+" • "+place+" • البداية "+formatTime(startValue);
+ return {title:title.slice(0,120),body:body.slice(0,500),place,types};
+}
+async function saveReminderToDatabase(list,entryIndex,dateValue,dt,minutes,entry,overrides={}){
+ const startValue=overrides.time||entry.start_time||entry.time||dt.toTimeString().slice(0,5);
+ const text=reminderText(entry,list,minutes,startValue,overrides);
+ const {data,error}=await supabase.from("liturgy_reminders").upsert({
+  user_id:user.id,list_id:list.id,entry_index:eventIndexNumber(entryIndex),
+  event_date:dateValue,starts_at:dt.toISOString(),
+  reminder_at:new Date(dt.getTime()-minutes*60000).toISOString(),
+  minutes_before:minutes,title:text.title,body:text.body,place:text.place,event_types:text.types,
+  processing_at:null,sent_at:null
+ },{onConflict:"user_id,list_id,entry_index"}).select("*").single();
+ if(error)throw new Error("تعذر حفظ التنبيه على السيرفر: "+error.message);
+ return data;
+}
+function eventIndexNumber(value){const n=Number(value);return Number.isInteger(n)&&n>=0?n:0}
+async function loadSavedReminders(){
+ const {data,error}=await supabase.from("liturgy_reminders").select("id,list_id,entry_index,event_date,starts_at,reminder_at,minutes_before,sent_at")
+  .eq("user_id",user.id).gte("event_date",localDateString()).order("event_date",{ascending:true});
+ if(error){console.warn("Could not load saved liturgy reminders:",error.message);return false}
+ savedReminders=data||[];return true;
+}
+function getSavedReminder(listId,entryIndex){
+ return savedReminders.find(x=>x.list_id===listId&&Number(x.entry_index)===entryIndex)||
+  getSelections().find(x=>x.list_id===listId&&Number(x.entry_index)===entryIndex)||null;
+}
+async function migrateLegacyReminders(){
+ const legacy=getSelections(),keep=[];let migrated=0;
+ for(const old of legacy){
+  const dt=new Date(old.datetime);
+  const list=lists.find(x=>x.id===old.list_id),entry=list?.entries?.[Number(old.entry_index)];
+  if(old.reminded||!Number.isFinite(dt.getTime())||dt.getTime()<=Date.now()||!list||!entry){keep.push(old);continue}
+  const minutes=Math.max(1,Math.min(1440,Number(old.remind_before)||15));
+  try{
+   await saveReminderToDatabase(list,Number(old.entry_index),old.date||localDateString(dt),dt,minutes,entry,{
+    time:old.time,place:old.place,types:old.types
+   });
+   migrated++;
+  }catch(error){keep.push(old);console.warn("Legacy liturgy reminder was not migrated:",error)}
+ }
+ saveSelections(keep);
+ await loadSavedReminders();
+ return migrated;
+}
 
 function setStatus(message){$("pageStatus").textContent=message;}
 function sayAdmin(message,isError=false){$("adminMessage").textContent=message;$("adminMessage").style.color=isError?"#e98c91":"var(--liturgy-muted)";}
@@ -220,15 +310,35 @@ function renderPublicLists(){
    const time=document.createElement("time");time.className="schedule-time";
    time.textContent=startValue&&endValue?"من "+formatTime(startValue)+" إلى "+formatTime(endValue):startValue?"البداية "+formatTime(startValue)+" • وقت الانتهاء غير محدد":"الوقت غير محدد";
    
-   const place=document.createElement("span");place.className="schedule-place";place.textContent=entry.place?"⛪ "+entry.place+(entry.floor?" - "+entry.floor:""):"الكنيسة والدور غير محددين";const typeNames={tasbeha:"تسبحة",vespers:"عشية",mass:"قداس",vigil:"سهرة"};const types=document.createElement("div");types.className="schedule-note";(Array.isArray(entry.event_types)&&entry.event_types.length?entry.event_types:["mass"]).forEach(v=>{const pill=document.createElement("span");pill.className="event-type-pill";pill.textContent=typeNames[v]||v;types.append(pill)});const entryIndex=(list.entries||[]).indexOf(entry),saved=getSelections().find(x=>x.list_id===list.id&&x.entry_index===entryIndex);
+   const place=document.createElement("span");place.className="schedule-place";place.textContent=entry.place?"⛪ "+entry.place+(entry.floor?" - "+entry.floor:""):"الكنيسة والدور غير محددين";const typeNames={tasbeha:"تسبحة",vespers:"عشية",mass:"قداس",vigil:"سهرة"};const types=document.createElement("div");types.className="schedule-note";(Array.isArray(entry.event_types)&&entry.event_types.length?entry.event_types:["mass"]).forEach(v=>{const pill=document.createElement("span");pill.className="event-type-pill";pill.textContent=typeNames[v]||v;types.append(pill)});const entryIndex=(list.entries||[]).indexOf(entry),saved=getSavedReminder(list.id,entryIndex);
    const bell=document.createElement("button");bell.type="button";bell.className="schedule-bell";bell.setAttribute("aria-label","ضبط تذكير للميعاد");bell.title="ذكرني بالميعاد";bell.textContent="🔔";
    if(saved)bell.classList.add("is-set");
    const reminderMenu=document.createElement("div");reminderMenu.className="bell-menu";reminderMenu.hidden=true;
    const menuTitle=document.createElement("strong");menuTitle.textContent="أنبهك قبل الميعاد بقد إيه؟";
-   const date=document.createElement("input");date.type="date";date.className="bell-date";date.setAttribute("aria-label","تاريخ حضورك");date.min=new Date().toISOString().slice(0,10);if(saved)date.value=saved.date;
+   const date=document.createElement("input");date.type="date";date.className="bell-date";date.setAttribute("aria-label","تاريخ حضورك");date.min=new Date().toISOString().slice(0,10);if(saved)date.value=saved.event_date||saved.date||"";
    const menuHint=document.createElement("div");menuHint.className="reminder-note";menuHint.textContent="اختار تاريخ حضورك، وبعدها اختار وقت التنبيه.";
    reminderMenu.append(menuTitle,date,menuHint);
-   [[5,"5 دقايق"],[15,"15 دقيقة"],[30,"30 دقيقة"],[60,"ساعة"]].forEach(([minutes,label])=>{const option=document.createElement("button");option.type="button";option.className="bell-option";option.textContent="قبلها بـ "+label;option.addEventListener("click",async()=>{if(!date.value){menuHint.textContent="اختار تاريخ حضورك الأول.";date.focus();return}const chosen=new Date(date.value+"T12:00:00");if(entry.day!=="daily"&&entry.day!=="special"&&chosen.getDay()!==DAY_NUMBERS[entry.day]){menuHint.textContent="التاريخ المختار مش موافق ليوم "+(DAY_LABELS[entry.day]||"الموعد")+".";return}if(!("Notification"in window)){menuHint.textContent="المتصفح لا يدعم الإشعارات.";return}if(Notification.permission!=="granted"&&await Notification.requestPermission()!=="granted"){menuHint.textContent="اسمح بإشعارات المتصفح لتفعيل التنبيه.";return}const dt=new Date(date.value+"T"+startValue+":00");if(dt.getTime()<=Date.now()){menuHint.textContent="اختار ميعادًا في المستقبل.";return}const arr=getSelections().filter(x=>!(x.list_id===list.id&&x.entry_index===entryIndex));arr.push({id:crypto.randomUUID(),list_id:list.id,entry_index:entryIndex,date:date.value,datetime:dt.toISOString(),time:startValue,place:entry.place||"",types:Array.isArray(entry.event_types)&&entry.event_types.length?entry.event_types:["mass"],remind_before:minutes,reminded:false});saveSelections(arr);bell.classList.add("is-set");reminderMenu.hidden=true;bell.setAttribute("aria-label","تم ضبط التذكير، اضغط للتعديل");bell.title="التذكير مضبوط";menuHint.textContent="";});reminderMenu.append(option)});
+   [[5,"5 دقايق"],[15,"15 دقيقة"],[30,"30 دقيقة"],[60,"ساعة"]].forEach(([minutes,label])=>{const option=document.createElement("button");option.type="button";option.className="bell-option";option.textContent="قبلها بـ "+label;option.addEventListener("click",async()=>{
+    if(!date.value){menuHint.textContent="اختار تاريخ حضورك الأول.";date.focus();return}
+    const chosen=new Date(date.value+"T12:00:00");
+    if(entry.day!=="daily"&&entry.day!=="special"&&chosen.getDay()!==DAY_NUMBERS[entry.day]){
+     menuHint.textContent="التاريخ المختار مش موافق ليوم "+(DAY_LABELS[entry.day]||"الموعد")+".";return;
+    }
+    const dt=new Date(date.value+"T"+startValue+":00");
+    if(!Number.isFinite(dt.getTime())||dt.getTime()<=Date.now()){menuHint.textContent="اختار ميعادًا في المستقبل.";return}
+    const button=option;button.disabled=true;menuHint.textContent="جاري تفعيل التنبيه وحفظه...";
+    try{
+     await ensurePushSubscription();
+     await saveReminderToDatabase(list,entryIndex,date.value,dt,minutes,entry);
+     const arr=getSelections().filter(x=>!(x.list_id===list.id&&Number(x.entry_index)===entryIndex));
+     arr.push({id:"server-"+list.id+"-"+entryIndex,list_id:list.id,entry_index:entryIndex,date:date.value,
+      datetime:dt.toISOString(),time:startValue,place:entry.place||"",types:entry.event_types||["mass"],remind_before:minutes,reminded:false});
+     saveSelections(arr);
+     await loadSavedReminders();renderPublicLists();
+     $("pushStatus").textContent="تم حفظ التذكير على السيرفر. هيوصلك إشعار على الموبايل قبل الميعاد بـ"+minutes+" دقيقة.";
+    }catch(error){menuHint.textContent=error.message||"تعذر حفظ التنبيه."}
+    finally{button.disabled=false}
+   });reminderMenu.append(option)});
    bell.addEventListener("click",()=>{reminderMenu.hidden=!reminderMenu.hidden});
    const timeWrap=document.createElement("div");timeWrap.className="schedule-time-wrap";timeWrap.append(time,bell,reminderMenu);
    // Render every schedule field inside the visible row.
@@ -311,8 +421,35 @@ async function init(){
   });
  }
  $("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut();location.replace("./index.html?logged_out=1")});
+ $("enablePushAlerts").addEventListener("click",async()=>{
+  const button=$("enablePushAlerts");button.disabled=true;button.textContent="⏳ جاري التفعيل...";
+  try{
+   await ensurePushSubscription();
+   const migrated=await migrateLegacyReminders();
+   $("pushStatus").textContent="تم تفعيل إشعارات هذا الجهاز بنجاح."+(migrated?" وتم نقل "+migrated+" تذكير محفوظ سابقًا.":"");
+   button.textContent="✓ تنبيهات الموبايل مفعّلة";
+   await loadSavedReminders();renderPublicLists();
+  }catch(error){$("pushStatus").textContent=error.message||"تعذر تفعيل التنبيهات.";button.textContent="🔔 إعادة تفعيل تنبيهات الموبايل"}
+  finally{button.disabled=false}
+ });
+ $("testPushAlert").addEventListener("click",async()=>{
+  const button=$("testPushAlert");button.disabled=true;
+  try{
+   const {registration}=await ensurePushSubscription();
+   await registration.showNotification("اختبار تنبيه الكنيسة",{
+    body:"هكذا سيظهر تنبيه القداس أو التسبحة على هاتفك.",
+    icon:"./Untitled-1.png",badge:"./Untitled-1.png",tag:"liturgy-test",
+    requireInteraction:true,renotify:true,vibrate:[250,120,250,120,600],silent:false,
+    data:{url:"./liturgy-times.html"}
+   });
+   $("pushStatus").textContent="تم إرسال التنبيه التجريبي. راجع صوت الإشعارات واهتزاز الهاتف.";
+   button.textContent="✓ تم إرسال الاختبار";
+  }catch(error){$("pushStatus").textContent=error.message||"تعذر إرسال الاختبار."}
+  finally{button.disabled=false}
+ });
+ if("Notification"in window&&Notification.permission==="granted")$("pushStatus").textContent="إذن الإشعارات موجود. اضغط على زر التفعيل لربط هذا الهاتف بالخدمة.";
+ await loadSavedReminders();
  await loadLists();
- startReminderChecks();
  if(p.role==="admin"&&!lists.length)startNewList();
 }
 await init();
