@@ -2,7 +2,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.65';
+ const appVersion='1.0.66';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -516,3 +516,8 @@ html body button[class*="delete"]:disabled{
  applyTheme();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startTheme,{once:true});else startTheme();
 })();
+// Ensure activity tracking is active on every page that loads the shared theme engine.
+if (!window.__shababnaActivityTrackerRequested) {
+ window.__shababnaActivityTrackerRequested = true;
+ import('./activity-tracker.js?v=2').catch(error => console.warn('Activity tracking unavailable:', error?.message || error));
+}
