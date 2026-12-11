@@ -189,13 +189,18 @@ declare
   v_member_group uuid;
   v_approval text;
   v_role text;
+  v_index integer := greatest(coalesce(p_current_question_index, 0), 0);
 begin
   if v_uid is null then raise exception 'يجب تسجيل الدخول'; end if;
-  if jsonb_typeof(p_answers) <> 'object'
-     or jsonb_typeof(p_question_order) <> 'array'
-     or pg_column_size(p_answers) > 200000
+
+  if jsonb_typeof(p_answers) is distinct from 'object'
+     or jsonb_typeof(p_question_order) is distinct from 'array' then
+    raise exception 'بيانات التقدم غير صالحة';
+  end if;
+
+  if pg_column_size(p_answers) > 200000
      or jsonb_array_length(p_question_order) > 200 then
-    raise exception 'بيانات التقدم غير صالحة أو أكبر من المسموح';
+    raise exception 'بيانات التقدم أكبر من المسموح';
   end if;
 
   select group_id, approval_status, role
@@ -234,18 +239,19 @@ begin
 
   insert into public.quiz_live_progress (
     quiz_id, member_id, answers, question_order,
-    current_question_index, current_question_id,
-    current_question_text, updated_at
+    current_question_index, current_question_number,
+    current_question_id, current_question_text, updated_at
   )
   values (
     p_quiz_id, v_uid, p_answers, p_question_order,
-    greatest(coalesce(p_current_question_index, 0), 0) + 1,
+    v_index, v_index + 1,
     p_current_question_id, left(coalesce(p_current_question_text, ''), 1000), now()
   )
   on conflict (quiz_id, member_id) do update set
     answers = excluded.answers,
     question_order = excluded.question_order,
     current_question_index = excluded.current_question_index,
+    current_question_number = excluded.current_question_number,
     current_question_id = excluded.current_question_id,
     current_question_text = excluded.current_question_text,
     updated_at = now();
