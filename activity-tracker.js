@@ -99,6 +99,18 @@ document.addEventListener("visibilitychange", () => {
 // Record meaningful button/control clicks, but never read form fields or values.
 // Actual successful data changes are recorded independently by database triggers.
 document.addEventListener("click", event => {
+  const link = event.target?.closest?.("a[href]");
+  if (link && !link.closest("[data-activity-ignore]")) {
+    const href = link.getAttribute("href") || "";
+    const label = cleanLabel(link.getAttribute("aria-label") || link.innerText || link.title || href);
+    if (href && !href.startsWith("#") && !href.toLowerCase().startsWith("javascript:")) {
+      void writeEvent("LINK_CLICK", "page_links", link.id || href, {
+        label: label || "رابط",
+        href: href.slice(0, 300),
+        target: link.target || "_self"
+      });
+    }
+  }
   const control = event.target?.closest?.("button, input[type='button'], input[type='submit'], [role='button']");
   if (!control || control.disabled || control.closest("[data-activity-ignore]")) return;
   const label = cleanLabel(
