@@ -45,7 +45,7 @@ body{margin:0;min-height:100vh;color:var(--ui-text,#f3f7ff)}
 .action-btn{border:0;border-radius:12px;padding:11px 17px;font:inherit;font-weight:750;cursor:pointer}
 .action-primary{background:linear-gradient(135deg,#168fc9,#54bce8);color:#fff}
 .action-secondary{background:rgba(106,162,198,.14);border:1px solid var(--liturgy-border);color:inherit}
-.action-danger{background:rgba(195,66,78,.12);border:1px solid rgba(220,94,101,.3);color:#f18e94}
+.action-danger{background:rgba(195,66,78,.12);border:1px solid rgba(220,94,101,.3);color:#f18e94}#deleteList.action-danger{background:linear-gradient(135deg,#c62828,#ef4444)!important;border:1px solid #b91c1c!important;color:#fff!important;box-shadow:0 6px 18px rgba(198,40,40,.28)!important}#deleteList.action-danger:hover:not(:disabled){background:linear-gradient(135deg,#b91c1c,#dc2626)!important}#deleteList.action-danger:disabled{background:#8b5555!important;color:#fff!important;opacity:.58}
 .action-btn:disabled{opacity:.5;cursor:not-allowed}
 .remove-entry{height:41px;padding:0 13px}
 .lists-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
@@ -318,7 +318,7 @@ async function init(){
 await init();
 </script>
 <script src="./install.js"></script>
-<script src="./theme.js?v=41"></script>
+<script src="./theme.js?v=42"></script>
 <script type="module" src="./activity-tracker.js?v=1"></script>
 </body>
 </html>
