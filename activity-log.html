@@ -1,67 +1,124 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سجل النشاطات | كنيسة العذراء مريم والبابا كيرلس السادس – باغخان</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}header{padding:16px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#10182a;border-bottom:1px solid #ffffff18}main{max-width:1100px;margin:28px auto;padding:0 14px}.panel,.entry{background:#141d31;border:1px solid #ffffff18;border-radius:15px;padding:18px;margin-bottom:14px}a,button{display:inline-block;border:1px solid #ffffff20;border-radius:10px;padding:10px 14px;background:#293d6b;color:white;text-decoration:none;cursor:pointer;font:inherit}select,input{padding:10px;border-radius:9px;background:#0c1424;color:white;border:1px solid #46536d}.entry{display:grid;gap:8px}.meta{color:#9eadd0;font-size:13px}.details{white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd5e1;background:#0c1424;border-radius:9px;padding:10px;font-size:12px;max-height:180px;overflow:auto}#message{color:#ffd36a;min-height:24px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+*{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}header{padding:16px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#10182a;border-bottom:1px solid #ffffff18}main{max-width:1100px;margin:28px auto;padding:0 14px}.panel,.entry{background:#141d31;border:1px solid #ffffff18;border-radius:15px;padding:18px;margin-bottom:14px}a,button{display:inline-block;border:1px solid #ffffff20;border-radius:10px;padding:10px 14px;background:#293d6b;color:white;text-decoration:none;cursor:pointer;font:inherit}select,input{padding:10px;border-radius:9px;background:#0c1424;color:white;border:1px solid #46536d}.entry{display:grid;gap:8px}.meta{color:#9eadd0;font-size:13px}.details{white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd5e1;background:#0c1424;border-radius:9px;padding:10px;font-size:12px;max-height:180px;overflow:auto}#message{color:#ffd36a;min-height:24px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar label{display:grid;gap:5px;font-size:13px}.entry strong{font-size:15px;line-height:1.7}.entry{border-inline-start:3px solid #6d91d8}.entry details{margin-top:5px}.entry summary{cursor:pointer;color:#9fc2ff;font-size:13px}#latestEvents{border-color:#6387c855}#latestList .entry{margin:0;padding:10px 12px;background:#101a2d}#searchFilter{min-width:220px}
 </style>  <link rel="stylesheet" href="./theme.css?v=28">
 </head><body>
 <header><strong>🧾 كنيسة العذراء مريم والبابا كيرلس السادس – باغخان | سجل النشاطات</strong><nav><a href="admin.html">لوحة الأدمن</a> <button id="logout">خروج</button></nav></header>
 <main><section class="panel"><h1>Activity Log</h1><p>سجل العمليات داخل المنصة. يظهر اسم الشخص المنفذ وتوقيت العملية وتفاصيل البيانات قبل وبعد التغيير. الصفحة للأدمن المعتمد فقط.</p>
-<div class="toolbar"><label>الشخص <select id="actorFilter"><option value="">كل الأشخاص</option></select></label><label>القسم <select id="tableFilter"><option value="">كل الأقسام</option><option value="page_views">زيارات الصفحات</option><option value="page_actions">ضغط الأزرار والتفاعلات</option><option value="page_forms">إرسال النماذج</option><option value="page_events">نشاط الصفحة</option><option value="auth_events">تسجيل الدخول والخروج</option><option value="profiles">الحسابات والأعضاء</option><option value="servant_group_assignments">تعيين الخدام</option><option value="member_family_details">بيانات الأسرة</option><option value="attendance_records">الحضور والغياب</option><option value="attendance_sessions">لقاءات الحضور</option><option value="point_transactions">النقاط</option><option value="quizzes">الامتحانات</option><option value="quiz_questions">أسئلة الامتحانات</option><option value="ministry_goals">الأهداف</option><option value="ministry_groups">المجموعات</option><option value="events">الرحلات</option><option value="lessons">الدروس</option><option value="servant_questions">أسئلة الكتاب المقدس</option><option value="servant_question_messages">محادثات الأسئلة</option></select></label><button id="refresh">تحديث</button></div><p id="message">جاري تحميل السجل...</p></section><section id="list"></section></main>
+<div class="toolbar"><label>بحث <input id="searchFilter" type="search" placeholder="ابحث باسم الشخص أو الصفحة أو الحدث"></label><label>الشخص <select id="actorFilter"><option value="">كل الأشخاص</option></select></label><label>القسم <select id="tableFilter"><option value="">كل الأقسام</option><option value="page_views">زيارات الصفحات</option><option value="page_actions">ضغط الأزرار والتفاعلات</option><option value="page_forms">إرسال النماذج</option><option value="page_events">نشاط الصفحة</option><option value="auth_events">تسجيل الدخول والخروج</option><option value="profiles">الحسابات والأعضاء</option><option value="servant_group_assignments">تعيين الخدام</option><option value="member_family_details">بيانات الأسرة</option><option value="attendance_records">الحضور والغياب</option><option value="attendance_sessions">لقاءات الحضور</option><option value="point_transactions">النقاط</option><option value="quizzes">الامتحانات</option><option value="quiz_questions">أسئلة الامتحانات</option><option value="ministry_goals">الأهداف</option><option value="ministry_groups">المجموعات</option><option value="events">الرحلات</option><option value="lessons">الدروس</option><option value="servant_questions">أسئلة الكتاب المقدس</option><option value="servant_question_messages">محادثات الأسئلة</option></select></label><button id="refresh">تحديث</button></div><div id="latestEvents" class="panel" style="margin-top:14px"><strong>أحدث الأحداث</strong><div id="latestList" style="display:grid;gap:8px;margin-top:10px"></div></div><p id="message">جاري تحميل السجل...</p></section><section id="list"></section></main>
 <script type="module">
 import{supabase}from"./supabase.js";
 const $=id=>document.getElementById(id);
-const actorNames={};const actorRoles={};
-let peopleLoaded=false;
-let refreshTimer=null;
+const actorNames=new Map(),actorRoles=new Map();
+let refreshTimer=null,loading=false,lastData=[];
+const labels={
+ page_views:"زيارات الصفحات",page_actions:"ضغطات وتفاعلات",page_forms:"إرسال النماذج",page_events:"نشاط الصفحة",auth_events:"الدخول والخروج",
+ profiles:"الحسابات والبيانات الشخصية",servant_group_assignments:"تعيين الخدام",member_family_details:"بيانات الأسرة",
+ attendance_records:"سجل الحضور والغياب",attendance_sessions:"لقاءات الحضور",point_transactions:"حركة النقاط",
+ quizzes:"الامتحانات",quiz_questions:"أسئلة الامتحانات",quiz_attempts:"محاولات الامتحان",quiz_submissions:"إجابات الامتحانات",
+ quiz_answer_keys:"مفاتيح الإجابة",quiz_essay_answer_keys:"إجابات الأسئلة المقالية",quiz_answer_reviews:"مراجعة الإجابات",
+ ministry_goals:"الأهداف",goal_read_attempts:"محاولات قراءة الأهداف",goal_completions:"إنجاز الأهداف",ministry_groups:"المجموعات",
+ events:"الرحلات",lessons:"الدروس",servant_questions:"أسئلة الكتاب المقدس",servant_question_messages:"محادثات الأسئلة",
+ trip_payments:"مدفوعات الرحلات",trip_programs:"برامج الرحلات",spiritual_journal_daily:"النوتة الروحية",
+ spiritual_journal_profile:"إعدادات النوتة الروحية",spiritual_journal_fast_options:"أنواع الصيام",agpeya_sections:"أقسام الأجبية",
+ agpeya_hours:"ساعات الأجبية",servant_notifications:"الإشعارات"
+};
+const actionLabels={INSERT:"أضاف",UPDATE:"عدّل",DELETE:"حذف",PAGE_VIEW:"فتح صفحة",UI_ACTION:"ضغط على",LINK_CLICK:"فتح رابط",FIELD_CHANGE:"غيّر اختيارًا",FORM_SUBMIT:"أرسل نموذجًا",PAGE_VISIBLE:"عاد للصفحة",PAGE_HIDDEN:"غادر التبويب",LOGIN:"سجّل دخول",LOGOUT:"سجّل خروج",SIGNUP:"أنشأ حسابًا",PAGE_EXIT:"غادر الصفحة"};
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
-async function load(){
- const {data:{user},error:authError}=await supabase.auth.getUser();
- if(authError||!user){location.replace("account.html");return;}
- const {data:p,error:pe}=await supabase.from("profiles").select("role,approval_status").eq("id",user.id).maybeSingle();
- if(pe||!p||p.role!=="admin"||p.approval_status!=="approved"){location.replace("dashboard.html");return;}
-
- const box=$("list");box.replaceChildren();$("message").textContent="جاري تحميل السجل...";
- let q=supabase.from("activity_logs").select("id,actor_id,action,table_name,record_id,old_data,new_data,created_at").order("created_at",{ascending:false}).limit(500);
- const table=$("tableFilter").value;if(table)q=q.eq("table_name",table);
- const {data,error}=await q;
- if(error){$("message").textContent="تعذر تحميل السجل: "+error.message;return;}
- if(!data?.length){$("message").textContent="لا توجد نشاطات مسجلة حتى الآن.";return;}
- const ids=[...new Set(data.map(x=>x.actor_id).filter(Boolean))];
- if(ids.length){const actors=await supabase.from("profiles").select("id,full_name,role").in("id",ids);if(!actors.error)(actors.data||[]).forEach(a=>{actorNames[a.id]=a.full_name||"بدون اسم";actorRoles[a.id]=({admin:"أدمن",servant:"خادم",member:"مخدوم"}[a.role]||a.role||"غير محدد")});}
- const tableLabels={
-  profiles:"الحسابات والبيانات الشخصية",servant_group_assignments:"تعيين الخدام",member_family_details:"بيانات الأسرة",
-  attendance_records:"سجل الحضور والغياب",attendance_sessions:"لقاءات الحضور",point_transactions:"حركة النقاط",
-  quizzes:"الامتحانات",quiz_questions:"أسئلة الامتحانات",quiz_attempts:"محاولات الامتحان",quiz_submissions:"إجابات الامتحانات",
-  quiz_answer_keys:"مفاتيح الإجابة",quiz_essay_answer_keys:"إجابات الأسئلة المقالية",quiz_answer_reviews:"مراجعة الإجابات",
-  ministry_goals:"الأهداف",goal_read_attempts:"محاولات قراءة الأهداف",goal_completions:"إنجاز الأهداف",ministry_groups:"المجموعات",
-  events:"الرحلات",lessons:"الدروس",servant_questions:"أسئلة الكتاب المقدس",servant_question_messages:"محادثات الأسئلة",
-  trip_payments:"مدفوعات الرحلات",trip_programs:"برامج الرحلات",spiritual_journal_daily:"النوتة الروحية",
-  spiritual_journal_profile:"إعدادات النوتة الروحية",spiritual_journal_fast_options:"أنواع الصيام",agpeya_sections:"أقسام الأجبية",
-  agpeya_hours:"ساعات الأجبية",servant_notifications:"الإشعارات"
- };
- data.forEach(x=>{
-  const card=node("article","entry");
-  const action={INSERT:"إضافة",UPDATE:"تعديل",DELETE:"حذف",PAGE_VIEW:"فتح صفحة",UI_ACTION:"ضغط زر / تفاعل",FORM_SUBMIT:"إرسال نموذج",PAGE_VISIBLE:"العودة للصفحة",PAGE_HIDDEN:"مغادرة التبويب",LOGIN:"تسجيل دخول",LOGOUT:"تسجيل خروج",SIGNUP:"إنشاء حساب"}[x.action?.toUpperCase()]||x.action;
-  const pageName=x.table_name==="page_views"?(x.new_data?.title||x.record_id||"صفحة") : (["page_actions","page_forms","page_events"].includes(x.table_name)?(x.new_data?.page_title||x.new_data?.page||x.record_id||"نشاط صفحة"):(x.table_name==="auth_events"?"الحساب":(tableLabels[x.table_name]||x.table_name)));
-  const title=node("strong","",action+" • "+pageName);
-  const date=node("div","meta",new Date(x.created_at).toLocaleString("ar-EG"));
-  const actor=node("div","meta","المستخدم: "+(actorNames[x.actor_id]||"غير محدد")+" • النوع: "+(actorRoles[x.actor_id]||"غير محدد")+" • السجل: "+(x.record_id||"—"));
-  const summary=x.new_data||x.old_data||{};
-  const label=(x.table_name==="page_views"||x.table_name==="auth_events")?"":(summary.label||summary.form_id||summary.title||summary.reason||summary.question_text||summary.question||summary.body||"");
-  card.append(title,date,actor);if(label)card.append(node("div","",String(label)));
-  const details=node("details");const summaryNode=node("summary","","تفاصيل العملية");
-  const pre=node("pre","details",JSON.stringify({قبل:x.old_data,بعد:x.new_data},null,2));
-  details.append(summaryNode,pre);card.append(details);box.append(card);
- });
- $("message").textContent="تم تحميل "+data.length+" عملية.";
+function eventTitle(x){
+ const d=x.new_data||x.old_data||{};
+ const action=actionLabels[String(x.action||"").toUpperCase()]||x.action||"نشاط";
+ if(x.table_name==="page_views")return action+" صفحة: "+(d.title||d.page_title||d.path||x.record_id||"غير محددة");
+ if(x.table_name==="page_actions")return action+" "+(d.label||d.control_id||"عنصر")+" في "+(d.page_title||d.page||"صفحة");
+ if(x.table_name==="page_links")return "فتح الرابط: "+(d.label||d.href||"رابط")+" من "+(d.page_title||d.page||"صفحة");
+ if(x.table_name==="page_forms")return action+" نموذج: "+(d.form_id||x.record_id||"نموذج")+" في "+(d.page_title||d.page||"صفحة");
+ if(x.table_name==="page_events")return (actionLabels[String(x.action||"").toUpperCase()]||action)+" — "+(d.page_title||d.title||d.path||x.record_id||"صفحة");
+ if(x.table_name==="auth_events")return action;
+ const table=labels[x.table_name]||x.table_name||"النظام";
+ const detail=d.label||d.title||d.full_name||d.name||d.question_text||d.question||d.body||"";
+ return action+" في "+table+(detail?" • "+String(detail).slice(0,100):"");
 }
-$("refresh").addEventListener("click",load);$("tableFilter").addEventListener("change",load);$("actorFilter").addEventListener("change",load);
+function actorText(x){return (actorNames.get(x.actor_id)||"حساب غير معروف")+" • "+(actorRoles.get(x.actor_id)||"دور غير معروف")}
+function renderCard(x,compact=false){
+ const card=node("article",compact?"entry":"entry");
+ const title=node("strong","",eventTitle(x));
+ const date=node("div","meta",new Date(x.created_at).toLocaleString("ar-EG"));
+ const actor=node("div","meta","الشخص: "+actorText(x));
+ card.append(title,date,actor);
+ const d=x.new_data||x.old_data||{};
+ if(d.path||d.href||d.control_id||d.form_id||x.record_id){
+  const info=[d.path?"الصفحة: "+d.path:"",d.href?"الرابط: "+d.href:"",d.control_id?"معرّف العنصر: "+d.control_id:"",d.form_id?"النموذج: "+d.form_id:"",x.record_id?"معرّف السجل: "+x.record_id:""].filter(Boolean).join(" • ");
+  if(info)card.append(node("div","meta",info));
+ }
+ if(!compact){
+  const details=node("details"),summary=node("summary","","تفاصيل العملية");
+  const pre=node("pre","details",JSON.stringify({قبل:x.old_data,بعد:x.new_data},null,2));
+  details.append(summary,pre);card.append(details);
+ }
+ return card;
+}
+async function loadPeople(){
+ const {data,error}=await supabase.from("profiles").select("id,full_name,role,approval_status").order("full_name");
+ if(error)throw error;
+ const select=$("actorFilter"),previous=select.value;
+ select.replaceChildren(new Option("كل الأشخاص",""));
+ actorNames.clear();actorRoles.clear();
+ (data||[]).forEach(p=>{
+  const name=p.full_name||"بدون اسم";
+  const role=({admin:"أدمن",servant:"خادم",member:"مخدوم"}[p.role]||p.role||"حساب آخر");
+  const status=p.approval_status==="approved"?"":" • غير معتمد";
+  actorNames.set(p.id,name);actorRoles.set(p.id,role);
+  select.add(new Option(name+" • "+role+status,p.id));
+ });
+ if([...select.options].some(o=>o.value===previous))select.value=previous;
+}
+function render(data){
+ const latest=$("latestList");latest.replaceChildren();
+ data.slice(0,8).forEach(x=>latest.append(renderCard(x,true)));
+ if(!data.length)latest.append(node("p","meta","لا توجد أحداث مطابقة."));
+ const box=$("list");box.replaceChildren();
+ data.forEach(x=>box.append(renderCard(x,false)));
+ $("message").textContent="يعرض "+data.length+" حدثًا من الأحدث إلى الأقدم. إجمالي النتائج المحمّلة: "+lastData.length+".";
+}
+function applyFilters(){
+ const actor=$("actorFilter").value,table=$("tableFilter").value,search=$("searchFilter").value.trim().toLocaleLowerCase();
+ const filtered=lastData.filter(x=>{
+  if(actor&&x.actor_id!==actor)return false;
+  if(table&&x.table_name!==table)return false;
+  if(search){
+   const hay=[eventTitle(x),actorText(x),x.table_name,x.record_id,JSON.stringify(x.old_data||{}),JSON.stringify(x.new_data||{})].join(" ").toLocaleLowerCase();
+   if(!hay.includes(search))return false;
+  }
+  return true;
+ });
+ render(filtered);
+}
+async function load(){
+ if(loading)return;loading=true;
+ try{
+  const {data:{user},error:authError}=await supabase.auth.getUser();
+  if(authError||!user){location.replace("account.html");return;}
+  const {data:p,error:pe}=await supabase.from("profiles").select("role,approval_status").eq("id",user.id).maybeSingle();
+  if(pe||!p||p.role!=="admin"||p.approval_status!=="approved"){location.replace("dashboard.html");return;}
+  await loadPeople();
+  let q=supabase.from("activity_logs").select("id,actor_id,action,table_name,record_id,old_data,new_data,created_at").order("created_at",{ascending:false}).order("id",{ascending:false}).limit(1000);
+  const {data,error}=await q;
+  if(error)throw error;
+  lastData=data||[];
+  applyFilters();
+ }catch(error){$("message").textContent="تعذر تحميل السجل: "+(error?.message||error);}
+ finally{loading=false;}
+}
+$("refresh").addEventListener("click",load);
+$("tableFilter").addEventListener("change",applyFilters);
+$("actorFilter").addEventListener("change",applyFilters);
+$("searchFilter").addEventListener("input",applyFilters);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load();});
-$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();
-  location.replace("./index.html?logged_out=1")});
+$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();location.replace("./index.html?logged_out=1")});
 await load();
-refreshTimer=setInterval(()=>{if(document.visibilityState==="visible")load();},12000);
+refreshTimer=setInterval(()=>{if(document.visibilityState==="visible")load();},8000);
 window.addEventListener("beforeunload",()=>clearInterval(refreshTimer));
-</script><script src="./install.js"></script>  <script src="./theme.js?v=44"></script>
-  <script type="module" src="./activity-tracker.js?v=2"></script>
+</script><script src="./install.js"></script>  <script src="./theme.js?v=45"></script>
+  <script type="module" src="./activity-tracker.js?v=3"></script>
 </body></html>
