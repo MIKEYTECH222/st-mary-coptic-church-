@@ -113,9 +113,9 @@ session_status AS (
          ) AS previous_status
     FROM public.attendance_sessions s
     JOIN members m ON m.group_id = s.group_id
-   WHERE s.title NOT ILIKE 'TEST%'
     LEFT JOIN public.attendance_records ar
       ON ar.session_id = s.id AND ar.member_id = m.member_id
+   WHERE s.title NOT ILIKE 'TEST%'
 ),
 latest_consecutive_pairs AS (
   SELECT DISTINCT ON (member_id, group_id)
