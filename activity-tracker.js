@@ -80,6 +80,19 @@ window.addEventListener("pageshow", event => {
   }
 });
 
+// Record leaving and returning to the exam/site tab without reading other apps or private data.
+let lastVisibilityEvent = "";
+document.addEventListener("visibilitychange", () => {
+  const action = document.visibilityState === "hidden" ? "PAGE_HIDDEN" : "PAGE_VISIBLE";
+  if (action === lastVisibilityEvent) return;
+  lastVisibilityEvent = action;
+  void writeEvent(action, "page_events", page(), {
+    path: location.pathname,
+    title: cleanLabel(document.title),
+    visibility: document.visibilityState
+  });
+});
+
 // Record meaningful button/control clicks, but never read form fields or values.
 // Actual successful data changes are recorded independently by database triggers.
 document.addEventListener("click", event => {
