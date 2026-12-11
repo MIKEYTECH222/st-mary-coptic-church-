@@ -36,7 +36,7 @@ button:disabled{opacity:.5}
 <h2>كل التنبيهات</h2>
 <p>هتظهر هنا تنبيهات الخدمة وتحويلات الرحلات وأي مراجعات مطلوبة.</p>
 <button id="enableNotifications" type="button">📲 تفعيل إشعارات الموبايل</button>
-<p id="pushStatus" style="color:#aab4cc;line-height:1.8">فعّل الإشعارات من هنا عشان يقدر المتصفح يعرض تنبيه على جهازك عند وصول إشعار جديد والصفحة مفتوحة.</p>
+<p id="pushStatus" style="color:#aab4cc;line-height:1.8">فعّل الإشعارات من هنا عشان يظهر تنبيه على الموبايل أثناء فتح الموقع أو التطبيق. استقبال التنبيه والموقع مقفول تمامًا يحتاج إعداد Push إضافي.</p>
 <p id="message">جاري تحميل الإشعارات...</p>
 </section>
 <div id="notifications"></div>
@@ -94,7 +94,7 @@ async function enableMobileNotifications(){
   }
   try{
     await navigator.serviceWorker.register("./sw.js");
-    $("pushStatus").textContent="✅ تم تفعيل إذن الإشعارات على هذا الجهاز. التنبيه الفوري يعمل أثناء فتح الموقع؛ إشعارات الخلفية تحتاج إعداد Push إضافي.";
+    $("pushStatus").textContent="✅ تم تفعيل إذن الإشعارات على هذا الجهاز. التنبيه الفوري يعمل أثناء فتح الموقع أو التطبيق؛ استقبال التنبيه والموقع مقفول تمامًا يحتاج إعداد Push إضافي.";
   }catch(e){
     $("pushStatus").textContent="تعذر تجهيز إشعارات الجهاز: "+(e?.message||e);
   }
