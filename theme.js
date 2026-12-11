@@ -2,7 +2,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.67';
+ const appVersion='1.0.68';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -520,4 +520,53 @@ html body button[class*="delete"]:disabled{
 if (!window.__shababnaActivityTrackerRequested) {
  window.__shababnaActivityTrackerRequested = true;
  import('./activity-tracker.js?v=3').catch(error => console.warn('Activity tracking unavailable:', error?.message || error));
+}
+
+// Live notifications across the app for the signed-in recipient.
+// The notifications page has its own renderer, so avoid subscribing twice there.
+if (!window.__shababnaPersonalNotificationsRequested &&
+    !/notifications\.html$/i.test(location.pathname)) {
+ window.__shababnaPersonalNotificationsRequested = true;
+ (async () => {
+  try {
+   const { supabase } = await import('./supabase.js');
+   const { data: { user } } = await supabase.auth.getUser();
+   if (!user) return;
+   supabase.channel('personal-notifications-' + user.id)
+    .on('postgres_changes', {
+     event: 'INSERT', schema: 'public', table: 'servant_notifications',
+     filter: 'servant_id=eq.' + user.id
+    }, payload => {
+     const n = payload.new || {};
+     const toast = document.createElement('button');
+     toast.type = 'button';
+     toast.setAttribute('role', 'status');
+     toast.textContent = '🔔 ' + (n.message || 'لديك إشعار جديد');
+     Object.assign(toast.style, {
+      position: 'fixed', top: 'calc(16px + env(safe-area-inset-top))',
+      right: '16px', zIndex: '1000000', width: 'min(390px,calc(100vw - 32px))',
+      padding: '15px 18px', borderRadius: '16px',
+      border: '1px solid rgba(255,255,255,.22)',
+      background: 'linear-gradient(135deg,#263d70,#17243f)',
+      color: '#fff', textAlign: 'right', lineHeight: '1.7',
+      boxShadow: '0 12px 36px rgba(0,0,0,.3)', cursor: 'pointer',
+      font: 'bold 14px Arial,Tahoma,sans-serif'
+     });
+     toast.addEventListener('click', () => { location.href = './notifications.html'; });
+     document.body.append(toast);
+     setTimeout(() => toast.remove(), 9000);
+     if ('Notification' in window && Notification.permission === 'granted' &&
+         'serviceWorker' in navigator) {
+      navigator.serviceWorker.ready.then(reg => reg.showNotification(
+       'كنيسة العذراء مريم والبابا كيرلس السادس – باغخان | تنبيه جديد',
+       { body: n.message || 'لديك إشعار جديد', icon: './Untitled-1.png',
+         badge: './Untitled-1.png', tag: 'shababna-' + n.id,
+         data: { url: './notifications.html' } }
+      )).catch(() => {});
+     }
+    }).subscribe();
+  } catch (error) {
+   console.warn('Live notifications unavailable:', error?.message || error);
+  }
+ })();
 }
