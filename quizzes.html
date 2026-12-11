@@ -286,6 +286,8 @@ let quizSubmitted = false;
 let presenceStarted = false;
 let presenceQueue = Promise.resolve();
 let heartbeatTimer = null;
+let liveSaveTimer = null;
+let liveSaveQueue = Promise.resolve();
 let matchingResizeCleanup = null;
 
 function say(text){
@@ -319,6 +321,34 @@ function saveProgress(){
   }catch(e){
     console.warn("Save progress:",e);
   }
+
+  clearTimeout(liveSaveTimer);
+  liveSaveTimer=setTimeout(()=>{ void pushLiveProgress(); },650);
+}
+
+function pushLiveProgress(){
+  if(!activeQuiz || !currentUser || quizSubmitted || !presenceStarted) return Promise.resolve();
+  const questions=getQuestions();
+  const current=questions[currentIndex]||null;
+  const payload={
+    p_quiz_id:activeQuiz.id,
+    p_answers:answers,
+    p_question_order:questionOrder,
+    p_current_question_index:currentIndex,
+    p_current_question_id:current?.id||null,
+    p_current_question_text:current?("السؤال "+(currentIndex+1)+": "+(current.question_text||"سؤال بالصورة")):null
+  };
+  liveSaveQueue=liveSaveQueue.then(async()=>{
+    const {error}=await supabase.rpc("save_quiz_live_progress",payload);
+    if(error) console.warn("Live exam progress could not be saved:",error.message);
+  }).catch(error=>console.warn("Live exam progress queue:",error));
+  return liveSaveQueue;
+}
+
+function flushLiveProgress(){
+  clearTimeout(liveSaveTimer);
+  liveSaveTimer=null;
+  return pushLiveProgress();
 }
 
 function loadProgress(questions){
@@ -425,14 +455,17 @@ document.addEventListener("visibilitychange",()=>{
   if(!activeQuiz || quizSubmitted) return;
 
   if(document.visibilityState==="hidden"){
+    void flushLiveProgress();
     pingPresence("leave");
   }else{
+    void flushLiveProgress();
     pingPresence("return");
   }
 });
 
 window.addEventListener("pagehide",()=>{
   if(activeQuiz && !quizSubmitted){
+    void flushLiveProgress();
     pingPresence("leave");
   }
 });
@@ -1000,6 +1033,7 @@ async function submitQuiz(){
     : "متأكد إنك عايز تسلم الامتحان؟";
   if(!confirm(confirmText))return;
 
+  await flushLiveProgress();
   const nextButton=$("nextQuestion"),previousButton=$("previousQuestion");
   nextButton.disabled=true;previousButton.disabled=true;
   nextButton.textContent="جاري التسليم...";
