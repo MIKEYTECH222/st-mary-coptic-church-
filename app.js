@@ -5,6 +5,8 @@ const $ = id => document.getElementById(id);
 
 let redirecting = false;
 let routing = false;
+const showLoader = message => window.showAppLoader?.(message || 'جاري التحميل...');
+const hideLoader = () => window.hideAppLoader?.();
 
 function showMessage(id, text) {
   const element = $(id);
@@ -24,6 +26,7 @@ function setLoading(button, loading, normalText) {
 async function routeUser() {
   if (redirecting || routing) return;
   routing = true;
+  showLoader('جاري التحقق من بيانات حسابك...');
 
   try {
   const { data: sessionData, error: sessionError } =
@@ -75,11 +78,13 @@ async function routeUser() {
   const destination = destinations[profile.role] || "./dashboard.html";
 
   redirecting = true;
+  showLoader('جاري فتح حسابك...');
   location.replace(destination);
   } catch (error) {
     showMessage("accountMessage", "تعذر تحميل حسابك: " + (error?.message || "خطأ في الاتصال"));
   } finally {
     routing = false;
+    if (!redirecting) hideLoader();
   }
 }
 
@@ -126,6 +131,7 @@ $("signupForm")?.addEventListener("submit", async event => {
   }
 
   setLoading(button, true, "إنشاء الحساب");
+  showLoader('جاري إنشاء الحساب...');
   showMessage("signupMessage", "");
 
   try {
@@ -157,6 +163,7 @@ $("signupForm")?.addEventListener("submit", async event => {
     showMessage("signupMessage", "تعذر إنشاء الحساب: " + (error?.message || "خطأ غير متوقع"));
   } finally {
     setLoading(button, false, "إنشاء الحساب");
+    if (!redirecting) hideLoader();
   }
 });
 
@@ -180,6 +187,7 @@ $("loginForm")?.addEventListener("submit", async event => {
   const credentials = { email, password };
 
   setLoading(button, true, "تسجيل الدخول");
+  showLoader('جاري تسجيل الدخول...');
   showMessage("loginMessage", "");
 
   try {
@@ -196,6 +204,7 @@ $("loginForm")?.addEventListener("submit", async event => {
     showMessage("loginMessage", "تعذر إكمال تسجيل الدخول: " + (error?.message || "خطأ غير متوقع"));
   } finally {
     setLoading(button, false, "تسجيل الدخول");
+    if (!redirecting) hideLoader();
   }
 });
 
@@ -207,6 +216,7 @@ $("googleLoginBtn")?.addEventListener("click", async () => {
   const button = $("googleLoginBtn");
 
   setLoading(button, true, "تسجيل الدخول باستخدام Google");
+  showLoader('جاري تسجيل الدخول باستخدام Google...');
 
   try {
     try { sessionStorage.setItem("youth-oauth-login", "1"); } catch (e) {}
@@ -216,9 +226,10 @@ $("googleLoginBtn")?.addEventListener("click", async () => {
         redirectTo: location.origin + location.pathname
       }
     });
-    if (error) showMessage("accountMessage", "فشل تسجيل الدخول: " + error.message);
+    if (error) { showMessage("accountMessage", "فشل تسجيل الدخول: " + error.message); hideLoader(); }
   } catch (error) {
     showMessage("accountMessage", "تعذر بدء تسجيل الدخول باستخدام Google: " + (error?.message || "خطأ غير متوقع"));
+    hideLoader();
   } finally {
     setLoading(button, false, "تسجيل الدخول باستخدام Google");
   }
@@ -233,6 +244,7 @@ async function logoutIfNeeded() {
     const { data } = await supabase.auth.getSession();
     if (data.session) {
       showMessage("accountMessage", "يوجد حساب مسجل بالفعل. جاري فتح صفحتك...");
+      showLoader("جاري فتح حسابك...");
       await routeUser();
     }
   } catch (error) {
