@@ -116,6 +116,20 @@ document.addEventListener("click", event => {
   });
 }, true);
 
+// Track non-sensitive selection changes only; never store entered values.
+document.addEventListener("change", event => {
+  const field=event.target;
+  if (!(field instanceof HTMLElement) || field.closest("[data-activity-ignore]")) return;
+  if (!field.matches("select,input[type='checkbox'],input[type='radio']")) return;
+  const type=field.getAttribute("type") || field.tagName.toLowerCase();
+  const label=cleanLabel(field.getAttribute("aria-label") || field.labels?.[0]?.innerText || field.name || field.id || "اختيار");
+  void writeEvent("FIELD_CHANGE","page_actions",field.id || field.name || type,{
+    label:"تغيير اختيار: "+label,
+    field_id:field.id || null,
+    field_type:type
+  });
+});
+
 // Track form submission intent only. Passwords, email addresses, and field values
 // are deliberately never read or written to the activity log.
 document.addEventListener("submit", event => {
