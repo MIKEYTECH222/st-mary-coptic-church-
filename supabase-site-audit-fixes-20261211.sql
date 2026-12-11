@@ -312,9 +312,8 @@ BEGIN
   END IF;
 
   v_def := pg_catalog.pg_get_functiondef('public.quiz_presence_ping(uuid,text)'::regprocedure);
-  v_old := 'v_approval text;';
-  IF position(v_old in v_def) > 0 THEN
-    v_def := replace(v_def, v_old, 'v_approval text; v_role text;');
+  IF position('v_role is distinct from ''member''' in v_def) = 0 THEN
+    v_def := replace(v_def, 'v_approval text;', 'v_approval text; v_role text;');
     v_def := replace(v_def, 'select p.group_id, p.approval_status', 'select p.group_id, p.approval_status, p.role');
     v_def := replace(v_def, 'into v_member_group, v_approval', 'into v_member_group, v_approval, v_role');
     v_def := replace(v_def, 'if v_approval is distinct from ''approved'' then',
@@ -323,14 +322,11 @@ BEGIN
       RAISE EXCEPTION 'Could not add member guard to quiz_presence_ping(uuid,text)';
     END IF;
     EXECUTE v_def;
-  ELSIF position('v_role is distinct from ''member''' in v_def) = 0 THEN
-    RAISE EXCEPTION 'Missing member guard in quiz_presence_ping(uuid,text)';
   END IF;
 
   v_def := pg_catalog.pg_get_functiondef('public.quiz_presence_ping(uuid,text,text)'::regprocedure);
-  v_old := 'approved text;';
-  IF position(v_old in v_def) > 0 THEN
-    v_def := replace(v_def, v_old, 'approved text; account_role text;');
+  IF position('account_role<>''member''' in v_def) = 0 THEN
+    v_def := replace(v_def, 'approved text;', 'approved text; account_role text;');
     v_def := replace(v_def, 'select group_id,approval_status into member_group,approved',
                             'select group_id,approval_status,role into member_group,approved,account_role');
     v_def := replace(v_def, 'if approved<>''approved'' then',
@@ -339,14 +335,11 @@ BEGIN
       RAISE EXCEPTION 'Could not add member guard to quiz_presence_ping(uuid,text,text)';
     END IF;
     EXECUTE v_def;
-  ELSIF position('account_role<>''member''' in v_def) = 0 THEN
-    RAISE EXCEPTION 'Missing member guard in quiz_presence_ping(uuid,text,text)';
   END IF;
 
   v_def := pg_catalog.pg_get_functiondef('public.start_ministry_goal_read(uuid)'::regprocedure);
-  v_old := 'v_group UUID;';
-  IF position(v_old in v_def) > 0 THEN
-    v_def := replace(v_def, v_old, 'v_group UUID; v_role text;');
+  IF position('v_role IS DISTINCT FROM ''member''' in v_def) = 0 THEN
+    v_def := replace(v_def, 'v_group UUID;', 'v_group UUID; v_role text;');
     v_def := replace(v_def, 'SELECT group_id INTO v_group', 'SELECT group_id, role INTO v_group, v_role');
     v_def := replace(v_def, 'IF v_group IS NULL THEN',
                             'IF v_group IS NULL OR v_role IS DISTINCT FROM ''member'' THEN');
@@ -354,8 +347,6 @@ BEGIN
       RAISE EXCEPTION 'Could not add member guard to start_ministry_goal_read';
     END IF;
     EXECUTE v_def;
-  ELSIF position('v_role IS DISTINCT FROM ''member''' in v_def) = 0 THEN
-    RAISE EXCEPTION 'Missing member guard in start_ministry_goal_read';
   END IF;
 
   v_def := pg_catalog.pg_get_functiondef('public.finish_ministry_goal_read(uuid)'::regprocedure);
