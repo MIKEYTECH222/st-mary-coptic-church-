@@ -175,11 +175,11 @@ function getStudentAnswer(question, attempt) {
 
     if (subtype === "multi_fill") {
       const values = Array.isArray(parsed) ? parsed : (parsed == null || parsed === "" ? [] : [parsed]);
-      return values.map((value, index) => "الفراغ " + (index + 1) + ": " + (value ?? "بدون إجابة")).join("\\n") || "لم يسجل إجابة";
+      return values.map((value, index) => "الفراغ " + (index + 1) + ": " + (value ?? "بدون إجابة")).join("\n") || "لم يسجل إجابة";
     }
 
     if (subtype === "ordering") {
-      return Array.isArray(parsed) ? parsed.map((value, index) => (index + 1) + ". " + value).join("\\n") : String(parsed ?? "لم يسجل إجابة");
+      return Array.isArray(parsed) ? parsed.map((value, index) => (index + 1) + ". " + value).join("\n") : String(parsed ?? "لم يسجل إجابة");
     }
 
     if (subtype === "grid_word") {
