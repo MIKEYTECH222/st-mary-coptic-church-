@@ -656,7 +656,11 @@
       الملف supabase.js يحتوي على إعدادات الاتصال بالمشروع.
     */
 
-    import { supabase } from "./supabase.js";
+    let supabase = null;
+if (navigator.onLine) {
+  try { ({ supabase } = await import("./supabase.js")); }
+  catch (error) { console.warn("Bible online features are unavailable:", error); }
+}
 
 
     /* =====================================================
@@ -722,7 +726,43 @@
        16. تحديد السفر الحالي
        ===================================================== */
 
-    function book() {
+    const biblePositionKey = "shababna:bible:last-position";
+function saveBiblePosition() {
+  if (!data) return;
+  const current = book();
+  if (!current) return;
+  try {
+    localStorage.setItem(biblePositionKey, JSON.stringify({
+      testament: current.testament,
+      book: current.id,
+      chapter: Number($("chapter").value) || 1,
+      fontSize: Number($("fontSize").value) || 22
+    }));
+  } catch (_) {}
+}
+function restoreBiblePosition() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(biblePositionKey) || "null"); } catch (_) {}
+  const selectedBook = saved?.book ? data.books.find(item => item.id === saved.book) : null;
+  if (!selectedBook) {
+    fillBooks();
+  } else {
+    $("testament").value = selectedBook.testament;
+    fillBooks();
+    $("book").value = selectedBook.id;
+    fillChapters();
+    $("chapter").value = String(Math.min(Math.max(1, Number(saved.chapter) || 1), selectedBook.chapters.length));
+    render();
+  }
+  const savedFont = Number(saved?.fontSize);
+  if (savedFont >= 14 && savedFont <= 42) {
+    $("fontSize").value = String(savedFont);
+    $("verses").style.fontSize = savedFont + "px";
+  }
+  saveBiblePosition();
+}
+
+function book() {
       return data?.books?.find(
         item => item.id === $("book").value
       ) || null;
@@ -808,6 +848,7 @@
        ===================================================== */
 
     async function refreshQuestionIdentity() {
+        if (!supabase || !navigator.onLine) return false;
 
       /*
         getUser يتحقق من المستخدم الحالي من خلال Supabase Auth.
@@ -944,6 +985,11 @@
        ===================================================== */
 
     async function initQuestions() {
+       if (!supabase || !navigator.onLine) {
+         say("qStatus", "القراءة والبحث والمفضلة تعمل بدون إنترنت. إرسال الأسئلة يحتاج اتصالًا بالإنترنت.");
+         $("send").disabled = true;
+         return;
+       }
       try {
         const signedIn = await refreshQuestionIdentity();
         if (!signedIn) {
@@ -969,6 +1015,10 @@
        ===================================================== */
 
     async function sendQuestion() {
+        if (!supabase || !navigator.onLine) {
+          say("qStatus", "إرسال السؤال يحتاج اتصالًا بالإنترنت.");
+          return;
+        }
 
       $("send").disabled = true;
 
@@ -1961,20 +2011,11 @@
        35. ربط أحداث الأزرار
        ===================================================== */
 
-    $("testament").addEventListener(
-      "change",
-      fillBooks
-    );
+    $("testament").addEventListener("change", () => { fillBooks(); saveBiblePosition(); });
 
-    $("book").addEventListener(
-      "change",
-      fillChapters
-    );
+    $("book").addEventListener("change", () => { fillChapters(); saveBiblePosition(); });
 
-    $("chapter").addEventListener(
-      "change",
-      render
-    );
+    $("chapter").addEventListener("change", () => { render(); saveBiblePosition(); });
 
     $("searchBtn").addEventListener(
       "click",
@@ -1991,12 +2032,7 @@
 
     });
 
-    $("fontSize").addEventListener("change", () => {
-
-      $("verses").style.fontSize =
-        $("fontSize").value + "px";
-
-    });
+    $("fontSize").addEventListener("change", () => { $("verses").style.fontSize = $("fontSize").value + "px"; saveBiblePosition(); });
 
 
     /* =====================================================
@@ -2178,11 +2214,11 @@
           }))
         };
 
-        fillBooks();
+        restoreBiblePosition();
 
         say(
           "status",
-          "تم تحميل نص فان دايك بنجاح."
+          "تم تحميل نص فان دايك بنجاح. النص محفوظ على الجهاز للقراءة دون إنترنت."
         );
 
       } catch (error) {
