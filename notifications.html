@@ -24,7 +24,7 @@ button:disabled{opacity:.5}
 </head>
 <body>
 <header>
-<h2>🔔 إشعارات الخادم</h2>
+<h2>🔔 إشعارات الخادم <span id="unreadCount" style="display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;padding:0 8px;border-radius:99px;background:#e5484d;color:white;font-size:13px">0</span></h2>
 <div>
 <a href="servant.html">لوحة الخادم</a>
 <button id="logout">خروج</button>
@@ -52,6 +52,26 @@ let notificationChannel;
 function say(message){
   $("message").textContent = message;
 }
+let alertAudio=null;
+function prepareAlertAudio(){
+  try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!alertAudio)alertAudio=new Ctx();if(alertAudio.state==="suspended")void alertAudio.resume();}catch(e){}
+}
+function playNotificationTone(){
+  try{
+    prepareAlertAudio();if(!alertAudio||alertAudio.state!=="running")return;
+    const now=alertAudio.currentTime;
+    [0,0.24,0.48].forEach((offset,index)=>{
+      const osc=alertAudio.createOscillator(),gain=alertAudio.createGain();
+      osc.type="sine";osc.frequency.value=index===1?1046:880;
+      gain.gain.setValueAtTime(0.0001,now+offset);
+      gain.gain.exponentialRampToValueAtTime(0.18,now+offset+0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.18);
+      osc.connect(gain);gain.connect(alertAudio.destination);osc.start(now+offset);osc.stop(now+offset+0.2);
+    });
+  }catch(e){}
+}
+document.addEventListener("pointerdown",prepareAlertAudio,{once:true});
+document.addEventListener("keydown",prepareAlertAudio,{once:true});
 
 async function init(){
   const {data:{user:u}} = await supabase.auth.getUser();
@@ -111,7 +131,8 @@ function setupLiveNotifications(){
       filter:"servant_id=eq."+user.id
     },payload=>{
       const n=payload.new;
-      loadNotifications();
+      void loadNotifications();
+      playNotificationTone();
       if("Notification" in window && Notification.permission==="granted"){
         const title="كنيسة العذراء مريم والبابا كيرلس السادس – باغخان | تنبيه جديد";
         const options={body:n.message,icon:"./Untitled-1.png",tag:"absence-"+n.id};
@@ -145,12 +166,16 @@ async function loadNotifications(){
   }
 
   if(!data?.length){
+    $("unreadCount").textContent="0";
+    $("unreadCount").style.display="none";
     box.innerHTML = '<div class="panel empty">لا توجد إشعارات حاليًا.</div>';
     say("تم تحميل الإشعارات.");
     return;
   }
 
   const unread = data.filter(n=>!n.read_at).length;
+  $("unreadCount").textContent=unread>99?"99+":String(unread);
+  $("unreadCount").style.display=unread>0?"inline-flex":"none";
   say(`لديك ${unread} إشعار غير مقروء من إجمالي ${data.length}.`);
 
   data.forEach(n=>{
