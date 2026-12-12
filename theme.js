@@ -77,7 +77,7 @@
   if(body.classList.contains('member-dashboard'))return 'member';
   try{const cached=localStorage.getItem('youth-user-role');if(['admin','servant','member'].includes(cached))return cached}catch(e){}
   const path=(location.pathname.split('/').pop()||'').toLowerCase();
-  if(path.startsWith('admin-')||['admin.html','quiz-manage.html','activity-log.html','goal-reviews.html','goals-manage.html','member-details.html','points.html'].includes(path))return 'admin';
+  if(path.startsWith('admin-')||['admin.html','quiz-manage.html','goal-reviews.html','goals-manage.html','member-details.html','points.html'].includes(path))return 'admin';
   if(['servant.html','servant-members.html','attendance.html','lessons.html','essay-review.html','exam-review.html'].includes(path))return 'servant';
   return 'member';
  };
