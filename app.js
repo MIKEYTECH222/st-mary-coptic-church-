@@ -1,5 +1,10 @@
 
-import { supabase, logUserEvent } from "./supabase.js";
+let supabase=null;
+let logUserEvent=async()=>({skipped:true});
+if(navigator.onLine){
+  try{({supabase,logUserEvent}=await import("./supabase.js"));}
+  catch(error){console.warn("Online account services are unavailable:",error);}
+}
 
 const $ = id => document.getElementById(id);
 
@@ -25,6 +30,11 @@ function setLoading(button, loading, normalText) {
 
 async function routeUser() {
   if (redirecting || routing) return;
+  if (!supabase || !navigator.onLine) {
+    redirecting = true;
+    location.replace("./offline.html");
+    return;
+  }
   routing = true;
   showLoader('جاري التحقق من بيانات حسابك...');
 
@@ -118,6 +128,7 @@ $("signupTab")?.addEventListener("click", () => {
 
 $("signupForm")?.addEventListener("submit", async event => {
   event.preventDefault();
+  if(!supabase || !navigator.onLine){showMessage("signupMessage","إنشاء حساب جديد يحتاج اتصالًا بالإنترنت.");return;}
 
   const button = $("signupForm").querySelector("button[type='submit']");
 
@@ -173,6 +184,7 @@ $("signupForm")?.addEventListener("submit", async event => {
 
 $("loginForm")?.addEventListener("submit", async event => {
   event.preventDefault();
+  if(!supabase || !navigator.onLine){showMessage("loginMessage","تسجيل الدخول يحتاج اتصالًا بالإنترنت. افتح الكتاب المقدس أو الأجبية أو النوتة من صفحة العمل دون إنترنت.");return;}
 
   const button = $("loginForm").querySelector("button[type='submit']");
 
@@ -213,6 +225,7 @@ $("loginForm")?.addEventListener("submit", async event => {
 ===================================== */
 
 $("googleLoginBtn")?.addEventListener("click", async () => {
+  if(!supabase || !navigator.onLine){showMessage("accountMessage","تسجيل الدخول باستخدام Google يحتاج اتصالًا بالإنترنت.");return;}
   const button = $("googleLoginBtn");
 
   setLoading(button, true, "تسجيل الدخول باستخدام Google");
@@ -240,6 +253,10 @@ $("googleLoginBtn")?.addEventListener("click", async () => {
 ===================================== */
 
 async function logoutIfNeeded() {
+  if(!supabase || !navigator.onLine){
+    location.replace("./offline.html");
+    return;
+  }
   try {
     const { data } = await supabase.auth.getSession();
     if (data.session) {
@@ -256,7 +273,7 @@ async function logoutIfNeeded() {
    متابعة حالة تسجيل الدخول
 ===================================== */
 
-supabase.auth.onAuthStateChange((event, session) => {
+if(supabase) supabase.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_IN" && session) {
     let isGoogleReturn = false;
     try {
