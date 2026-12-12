@@ -43,40 +43,10 @@ async function getAccountType(user) {
   }
 }
 
-let lastLogoutLoggedAt = 0;
-
-export async function logUserEvent(action, details = {}) {
-  try {
-    if (action === "LOGOUT" && Date.now() - lastLogoutLoggedAt < 1500) {
-      return { skipped: true, duplicate: true };
-    }
-    const { data, error } = await supabase.auth.getSession();
-    const user = data?.session?.user;
-    if (error || !user) return { skipped: true };
-    const accountType = await getAccountType(user);
-    const { error: logError } = await supabase.from("activity_logs").insert({
-      actor_id: user.id,
-      action,
-      table_name: "auth_events",
-      record_id: location.pathname.split("/").pop() || "account.html",
-      new_data: { event: action, account_type: accountType, ...details }
-    });
-    if (logError) console.warn("Auth activity logging failed:", logError.message);
-    else if (action === "LOGOUT") lastLogoutLoggedAt = Date.now();
-    return { error: logError || null };
-  } catch (error) {
-    console.warn("Auth activity logging failed:", error);
-    return { error };
-  }
+// Activity logging has been disabled at the user's request.
+// Keep this export because other pages import it before logout or form actions.
+export async function logUserEvent() {
+  return { skipped: true, disabled: true };
 }
 
-// Record logout before Supabase clears the current user session.
-const originalSignOut = supabase.auth.signOut.bind(supabase.auth);
-supabase.auth.signOut = async (...args) => {
-  await logUserEvent("LOGOUT");
-  return originalSignOut(...args);
-};
-
-// Kept for compatibility with the existing Activity Log page. Page views are
-// recorded once by activity-tracker.js, shared by every HTML page.
-export const pageViewLogged = Promise.resolve({ skipped: true });
+export const pageViewLogged = Promise.resolve({ skipped: true, disabled: true });
