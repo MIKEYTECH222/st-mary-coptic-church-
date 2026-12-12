@@ -192,6 +192,20 @@ body.exam-mode #quizArea{
 body.exam-mode .question-card{
   min-height:350px;
 }
+body.exam-mode #questionText,
+body.exam-mode #sectionHeading,
+body.exam-mode #questionImage,
+body.exam-mode #answerArea,
+body.exam-mode .matching-node,
+body.exam-mode .matching-heading{
+  -webkit-user-select:none;
+  user-select:none;
+}
+body.exam-mode input,
+body.exam-mode textarea{
+  -webkit-user-select:text;
+  user-select:text;
+}
 @media(max-width:600px){
   .wrap{padding:12px}
   body.exam-mode .wrap{padding:16px 12px}
@@ -246,7 +260,7 @@ body.exam-mode .question-card{
 <div id="answerArea"></div>
 
 <div id="copyWarning" class="copy-warning">
-تم رصد محاولة نسخ نص السؤال أو الإجابة. برجاء كتابة إجابتك بنفسك.
+تم منع النسخ أو اللصق أثناء الامتحان. برجاء كتابة إجابتك بنفسك.
 </div>
 </article>
 
@@ -501,10 +515,41 @@ document.addEventListener("copy",event=>{
 });
 
 document.addEventListener("cut",event=>{
-  if(!isEssayQuestion()) return;
-
+  if(!activeQuiz||quizSubmitted) return;
   event.preventDefault();
   showCopyWarning();
+});
+
+document.addEventListener("paste",event=>{
+  if(!activeQuiz||quizSubmitted) return;
+  event.preventDefault();
+  showCopyWarning();
+});
+
+document.addEventListener("selectstart",event=>{
+  if(!activeQuiz||quizSubmitted) return;
+  if(event.target.closest("input,textarea,button"))return;
+  event.preventDefault();
+});
+
+document.addEventListener("dragstart",event=>{
+  if(!activeQuiz||quizSubmitted)return;
+  event.preventDefault();
+  showCopyWarning();
+});
+
+document.addEventListener("keydown",event=>{
+  if(!activeQuiz||quizSubmitted)return;
+  const key=(event.key||"").toLowerCase();
+  const command=event.ctrlKey||event.metaKey;
+  if((command&&["c","v","x","a","s","p"].includes(key))||key==="printscreen"){
+    event.preventDefault();
+    showCopyWarning();
+    if(key==="printscreen"){
+      document.body.style.filter="blur(10px)";
+      setTimeout(()=>{document.body.style.filter="";},1200);
+    }
+  }
 });
 
 document.addEventListener("contextmenu",event=>{
