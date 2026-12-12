@@ -27,7 +27,7 @@ button:disabled{opacity:.5}.primary{background:#23865b}
 <main>
 <section class="panel">
 <h1>الحضور الأسبوعي</h1>
-<p>مواعيد الجمعة تُجهز تلقائيًا حتى نهاية 2027، وكل جمعة تظهر في صفحة التسجيل عند حلول تاريخها. الحضور في الموعد +20 نقطة، والتأخير +10، والغياب -20، والقداس +10 إضافية للحاضر فقط.</p>
+<p>مواعيد الجمعة تُجهز تلقائيًا حتى نهاية 2027، وكل جمعة تظهر في صفحة التسجيل عند حلول تاريخها. الحضور في الموعد +10 نقاط، والتأخير +5، والغياب -20، وحضور القداس يتم تسجيله للمتابعة فقط. نقاط التناول تُسجل من النوتة الروحية.</p>
 <label>المجموعة</label><select id="group"><option value="">اختار المجموعة</option></select>
 <p id="message">جاري التحقق من الحساب...</p>
 </section>
@@ -41,7 +41,7 @@ button:disabled{opacity:.5}.primary{background:#23865b}
 import { supabase, logUserEvent } from "./supabase.js";
 const $=id=>document.getElementById(id);
 let user,profile,groups=[];
-const statusLabels={present:"حاضر (+20)",absent:"غائب (-20)",late:"متأخر (+10)",excused:"معتذر (0)"};
+const statusLabels={present:"حاضر (+10)",absent:"غائب (-20)",late:"متأخر (+5)",excused:"معتذر (0)"};
 function say(t){$("message").textContent=t;}
 function localDate(){
  const d=new Date();
@@ -127,7 +127,7 @@ async function loadAttendance(){
   const liturgy=document.createElement("input");liturgy.type="checkbox";
   liturgy.checked=!!record?.attended_liturgy;
   liturgy.disabled=select.value!=="present";
-  liturgyLabel.append(liturgy,document.createTextNode("حضر القداس (+10)"));
+  liturgyLabel.append(liturgy,document.createTextNode("حضر القداس (للتوثيق فقط)"));
   select.addEventListener("change",()=>{liturgy.disabled=select.value!=="present";if(liturgy.disabled)liturgy.checked=false;});
   const save=document.createElement("button");save.textContent="حفظ";
   save.addEventListener("click",async()=>{
