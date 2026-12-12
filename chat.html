@@ -1,216 +1,283 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الشات والمكالمات | كنيسة العذراء مريم والبابا كيرلس السادس</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الشات والأسئلة | كنيسة العذراء مريم والبابا كيرلس السادس</title>
 <link rel="stylesheet" href="./theme.css?v=28">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}
-header{height:auto;min-height:68px;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px max(14px,calc((100% - 1180px)/2));background:#10182af2;border-bottom:1px solid #ffffff20;backdrop-filter:blur(18px)}
-header strong{font-size:15px}button,a{font:inherit;font-weight:bold;border:0;border-radius:11px;padding:10px 13px;background:#405a9a;color:white;text-decoration:none;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#293650}.danger{background:#873b4a}.success{background:#176b55}
-main{width:min(1180px,calc(100% - 22px));margin:18px auto}.layout{height:calc(100dvh - 110px);min-height:570px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:13px}
-.panel{min-width:0;background:#141d31;border:1px solid #ffffff20;border-radius:19px;overflow:hidden;box-shadow:0 12px 35px #0002}
-.contacts{display:flex;flex-direction:column}.panel-head{padding:15px;border-bottom:1px solid #ffffff18;background:#1b2943}.panel-head h2{margin:0 0 7px;font-size:18px}.muted{color:#9eacc8;font-size:12px;line-height:1.7}
-#contactSearch{width:100%;margin-top:10px;padding:11px;border:1px solid #46536d;border-radius:10px;background:#0c1424;color:white;font:inherit}
-#contactList{overflow:auto;padding:7px;display:grid;align-content:start;gap:5px}.contact{display:flex;align-items:center;gap:10px;text-align:right;width:100%;padding:12px;background:transparent;border:1px solid transparent}.contact:hover,.contact.active{background:#263653;border-color:#6378bd}.avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#5269a7,#27324e);font-weight:bold}.contact-copy{min-width:0;flex:1}.contact-copy strong,.contact-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.contact-copy small{color:#9eacc8;font-size:11px;margin-top:5px}.unread{min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#e5484d;color:white;font-size:11px;line-height:21px;text-align:center}
-.conversation{display:flex;flex-direction:column}.chat-head{display:flex;align-items:center;gap:10px;padding:13px 16px;background:#1b2943;border-bottom:1px solid #ffffff18}.chat-head .identity{flex:1;min-width:0}.chat-head strong{display:block}.chat-head small{color:#aebbd5}.chat-actions{display:flex;gap:7px;flex-wrap:wrap}.chat-actions button{padding:9px 12px}
-#messageList{flex:1;min-height:0;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(ellipse at 50% 0%,#1c2a451c,transparent 65%)}
-.bubble{max-width:min(78%,620px);padding:11px 14px;border-radius:15px;background:#26344e;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 10px #0002}.bubble.mine{align-self:flex-start;background:#2a416f;border-bottom-left-radius:5px}.bubble.theirs{align-self:flex-end;background:#1d493d;border-bottom-right-radius:5px}.bubble time{display:block;margin-top:5px;color:#aab7d0;font-size:10px}.day-separator{text-align:center;color:#93a1bd;font-size:11px;margin:7px}
-.composer{padding:12px;border-top:1px solid #ffffff18;display:flex;align-items:flex-end;gap:9px;background:#111a2c}.composer textarea{flex:1;min-height:44px;max-height:130px;resize:vertical;border:1px solid #46536d;border-radius:13px;padding:12px;background:#0c1424;color:white;font:inherit;line-height:1.5}.empty{margin:auto;text-align:center;color:#9eacc8;padding:25px;line-height:2}.status{padding:6px 13px;color:#9eacc8;font-size:12px;min-height:25px}
-#callPanel{display:none;padding:12px 15px;background:#283b60;border-bottom:1px solid #ffffff22;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#callPanel.show{display:flex}#callPanel strong{font-size:14px}.call-buttons{display:flex;gap:7px}
-#incomingCall{display:none;position:fixed;inset:0;z-index:100100;background:#050914df;backdrop-filter:blur(10px);place-items:center;padding:20px}#incomingCall.show{display:grid}.call-card{width:min(390px,100%);padding:25px;border-radius:24px;background:#18243b;border:1px solid #ffffff25;text-align:center;box-shadow:0 25px 80px #0008}.call-card .avatar{width:72px;height:72px;margin:0 auto 13px;font-size:24px}.call-card h2{margin:8px}.call-card p{color:#afbdd7;line-height:1.8}.call-card .call-buttons{justify-content:center;margin-top:18px}.call-card button{min-width:110px}
-#backToContacts{display:none}
-@media(max-width:760px){main{width:100%;margin:0}.layout{height:calc(100dvh - 66px);min-height:0;display:block}.panel{height:100%;border-radius:0;border-left:0;border-right:0}.contacts{display:flex}.conversation{display:none}.layout.chat-open .contacts{display:none}.layout.chat-open .conversation{display:flex}.chat-head{padding:10px}.chat-actions button{padding:8px 9px;font-size:12px}#backToContacts{display:inline-block}.bubble{max-width:88%}.composer{padding:9px}.composer button{padding:11px 12px}header{min-height:60px}header strong{font-size:12px}}
+header{min-height:65px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px max(14px,calc((100% - 1180px)/2));background:#10182af2;border-bottom:1px solid #ffffff20;position:sticky;top:0;z-index:5}
+button,a{font:inherit;font-weight:bold;border:0;border-radius:11px;padding:10px 13px;background:#405a9a;color:white;text-decoration:none;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#293650}.danger{background:#873b4a}.success{background:#176b55}
+main{width:min(1180px,calc(100% - 22px));margin:15px auto}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 13px}.tabs button{background:#1b2943;border:1px solid #ffffff1a}.tabs button.active{background:#526da9;border-color:#8198d1}
+.workspace{height:calc(100dvh - 130px);min-height:560px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:12px}.panel{min-width:0;background:#141d31;border:1px solid #ffffff20;border-radius:18px;overflow:hidden;box-shadow:0 12px 35px #0002}
+.sidebar{display:flex;flex-direction:column}.panel-head{padding:14px;background:#1b2943;border-bottom:1px solid #ffffff18}.panel-head h2{margin:0 0 6px;font-size:18px}.muted,.meta{color:#9eacc8;font-size:12px;line-height:1.7}
+.search{width:100%;margin-top:10px;padding:10px;border:1px solid #46536d;border-radius:10px;background:#0c1424;color:white;font:inherit}
+.list{overflow:auto;padding:7px;display:grid;align-content:start;gap:5px}.item{display:flex;align-items:center;gap:10px;text-align:right;width:100%;padding:11px;background:transparent;border:1px solid transparent}.item:hover,.item.active{background:#263653;border-color:#6378bd}.avatar{width:39px;height:39px;flex:0 0 39px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#5269a7,#27324e);font-weight:bold}.copy{min-width:0;flex:1}.copy strong,.copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.copy small{color:#9eacc8;font-size:11px;margin-top:4px}.unread{min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#e5484d;color:white;font-size:11px;line-height:21px;text-align:center}
+.conversation{display:flex;flex-direction:column}.chat-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#1b2943;border-bottom:1px solid #ffffff18}.identity{flex:1;min-width:0}.identity strong,.identity small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.identity small{color:#aebbd5;margin-top:4px;font-size:11px}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:8px 10px;font-size:12px}
+.message-list{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(ellipse at 50% 0%,#1c2a451c,transparent 65%)}
+.bubble{max-width:min(80%,650px);padding:11px 14px;border-radius:15px;background:#26344e;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 10px #0002}.bubble.mine{align-self:flex-start;background:#2a416f;border-bottom-left-radius:5px}.bubble.theirs{align-self:flex-end;background:#1d493d;border-bottom-right-radius:5px}.bubble small,.bubble time{display:block;color:#b5c3df;font-size:11px}.bubble time{margin-top:5px;color:#9eacc8;font-size:10px}
+.composer{padding:11px;border-top:1px solid #ffffff18;display:flex;align-items:flex-end;gap:8px;background:#111a2c}.composer textarea,.field{flex:1;min-height:44px;max-height:130px;resize:vertical;border:1px solid #46536d;border-radius:12px;padding:11px;background:#0c1424;color:white;font:inherit;line-height:1.5}.empty{margin:auto;text-align:center;color:#9eacc8;padding:25px;line-height:2}.status{padding:6px 13px;color:#9eacc8;font-size:12px;min-height:25px}
+.hidden{display:none!important}.section-panel{background:#141d31;border:1px solid #ffffff20;border-radius:18px;padding:16px;margin-bottom:12px}.question-card{background:#141d31;border:1px solid #ffffff20;border-radius:16px;margin:0 0 13px;overflow:hidden}.question-head{padding:13px;background:#1b2943;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.question-body{padding:13px;display:grid;gap:10px}.question-reply{padding:12px;border-top:1px solid #ffffff20}.question-reply textarea{width:100%;min-height:75px;background:#0c1424;color:white;border:1px solid #46536d;border-radius:10px;padding:11px;font:inherit}
+.badge{padding:4px 9px;border-radius:20px;background:#624c20;color:#ffdf91;font-size:11px}.badge.done{background:#1d563f;color:#a5f1c8}
+.modal{position:fixed;inset:0;z-index:20;background:#050914dd;display:grid;place-items:center;padding:15px}.modal-card{width:min(520px,100%);max-height:85dvh;overflow:auto;background:#18243b;border:1px solid #ffffff25;border-radius:20px;padding:18px;box-shadow:0 25px 80px #0008}.modal-card h2{margin-top:0}.modal-card label{display:block;margin:9px 0;color:#dce5f8}.modal-card input[type=text],.modal-card textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #46536d;background:#0c1424;color:white;font:inherit}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}
+@media(max-width:760px){header{min-height:58px}header strong{font-size:12px}main{width:100%;margin:8px auto}.tabs{padding:0 8px}.workspace{height:calc(100dvh - 120px);min-height:0;display:block}.workspace .sidebar{display:flex;height:100%;border-radius:0}.workspace .conversation{display:none;height:100%;border-radius:0}.workspace.chat-open .sidebar{display:none}.workspace.chat-open .conversation{display:flex}.panel{border-radius:0;border-left:0;border-right:0}.chat-head{padding:9px}.actions button{padding:8px;font-size:11px}.bubble{max-width:90%}.composer{padding:8px}.composer button{padding:10px}.section-panel{margin:0 8px 10px}.question-card{margin:0 8px 12px}}
 </style>
 </head>
 <body>
-<header><strong>💬 الشات والمكالمات الصوتية</strong><div style="display:flex;gap:7px"><a href="dashboard.html" id="homeLink" class="secondary">الرئيسية</a><button id="logout" class="danger">خروج</button></div></header>
+<header><strong>💬 الشات وأسئلة الكتاب المقدس</strong><div style="display:flex;gap:7px"><a id="homeLink" class="secondary" href="dashboard.html">الرئيسية</a><button id="logout" class="danger">خروج</button></div></header>
 <main>
-<div class="layout" id="layout">
-<aside class="panel contacts">
- <div class="panel-head"><h2>المحادثات</h2><div class="muted" id="contactHint">اختار شخص لبدء محادثة خاصة.</div><input id="contactSearch" type="search" placeholder="ابحث بالاسم..."></div>
- <div id="contactList"><div class="empty">جاري تحميل جهات الاتصال...</div></div>
-</aside>
-<section class="panel conversation">
- <div class="chat-head">
-  <button id="backToContacts" class="secondary">←</button>
-  <div class="avatar" id="activeAvatar">؟</div>
-  <div class="identity"><strong id="activeName">اختار محادثة</strong><small id="activeRole">الرسائل والمكالمات الصوتية</small></div>
-  <div class="chat-actions"><button id="enablePush" class="secondary">🔔 تفعيل الإشعارات</button><button id="voiceCall" class="success" disabled>📞 اتصال صوتي</button></div>
- </div>
- <div id="callPanel"><strong id="callStatus">المكالمة جارية...</strong><div class="call-buttons"><button id="muteCall" class="secondary">🎙️ كتم</button><button id="endCall" class="danger">إنهاء المكالمة</button></div></div>
- <div id="messageList"><div class="empty">اختار خادم من القائمة لبدء إرسال رسالة.</div></div>
- <div class="status" id="chatStatus">الرسائل خاصة بينك وبين الشخص الذي تختاره.</div>
- <div class="composer"><textarea id="messageInput" placeholder="اكتب رسالة..." maxlength="10000" disabled></textarea><button id="sendMessage" disabled>إرسال</button></div>
+<nav class="tabs">
+ <button class="active" data-tab="direct">💬 الرسائل الخاصة</button>
+ <button data-tab="groups">👥 الجروبات</button>
+ <button data-tab="questions">📖 أسئلة الكتاب المقدس</button>
+ <button id="enablePush" class="secondary">🔔 تفعيل الإشعارات</button>
+</nav>
+
+<section id="directView" class="workspace">
+ <aside class="panel sidebar">
+  <div class="panel-head"><h2>المحادثات الخاصة</h2><div class="muted">اختار خادم أو عضو للتواصل برسالة خاصة.</div><input id="contactSearch" class="search" type="search" placeholder="ابحث بالاسم..."></div>
+  <div id="contactList" class="list"><div class="empty">جاري تحميل جهات الاتصال...</div></div>
+ </aside>
+ <section class="panel conversation">
+  <div class="chat-head"><button id="backDirect" class="secondary hidden">←</button><div class="avatar" id="directAvatar">؟</div><div class="identity"><strong id="directName">اختار محادثة</strong><small id="directRole">رسائل خاصة</small></div></div>
+  <div id="directMessages" class="message-list"><div class="empty">اختار شخصًا من القائمة لبدء المحادثة.</div></div>
+  <div id="directStatus" class="status">المحادثات خاصة بينك وبين الشخص الذي تختاره.</div>
+  <div class="composer"><textarea id="directInput" placeholder="اكتب رسالة..." maxlength="10000" disabled></textarea><button id="sendDirect" disabled>إرسال</button></div>
+ </section>
 </section>
-</div>
+
+<section id="groupsView" class="workspace hidden">
+ <aside class="panel sidebar">
+  <div class="panel-head"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>الجروبات</h2><button id="createGroup" class="success">+ جروب جديد</button></div><div class="muted">الجروبات التي أنت عضو فيها.</div><input id="groupSearch" class="search" placeholder="ابحث عن جروب..."></div>
+  <div id="groupList" class="list"><div class="empty">جاري تحميل الجروبات...</div></div>
+ </aside>
+ <section class="panel conversation">
+  <div class="chat-head"><button id="backGroups" class="secondary hidden">←</button><div class="avatar">👥</div><div class="identity"><strong id="groupName">اختار جروب</strong><small id="groupDescription">محادثة جماعية</small></div><div class="actions"><button id="manageMembers" class="secondary" disabled>الأعضاء</button></div></div>
+  <div id="groupMessages" class="message-list"><div class="empty">اختار جروب من القائمة أو أنشئ جروب جديدًا.</div></div>
+  <div id="groupStatus" class="status">الرسائل تظهر لأعضاء الجروب فقط.</div>
+  <div class="composer"><textarea id="groupInput" placeholder="اكتب رسالة للجروب..." maxlength="10000" disabled></textarea><button id="sendGroup" disabled>إرسال</button></div>
+ </section>
+</section>
+
+<section id="questionsView" class="hidden">
+ <div class="section-panel"><h2 style="margin:0 0 7px">📖 أسئلة الكتاب المقدس</h2><p id="questionIntro" class="muted">أسئلتك ومتابعتها مع الخدام في نفس المكان.</p><div class="actions"><button id="refreshQuestions" class="secondary">تحديث الأسئلة</button><span id="questionTotal" class="meta"></span><span id="questionPending" class="meta"></span></div><div id="questionStatus" class="status">جاري تحميل الأسئلة...</div></div>
+ <div class="section-panel"><div class="actions"><button class="secondary active" data-qfilter="all">الكل</button><button class="secondary" data-qfilter="pending">في انتظار الرد</button><button class="secondary" data-qfilter="answered">تم الرد</button></div></div>
+ <div id="questionThreads"></div>
+</section>
 </main>
-<div id="incomingCall"><div class="call-card"><div class="avatar" id="incomingAvatar">؟</div><h2>مكالمة صوتية واردة</h2><p id="incomingName">شخص يتصل بك الآن</p><div class="call-buttons"><button id="acceptCall" class="success">قبول المكالمة</button><button id="declineCall" class="danger">رفض</button></div></div></div>
-<audio id="remoteAudio" autoplay playsinline></audio>
+
+<div id="groupModal" class="modal hidden"><div class="modal-card"><h2>إنشاء جروب جديد</h2><label>اسم الجروب</label><input id="newGroupName" type="text" maxlength="80" placeholder="مثال: فصل البابا كيرلس"><label>وصف الجروب (اختياري)</label><textarea id="newGroupDescription" rows="3" placeholder="اكتب وصفًا بسيطًا للجروب"></textarea><div class="modal-actions"><button id="cancelCreateGroup" class="secondary">إلغاء</button><button id="saveGroup" class="success">إنشاء الجروب</button></div><p id="createGroupStatus" class="status"></p></div></div>
+<div id="membersModal" class="modal hidden"><div class="modal-card"><h2>إضافة أعضاء للجروب</h2><p class="muted">اختار الأعضاء الذين تريد إضافتهم.</p><input id="memberSearch" class="search" placeholder="ابحث بالاسم..."><div id="memberChoices"></div><div class="modal-actions"><button id="closeMembers" class="secondary">إغلاق</button><button id="saveMembers" class="success">إضافة المحددين</button></div><p id="membersStatus" class="status"></p></div></div>
+
 <script type="module">
 import { supabase, logUserEvent } from "./supabase.js";
-const $=id=>document.getElementById(id);
-const VAPID_PUBLIC_KEY="BFaU-p-vTQy56yXvp_VbvXu7zO2s1vgzWwyuAyIodlP7Imthc7hLKPQTbwqcsH_x-0MS1zHHqdqnIcJH0KWkWcU";
-let user,profile,contacts=[],unreadCounts={},active=null,messages=[],messageChannel,signalChannel,pc=null,localStream=null,activeCallId=null,callPeer=null,pendingOffer=null,queuedIce=[],muted=false;
+const $=id=>document.getElementById(id), el=(tag,cls="",txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+const fmt=d=>new Date(d).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"});
+const shortTime=d=>new Date(d).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
 const roleName=r=>r==="servant"?"خادم":r==="admin"?"إدارة":"مخدوم";
-const escName=s=>String(s||"").trim();
-const fmt=d=>new Date(d).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
-function status(s){$("chatStatus").textContent=s||""}
-function b64ToBytes(s){const pad="=".repeat((4-s.length%4)%4);const raw=atob((s+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+const VAPID_PUBLIC_KEY="BFaU-p-vTQy56yXvp_VbvXu7zO2s1vgzWwyuAyIodlP7Imthc7hLKPQTbwqcsH_x-0MS1zHHqdqnIcJH0KWkWcU";
+let user,profile,contacts=[],unreadCounts={},activeContact=null,directMessages=[],groups=[],activeGroup=null,groupMessages=[],questions=[],qFilter="all",contactChannel,groupChannel,questionChannel;
+
+function setStatus(id,msg){$(id).textContent=msg||""}
+function showTab(tab){
+ document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ ["direct","groups","questions"].forEach(k=>$(k+"View").classList.toggle("hidden",k!==tab));
+}
 async function ensurePush(){
  if(!("Notification"in window)||!("serviceWorker"in navigator)||!("PushManager"in window))throw new Error("المتصفح لا يدعم إشعارات الويب. جرّب Chrome أو ثبّت الموقع كتطبيق.");
- const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("لازم تسمح بالإشعارات من إعدادات المتصفح.");
+ const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("اسمح بالإشعارات من إعدادات المتصفح.");
  const registration=await navigator.serviceWorker.ready;let sub=await registration.pushManager.getSubscription();
  if(!sub)sub=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(VAPID_PUBLIC_KEY)});
  const j=sub.toJSON();if(!j.keys?.p256dh||!j.keys?.auth)throw new Error("تعذر تجهيز مفاتيح الإشعارات.");
  const {error}=await supabase.from("push_subscriptions").upsert({user_id:user.id,endpoint:sub.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_agent:(navigator.userAgent||"").slice(0,500),updated_at:new Date().toISOString()},{onConflict:"user_id,endpoint"});
- if(error)throw error;
- $("enablePush").textContent="✓ الإشعارات مفعّلة";status("تم ربط هذا الجهاز بإشعارات الرسائل والمكالمات.");
+ if(error)throw error;$("enablePush").textContent="✓ الإشعارات مفعّلة";
 }
-function renderContacts(){
- const q=$("contactSearch").value.trim().toLowerCase();$("contactList").replaceChildren();
- const list=contacts.filter(c=>c.full_name.toLowerCase().includes(q));
- if(!list.length){$("contactList").append(Object.assign(document.createElement("div"),{className:"empty",textContent:"لا توجد جهات اتصال مطابقة."}));return}
- list.forEach(c=>{const b=document.createElement("button");b.className="contact"+(active?.id===c.id?" active":"");const av=document.createElement("span");av.className="avatar";av.textContent=(c.full_name||"?").trim().charAt(0)||"?";const copy=document.createElement("span");copy.className="contact-copy";const name=document.createElement("strong");name.textContent=c.full_name;const meta=document.createElement("small");meta.textContent=roleName(c.role);copy.append(name,meta);b.append(av,copy);const unread=unreadCounts[c.id]||0;if(unread){const badge=document.createElement("span");badge.className="unread";badge.textContent=unread>99?"99+":String(unread);b.append(badge)}b.onclick=()=>openContact(c);$("contactList").append(b)});
-}
-function renderMessages(){
- const box=$("messageList");box.replaceChildren();
- if(!messages.length){const e=document.createElement("div");e.className="empty";e.textContent="دي بداية المحادثة. ابعت أول رسالة 👋";box.append(e);return}
- messages.forEach(m=>{const b=document.createElement("div");b.className="bubble "+(m.sender_id===user.id?"mine":"theirs");b.append(document.createTextNode(m.body));const time=document.createElement("time");time.textContent=fmt(m.created_at)+(m.sender_id===user.id?(m.read_at?" ✓✓":" ✓"):"");b.append(time);box.append(b)});
- box.scrollTop=box.scrollHeight;
-}
-async function loadUnreadCounts(){
- const {data,error}=await supabase.from("chat_messages").select("sender_id").eq("recipient_id",user.id).is("read_at",null).limit(1000);
- if(error)return;
- unreadCounts={};(data||[]).forEach(row=>{unreadCounts[row.sender_id]=(unreadCounts[row.sender_id]||0)+1});
+function b64ToBytes(s){const pad="=".repeat((4-s.length%4)%4),raw=atob((s+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+async function loadContacts(){
+ const {data,error}=await supabase.rpc("get_chat_contacts");
+ if(error){setStatus("directStatus","تعذر تحميل جهات الاتصال: "+error.message);return}
+ contacts=(data||[]).map(c=>({...c,full_name:String(c.full_name||"مستخدم")}));
  renderContacts();
 }
-async function loadMessages(){
- if(!active)return;
- const {data,error}=await supabase.from("chat_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+user.id+",recipient_id.eq."+active.id+"),and(sender_id.eq."+active.id+",recipient_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(500);
- if(error){status("تعذر تحميل الرسائل: "+error.message);return}
- messages=data||[];renderMessages();
- await supabase.from("chat_messages").update({read_at:new Date().toISOString()}).eq("sender_id",active.id).eq("recipient_id",user.id).is("read_at",null);await loadUnreadCounts();
+async function loadUnread(){
+ const {data,error}=await supabase.from("chat_messages").select("sender_id").eq("recipient_id",user.id).is("read_at",null).limit(1000);
+ if(error)return;unreadCounts={};(data||[]).forEach(x=>unreadCounts[x.sender_id]=(unreadCounts[x.sender_id]||0)+1);renderContacts();
 }
-async function openContact(c){
- active=c;$("activeName").textContent=c.full_name;$("activeRole").textContent=roleName(c.role);$("activeAvatar").textContent=(c.full_name||"?").trim().charAt(0)||"?";$("voiceCall").disabled=false;$("messageInput").disabled=false;$("sendMessage").disabled=false;$("layout").classList.add("chat-open");renderContacts();status("محادثة خاصة مع "+c.full_name);
- await loadMessages();
+function renderContacts(){
+ const q=$("contactSearch").value.trim().toLowerCase(),list=contacts.filter(c=>c.full_name.toLowerCase().includes(q));
+ $("contactList").replaceChildren();
+ if(!list.length){$("contactList").append(el("div","empty","لا توجد جهات اتصال."));return}
+ list.forEach(c=>{
+  const b=el("button","item"+(activeContact?.id===c.id?" active":"")),av=el("span","avatar",c.full_name.charAt(0)||"?"),copy=el("span","copy"),name=el("strong","",c.full_name),meta=el("small","",roleName(c.role));
+  copy.append(name,meta);b.append(av,copy);
+  const count=unreadCounts[c.id]||0;if(count)b.append(el("span","unread",count>99?"99+":String(count)));
+  b.onclick=()=>openDirect(c);$("contactList").append(b);
+ });
 }
-async function sendMessage(){
- const body=$("messageInput").value.trim();if(!body||!active)return;
- $("sendMessage").disabled=true;
- const {data,error}=await supabase.from("chat_messages").insert({sender_id:user.id,recipient_id:active.id,body}).select("id").single();
- $("sendMessage").disabled=false;
- if(error){status("تعذر إرسال الرسالة: "+error.message);return}
- $("messageInput").value="";await loadMessages();
- const push=await supabase.functions.invoke("chat-push",{body:{message_id:data.id}});
- if(push.error)console.warn("Message push notification:",push.error);
- status("تم إرسال الرسالة.");
+function renderDirectMessages(){
+ const box=$("directMessages");box.replaceChildren();
+ if(!directMessages.length){box.append(el("div","empty","دي بداية المحادثة. ابعت أول رسالة 👋"));return}
+ directMessages.forEach(m=>{
+  const b=el("div","bubble "+(m.sender_id===user.id?"mine":"theirs"));b.append(document.createTextNode(m.body));
+  b.append(el("time","",shortTime(m.created_at)+(m.sender_id===user.id?(m.read_at?" ✓✓":" ✓"):"")));box.append(b);
+ });box.scrollTop=box.scrollHeight;
+}
+async function loadDirectMessages(){
+ if(!activeContact)return;
+ const {data,error}=await supabase.from("chat_messages").select("id,sender_id,recipient_id,body,created_at,read_at")
+ .or("and(sender_id.eq."+user.id+",recipient_id.eq."+activeContact.id+"),and(sender_id.eq."+activeContact.id+",recipient_id.eq."+user.id+")")
+ .order("created_at",{ascending:true}).limit(500);
+ if(error){setStatus("directStatus","تعذر تحميل الرسائل: "+error.message);return}
+ directMessages=data||[];renderDirectMessages();
+ await supabase.from("chat_messages").update({read_at:new Date().toISOString()}).eq("sender_id",activeContact.id).eq("recipient_id",user.id).is("read_at",null);
+ await loadUnread();
+}
+async function openDirect(c){
+ activeContact=c;$("directName").textContent=c.full_name;$("directRole").textContent=roleName(c.role);$("directAvatar").textContent=c.full_name.charAt(0)||"?";
+ $("directInput").disabled=false;$("sendDirect").disabled=false;$("directView").classList.add("chat-open");$("backDirect").classList.remove("hidden");renderContacts();setStatus("directStatus","محادثة خاصة مع "+c.full_name);await loadDirectMessages();
+}
+async function sendDirect(){
+ const body=$("directInput").value.trim();if(!body||!activeContact)return;$("sendDirect").disabled=true;
+ const {data,error}=await supabase.from("chat_messages").insert({sender_id:user.id,recipient_id:activeContact.id,body}).select("id").single();$("sendDirect").disabled=false;
+ if(error){setStatus("directStatus","تعذر الإرسال: "+error.message);return}
+ $("directInput").value="";await loadDirectMessages();
+ const push=await supabase.functions.invoke("chat-push",{body:{message_id:data.id}});if(push.error)console.warn(push.error);
+ setStatus("directStatus","تم إرسال الرسالة.");
+}
+
+async function loadGroups(){
+ const {data,error}=await supabase.from("chat_groups").select("id,name,description,created_by,created_at").order("created_at",{ascending:false});
+ if(error){setStatus("groupStatus","تعذر تحميل الجروبات: "+error.message);return}
+ groups=data||[];renderGroups();
+}
+function renderGroups(){
+ const q=$("groupSearch").value.trim().toLowerCase(),list=groups.filter(g=>g.name.toLowerCase().includes(q));$("groupList").replaceChildren();
+ if(!list.length){$("groupList").append(el("div","empty","لسه مفيش جروبات. أنشئ أول جروب."));return}
+ list.forEach(g=>{const b=el("button","item"+(activeGroup?.id===g.id?" active":"")),av=el("span","avatar","👥"),copy=el("span","copy");copy.append(el("strong","",g.name),el("small","",g.description||"جروب الخدمة"));b.append(av,copy);b.onclick=()=>openGroup(g);$("groupList").append(b)});
+}
+async function loadGroupMessages(){
+ if(!activeGroup)return;
+ const {data,error}=await supabase.from("chat_group_messages").select("id,group_id,sender_id,body,created_at").eq("group_id",activeGroup.id).order("created_at",{ascending:true}).limit(700);
+ if(error){setStatus("groupStatus","تعذر تحميل رسائل الجروب: "+error.message);return}
+ groupMessages=data||[];renderGroupMessages();
+}
+function renderGroupMessages(){
+ const box=$("groupMessages");box.replaceChildren();
+ if(!groupMessages.length){box.append(el("div","empty","ابدأ أول محادثة في الجروب 👋"));return}
+ const names=new Map(contacts.map(c=>[c.id,c.full_name]));names.set(user.id,profile.full_name||"أنت");
+ groupMessages.forEach(m=>{const b=el("div","bubble "+(m.sender_id===user.id?"mine":"theirs"));b.append(el("small","",m.sender_id===user.id?"أنت":names.get(m.sender_id)||"عضو بالجروب"),document.createTextNode(m.body),el("time","",fmt(m.created_at)));box.append(b)});
+ box.scrollTop=box.scrollHeight;
+}
+async function openGroup(g){
+ activeGroup=g;$("groupName").textContent=g.name;$("groupDescription").textContent=g.description||"جروب الخدمة";$("groupInput").disabled=false;$("sendGroup").disabled=false;$("manageMembers").disabled=false;
+ $("groupsView").classList.add("chat-open");$("backGroups").classList.remove("hidden");renderGroups();await loadGroupMessages();await loadGroupMembersCount();
+}
+async function loadGroupMembersCount(){
+ if(!activeGroup)return;const {count,error}=await supabase.from("chat_group_members").select("user_id",{count:"exact",head:true}).eq("group_id",activeGroup.id);
+ if(!error)$("groupDescription").textContent=(activeGroup.description?activeGroup.description+" • ":"")+"عدد الأعضاء: "+count;
+}
+async function sendGroupMessage(){
+ const body=$("groupInput").value.trim();if(!body||!activeGroup)return;$("sendGroup").disabled=true;
+ const {data,error}=await supabase.from("chat_group_messages").insert({group_id:activeGroup.id,sender_id:user.id,body}).select("id").single();$("sendGroup").disabled=false;
+ if(error){setStatus("groupStatus","تعذر الإرسال: "+error.message);return}
+ $("groupInput").value="";await loadGroupMessages();
+ const push=await supabase.functions.invoke("chat-push",{body:{group_message_id:data.id}});if(push.error)console.warn(push.error);
+ setStatus("groupStatus","تم إرسال الرسالة للجروب.");
+}
+async function createNewGroup(){
+ const name=$("newGroupName").value.trim(),description=$("newGroupDescription").value.trim();if(name.length<2){setStatus("createGroupStatus","اكتب اسمًا واضحًا للجروب.");return}
+ $("saveGroup").disabled=true;setStatus("createGroupStatus","جاري إنشاء الجروب...");
+ const {data,error}=await supabase.from("chat_groups").insert({name,description,created_by:user.id}).select("id,name,description,created_by,created_at").single();
+ if(error){setStatus("createGroupStatus","تعذر إنشاء الجروب: "+error.message);$("saveGroup").disabled=false;return}
+ const {error:memberError}=await supabase.from("chat_group_members").insert({group_id:data.id,user_id:user.id,added_by:user.id});
+ $("saveGroup").disabled=false;
+ if(memberError){setStatus("createGroupStatus","تم إنشاء الجروب لكن تعذرت إضافتك إليه: "+memberError.message);return}
+ $("groupModal").classList.add("hidden");$("newGroupName").value="";$("newGroupDescription").value="";await loadGroups();await openGroup(data);
+}
+let memberChoices=[];
+async function openMembersModal(){
+ if(!activeGroup)return;
+ const {data,error}=await supabase.rpc("get_chat_contacts");if(error){setStatus("groupStatus","تعذر تحميل الأعضاء: "+error.message);return}
+ const {data:existing}=await supabase.from("chat_group_members").select("user_id").eq("group_id",activeGroup.id);
+ const have=new Set((existing||[]).map(x=>x.user_id));memberChoices=(data||[]).filter(x=>!have.has(x.id));renderMemberChoices();$("membersModal").classList.remove("hidden");setStatus("membersStatus","");
+}
+function renderMemberChoices(){
+ const q=$("memberSearch").value.trim().toLowerCase(),box=$("memberChoices");box.replaceChildren();
+ const list=memberChoices.filter(x=>String(x.full_name||"").toLowerCase().includes(q));
+ if(!list.length){box.append(el("p","muted","لا يوجد أعضاء متاحون للإضافة."));return}
+ list.forEach(c=>{const label=el("label","", "");label.style.cssText="display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #ffffff12";const cb=document.createElement("input");cb.type="checkbox";cb.value=c.id;cb.style.width="18px";cb.style.height="18px";const name=el("span","",c.full_name+" • "+roleName(c.role));label.append(cb,name);box.append(label)});
+}
+async function saveMembers(){
+ const ids=[...$("memberChoices").querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);if(!ids.length){setStatus("membersStatus","اختار عضوًا واحدًا على الأقل.");return}
+ $("saveMembers").disabled=true;let added=0,errors=[];
+ for(const id of ids){const {error}=await supabase.from("chat_group_members").insert({group_id:activeGroup.id,user_id:id,added_by:user.id});if(error)errors.push(error.message);else added++}
+ $("saveMembers").disabled=false;
+ if(errors.length)setStatus("membersStatus","تمت إضافة "+added+"، وتعذر إضافة البعض: "+errors[0]);
+ else {$("membersModal").classList.add("hidden");setStatus("groupStatus","تمت إضافة "+added+" عضو للجروب.");await loadGroupMembersCount()}
+}
+
+const qState=q=>{const last=q.messages[q.messages.length-1];return last?(last.sender_role==="member"?"pending":"answered"):(q.answer&&q.answer.trim()?"answered":"pending")};
+async function loadQuestions(){
+ setStatus("questionStatus","جاري تحميل الأسئلة...");$("questionThreads").replaceChildren();let data=[],error=null;
+ if(profile.role==="member"){const r=await supabase.rpc("get_my_servant_questions");data=r.data;error=r.error}
+ else if(profile.role==="servant"){const r=await supabase.from("servant_questions").select("id,group_id,servant_id,question,answer,created_at,answered_at,is_anonymous,member_display_name").eq("servant_id",user.id).order("created_at",{ascending:false});data=r.data;error=r.error}
+ else {const [a,g]=await Promise.all([supabase.from("servant_questions").select("id,group_id,servant_id,question,answer,created_at,answered_at,is_anonymous,member_display_name").eq("servant_id",user.id).order("created_at",{ascending:false}),supabase.from("servant_questions").select("id,group_id,servant_id,question,answer,created_at,answered_at,is_anonymous,member_display_name").is("servant_id",null).order("created_at",{ascending:false})]);if(a.error||g.error)error=a.error||g.error;else data=[...(a.data||[]),...(g.data||[])];}
+ if(error){setStatus("questionStatus","تعذر تحميل الأسئلة: "+error.message);return}
+ const ids=(data||[]).map(q=>q.id);let messages=[];
+ if(ids.length){const r=await supabase.from("servant_question_messages").select("id,question_id,sender_role,body,is_anonymous,created_at").in("question_id",ids).order("created_at",{ascending:true});if(r.error){setStatus("questionStatus","تعذر تحميل الرسائل: "+r.error.message);return}messages=r.data||[]}
+ const grouped={};messages.forEach(m=>(grouped[m.question_id]??=[]).push(m));questions=(data||[]).map(q=>({...q,messages:grouped[q.id]||[]}));renderQuestions();
+}
+function renderQuestions(){
+ const box=$("questionThreads");box.replaceChildren();const visible=questions.filter(q=>qFilter==="all"||qState(q)===qFilter),pending=questions.filter(q=>qState(q)==="pending").length;
+ $("questionTotal").textContent="إجمالي الأسئلة: "+questions.length;$("questionPending").textContent="بانتظار الرد: "+pending;setStatus("questionStatus",visible.length?"":"لا توجد أسئلة في هذا القسم.");
+ visible.forEach(q=>{
+  const card=el("article","question-card"),head=el("div","question-head"),identity=el("div","copy");
+  identity.append(el("strong","",profile.role==="member"?"محادثة مع الخادم":q.is_anonymous?"مخدوم مجهول الهوية":q.member_display_name||"مخدوم"),el("small","",q.question.split("\n").slice(-1)[0].slice(0,100)||"سؤال عن الكتاب المقدس"));
+  head.append(identity,el("span","badge "+(qState(q)==="answered"?"done":""),qState(q)==="answered"?"تم الرد":"في انتظار الرد"),el("span","meta",fmt(q.created_at)));card.append(head);
+  const body=el("div","question-body"),who=profile.role==="member"?"أنت":q.is_anonymous?"مخدوم مجهول الهوية":q.member_display_name||"المخدوم";
+  const initial=el("div","bubble "+(profile.role==="member"?"mine":"theirs"));initial.append(el("small","",who),document.createTextNode(q.question),el("time","",fmt(q.created_at)));body.append(initial);
+  if(q.answer?.trim()){const old=el("div","bubble theirs");old.append(el("small","","رد سابق من الخادم"),document.createTextNode(q.answer),el("time","",fmt(q.answered_at)));body.append(old)}
+  q.messages.forEach(m=>{const mine=m.sender_role===profile.role,b=el("div","bubble "+(mine?"mine":"theirs")),label=m.sender_role==="member"?(profile.role==="member"?"أنت":m.is_anonymous?"مخدوم مجهول الهوية":q.member_display_name||"المخدوم"):m.sender_role==="admin"?"الإدارة":"الخادم";b.append(el("small","",label),document.createTextNode(m.body),el("time","",fmt(m.created_at)));body.append(b)});
+  card.append(body);const reply=el("div","question-reply"),area=document.createElement("textarea");area.maxLength=10000;area.placeholder=profile.role==="member"?"اكتب رسالة متابعة للخادم...":"اكتب ردك على المخدوم...";
+  const send=el("button","",profile.role==="member"?"إرسال رسالة":"إرسال الرد"),note=el("p","status","");
+  send.onclick=async()=>{const text=area.value.trim();if(!text){note.textContent="اكتب الرسالة أولًا.";return}send.disabled=true;note.textContent="جاري الإرسال...";const r=await supabase.from("servant_question_messages").insert({question_id:q.id,body:text});if(r.error){note.textContent="تعذر الإرسال: "+r.error.message;send.disabled=false;return}await loadQuestions()};
+  reply.append(area,send,note);card.append(reply);box.append(card);
+ });
 }
 function subscribeRealtime(){
- messageChannel=supabase.channel("direct-chat-"+user.id)
- .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},async payload=>{
-  const m=payload.new;
-  if(m.recipient_id===user.id){await loadUnreadCounts();if(active?.id===m.sender_id)loadMessages()}
-  else if(active?.id===m.recipient_id)loadMessages();
+ contactChannel=supabase.channel("chat-direct-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},async payload=>{
+  const m=payload.new;if(m.recipient_id===user.id){await loadUnread();if(activeContact?.id===m.sender_id)loadDirectMessages()}else if(activeContact?.id===m.recipient_id)loadDirectMessages();
  }).subscribe();
- signalChannel=supabase.channel("call-signals-"+user.id)
- .on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals"},payload=>handleSignal(payload.new))
- .subscribe();
+ groupChannel=supabase.channel("chat-groups-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_group_messages"},payload=>{if(activeGroup?.id===payload.new.group_id)loadGroupMessages()}).subscribe();
+ questionChannel=supabase.channel("chat-questions-"+user.id)
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"servant_questions"},()=>{if(!$("questionsView").classList.contains("hidden"))loadQuestions()})
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"servant_question_messages"},()=>{if(!$("questionsView").classList.contains("hidden"))loadQuestions()}).subscribe();
 }
-async function sendSignal(type,payload={},callId=activeCallId,recipient=callPeer){
- if(!recipient||!callId)return null;
- const {data,error}=await supabase.from("call_signals").insert({call_id:callId,sender_id:user.id,recipient_id:recipient,signal_type:type,payload}).select("id").single();
- if(error){status("تعذر إرسال إشارة المكالمة: "+error.message);return null}
- return data;
-}
-async function createPeer(peerId,callId){
- closePeer(false);activeCallId=callId;callPeer=peerId;queuedIce=[];
- pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
- pc.onicecandidate=e=>{if(e.candidate)sendSignal("ice",e.candidate.toJSON(),callId,peerId)};
- pc.ontrack=e=>{$("remoteAudio").srcObject=e.streams[0];$("remoteAudio").play().catch(()=>{})};
- pc.onconnectionstatechange=()=>{if(pc&&["connected","connecting"].includes(pc.connectionState)){$("callStatus").textContent=pc.connectionState==="connected"?"المكالمة متصلة":"جاري توصيل المكالمة..."}else if(pc&&["failed","disconnected"].includes(pc.connectionState)){$("callStatus").textContent="الاتصال ضعيف أو انقطع."}};
- localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
- localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
- $("callPanel").classList.add("show");$("callStatus").textContent="جاري الاتصال...";
-}
-async function startCall(){
- if(!active)return;
- try{
-  if(!navigator.mediaDevices?.getUserMedia)throw new Error("المتصفح لا يدعم المكالمات الصوتية. افتح الموقع عبر HTTPS.");
-  const callId=crypto.randomUUID();await createPeer(active.id,callId);
-  const offer=await pc.createOffer();await pc.setLocalDescription(offer);
-  const signal=await sendSignal("offer",offer,callId,active.id);if(!signal)throw new Error("تعذر بدء المكالمة.");
-  const pushed=await supabase.functions.invoke("chat-push",{body:{signal_id:signal.id}});if(pushed.error)console.warn(pushed.error);
- }catch(e){status(e.message||"تعذر بدء المكالمة.");closePeer(true)}
-}
-async function acceptIncoming(){
- if(!pendingOffer)return;
- const offer=pendingOffer;pendingOffer=null;$("incomingCall").classList.remove("show");
- try{
-  if(!navigator.mediaDevices?.getUserMedia)throw new Error("المتصفح لا يدعم المكالمات الصوتية.");
-  await createPeer(offer.sender_id,offer.call_id);
-  await pc.setRemoteDescription(new RTCSessionDescription(offer.payload));
-  for(const candidate of queuedIce.splice(0))try{await pc.addIceCandidate(new RTCIceCandidate(candidate))}catch(_){}
-  const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendSignal("answer",answer,offer.call_id,offer.sender_id);
-  $("callStatus").textContent="جاري توصيل المكالمة...";
- }catch(e){status(e.message||"تعذر قبول المكالمة.");closePeer(true)}
-}
-async function handleSignal(s){
- if(!s||s.recipient_id!==user.id)return;
- if(s.signal_type==="offer"){
-  if(active?.id!==s.sender_id){const contact=contacts.find(c=>c.id===s.sender_id);if(contact)await openContact(contact)}
-  if(pc){await sendSignal("decline",{reason:"busy"},s.call_id,s.sender_id);return}
-  pendingOffer=s;$("incomingName").textContent=(contacts.find(c=>c.id===s.sender_id)?.full_name||"شخص من الخدمة")+" بيتصل بيك الآن";$("incomingAvatar").textContent=($("incomingName").textContent||"?").charAt(0);$("incomingCall").classList.add("show");return;
- }
- if(!pc||s.call_id!==activeCallId||s.sender_id!==callPeer)return;
- try{
-  if(s.signal_type==="answer"){
-   await pc.setRemoteDescription(new RTCSessionDescription(s.payload));
-   for(const candidate of queuedIce.splice(0))try{await pc.addIceCandidate(new RTCIceCandidate(candidate))}catch(_){}
-   $("callStatus").textContent="تم قبول المكالمة، جاري التوصيل...";
-  }else if(s.signal_type==="ice"){
-   if(pc.remoteDescription)await pc.addIceCandidate(new RTCIceCandidate(s.payload));else queuedIce.push(s.payload);
-  }else if(s.signal_type==="hangup"||s.signal_type==="decline"){
-   status(s.signal_type==="decline"?"الشخص الآخر رفض المكالمة.":"انتهت المكالمة.");closePeer(false);
-  }
- }catch(e){console.warn("Call signal error",e)}
-}
-async function closePeer(notify=true){
- const oldPeer=callPeer,oldCall=activeCallId;
- if(notify&&oldPeer&&oldCall)await sendSignal("hangup",{},oldCall,oldPeer);
- if(pc){pc.onicecandidate=null;pc.close();pc=null}
- if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
- $("remoteAudio").srcObject=null;$("callPanel").classList.remove("show");activeCallId=null;callPeer=null;queuedIce=[];muted=false;$("muteCall").textContent="🎙️ كتم";
-}
-$("sendMessage").onclick=sendMessage;
-$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
-$("contactSearch").addEventListener("input",renderContacts);
-$("voiceCall").onclick=startCall;
-$("endCall").onclick=()=>closePeer(true);
-$("muteCall").onclick=()=>{if(!localStream)return;muted=!muted;localStream.getAudioTracks().forEach(t=>t.enabled=!muted);$("muteCall").textContent=muted?"🔇 إلغاء الكتم":"🎙️ كتم"};
-$("acceptCall").onclick=acceptIncoming;
-$("declineCall").onclick=async()=>{if(pendingOffer)await sendSignal("decline",{},pendingOffer.call_id,pendingOffer.sender_id);pendingOffer=null;$("incomingCall").classList.remove("show")};
-$("enablePush").onclick=async()=>{const b=$("enablePush");b.disabled=true;try{await ensurePush()}catch(e){status(e.message||"تعذر تفعيل الإشعارات.");b.textContent="🔔 إعادة تفعيل الإشعارات"}finally{b.disabled=false}};
-$("backToContacts").onclick=()=>$("layout").classList.remove("chat-open");
+
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);if(b.dataset.tab==="questions")loadQuestions();if(b.dataset.tab==="groups")loadGroups()});
+$("contactSearch").oninput=renderContacts;$("groupSearch").oninput=renderGroups;
+$("sendDirect").onclick=sendDirect;$("directInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendDirect()}});
+$("sendGroup").onclick=sendGroupMessage;$("groupInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendGroupMessage()}});
+$("backDirect").onclick=()=>$("directView").classList.remove("chat-open");$("backGroups").onclick=()=>$("groupsView").classList.remove("chat-open");
+$("createGroup").onclick=()=>{if(!["servant","admin"].includes(profile.role))return;$("groupModal").classList.remove("hidden");$("newGroupName").focus()};
+$("cancelCreateGroup").onclick=()=>$("groupModal").classList.add("hidden");$("saveGroup").onclick=createNewGroup;
+$("manageMembers").onclick=openMembersModal;$("closeMembers").onclick=()=>$("membersModal").classList.add("hidden");$("saveMembers").onclick=saveMembers;$("memberSearch").oninput=renderMemberChoices;
+$("refreshQuestions").onclick=loadQuestions;document.querySelectorAll("[data-qfilter]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-qfilter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");qFilter=b.dataset.qfilter;renderQuestions()});
+$("enablePush").onclick=async()=>{const b=$("enablePush");b.disabled=true;try{await ensurePush()}catch(e){alert(e.message||"تعذر تفعيل الإشعارات.")}finally{b.disabled=false}};
 $("logout").onclick=async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut();location.replace("./index.html?logged_out=1")};
+
 async function init(){
- const {data:{user:u},error}=await supabase.auth.getUser();if(error||!u){location.replace("./account.html");return}user=u;
- const {data:p,error:pe}=await supabase.from("profiles").select("id,role,approval_status").eq("id",u.id).maybeSingle();
- if(pe||!p||p.approval_status!=="approved"||!["member","servant","admin"].includes(p.role)){location.replace("./account.html");return}profile=p;
+ const {data:{user:u},error:ae}=await supabase.auth.getUser();if(ae||!u){location.replace("./account.html");return}user=u;
+ const {data:p,error}=await supabase.from("profiles").select("id,full_name,role,approval_status").eq("id",u.id).maybeSingle();
+ if(error||!p||p.approval_status!=="approved"||!["member","servant","admin"].includes(p.role)){location.replace("./account.html");return}profile=p;
  $("homeLink").href=p.role==="member"?"./dashboard.html":p.role==="admin"?"./admin.html":"./servant.html";
- const {data:people,error:ce}=await supabase.rpc("get_chat_contacts");if(ce){$("contactList").textContent="تعذر تحميل جهات الاتصال: "+ce.message;return}
- contacts=(people||[]).map(c=>({...c,full_name:escName(c.full_name)}));await loadUnreadCounts();renderContacts();
- subscribeRealtime();
- if("Notification" in window && Notification.permission==="granted" && "serviceWorker" in navigator){const registration=await navigator.serviceWorker.ready;const sub=await registration.pushManager.getSubscription();if(sub)$("enablePush").textContent="✓ الإشعارات مفعّلة"}
- const params=new URLSearchParams(location.search),target=params.get("with");
- if(target){const contact=contacts.find(x=>x.id===target);if(contact)await openContact(contact)}
- if(target && params.get("call")==="incoming"){
-  const {data:offers}=await supabase.from("call_signals").select("id,call_id,sender_id,recipient_id,signal_type,payload,created_at")
-   .eq("sender_id",target).eq("recipient_id",user.id).eq("signal_type","offer").order("created_at",{ascending:false}).limit(1);
-  if(offers?.[0])await handleSignal(offers[0]);
- }
+ $("createGroup").classList.toggle("hidden",!["servant","admin"].includes(p.role));
+ $("questionIntro").textContent=p.role==="member"?"تابع أسئلتك ومحادثاتك مع الخدام من نفس المكان.":p.role==="admin"?"تابع أسئلة المجموعات والأسئلة العامة ورد من داخل كل محادثة.":"تابع أسئلة مخدومي مجموعاتك ورد عليهم من نفس المكان.";
+ await Promise.all([loadContacts(),loadUnread(),loadGroups()]);subscribeRealtime();
+ if("Notification"in window&&Notification.permission==="granted"&&"serviceWorker"in navigator){const reg=await navigator.serviceWorker.ready;if(await reg.pushManager.getSubscription())$("enablePush").textContent="✓ الإشعارات مفعّلة"}
+ const params=new URLSearchParams(location.search),withId=params.get("with"),groupId=params.get("group");
+ if(withId){const c=contacts.find(x=>x.id===withId);if(c){showTab("direct");await openDirect(c)}}
+ if(groupId){const g=groups.find(x=>x.id===groupId);if(g){showTab("groups");await openGroup(g)}}
 }
 await init();
 </script>
