@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الشات والمكالمات | كنيسة العذراء مريم والبابا كيرلس السادس</title>
+<link rel="stylesheet" href="./theme.css?v=28">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}
+header{height:auto;min-height:68px;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px max(14px,calc((100% - 1180px)/2));background:#10182af2;border-bottom:1px solid #ffffff20;backdrop-filter:blur(18px)}
+header strong{font-size:15px}button,a{font:inherit;font-weight:bold;border:0;border-radius:11px;padding:10px 13px;background:#405a9a;color:white;text-decoration:none;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#293650}.danger{background:#873b4a}.success{background:#176b55}
+main{width:min(1180px,calc(100% - 22px));margin:18px auto}.layout{height:calc(100dvh - 110px);min-height:570px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:13px}
+.panel{min-width:0;background:#141d31;border:1px solid #ffffff20;border-radius:19px;overflow:hidden;box-shadow:0 12px 35px #0002}
+.contacts{display:flex;flex-direction:column}.panel-head{padding:15px;border-bottom:1px solid #ffffff18;background:#1b2943}.panel-head h2{margin:0 0 7px;font-size:18px}.muted{color:#9eacc8;font-size:12px;line-height:1.7}
+#contactSearch{width:100%;margin-top:10px;padding:11px;border:1px solid #46536d;border-radius:10px;background:#0c1424;color:white;font:inherit}
+#contactList{overflow:auto;padding:7px;display:grid;align-content:start;gap:5px}.contact{display:flex;align-items:center;gap:10px;text-align:right;width:100%;padding:12px;background:transparent;border:1px solid transparent}.contact:hover,.contact.active{background:#263653;border-color:#6378bd}.avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#5269a7,#27324e);font-weight:bold}.contact-copy{min-width:0;flex:1}.contact-copy strong,.contact-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.contact-copy small{color:#9eacc8;font-size:11px;margin-top:5px}.unread{min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#e5484d;color:white;font-size:11px;line-height:21px;text-align:center}
+.conversation{display:flex;flex-direction:column}.chat-head{display:flex;align-items:center;gap:10px;padding:13px 16px;background:#1b2943;border-bottom:1px solid #ffffff18}.chat-head .identity{flex:1;min-width:0}.chat-head strong{display:block}.chat-head small{color:#aebbd5}.chat-actions{display:flex;gap:7px;flex-wrap:wrap}.chat-actions button{padding:9px 12px}
+#messageList{flex:1;min-height:0;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(ellipse at 50% 0%,#1c2a451c,transparent 65%)}
+.bubble{max-width:min(78%,620px);padding:11px 14px;border-radius:15px;background:#26344e;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 10px #0002}.bubble.mine{align-self:flex-start;background:#2a416f;border-bottom-left-radius:5px}.bubble.theirs{align-self:flex-end;background:#1d493d;border-bottom-right-radius:5px}.bubble time{display:block;margin-top:5px;color:#aab7d0;font-size:10px}.day-separator{text-align:center;color:#93a1bd;font-size:11px;margin:7px}
+.composer{padding:12px;border-top:1px solid #ffffff18;display:flex;align-items:flex-end;gap:9px;background:#111a2c}.composer textarea{flex:1;min-height:44px;max-height:130px;resize:vertical;border:1px solid #46536d;border-radius:13px;padding:12px;background:#0c1424;color:white;font:inherit;line-height:1.5}.empty{margin:auto;text-align:center;color:#9eacc8;padding:25px;line-height:2}.status{padding:6px 13px;color:#9eacc8;font-size:12px;min-height:25px}
+#callPanel{display:none;padding:12px 15px;background:#283b60;border-bottom:1px solid #ffffff22;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#callPanel.show{display:flex}#callPanel strong{font-size:14px}.call-buttons{display:flex;gap:7px}
+#incomingCall{display:none;position:fixed;inset:0;z-index:100100;background:#050914df;backdrop-filter:blur(10px);place-items:center;padding:20px}#incomingCall.show{display:grid}.call-card{width:min(390px,100%);padding:25px;border-radius:24px;background:#18243b;border:1px solid #ffffff25;text-align:center;box-shadow:0 25px 80px #0008}.call-card .avatar{width:72px;height:72px;margin:0 auto 13px;font-size:24px}.call-card h2{margin:8px}.call-card p{color:#afbdd7;line-height:1.8}.call-card .call-buttons{justify-content:center;margin-top:18px}.call-card button{min-width:110px}
+#backToContacts{display:none}
+@media(max-width:760px){main{width:100%;margin:0}.layout{height:calc(100dvh - 66px);min-height:0;display:block}.panel{height:100%;border-radius:0;border-left:0;border-right:0}.contacts{display:flex}.conversation{display:none}.layout.chat-open .contacts{display:none}.layout.chat-open .conversation{display:flex}.chat-head{padding:10px}.chat-actions button{padding:8px 9px;font-size:12px}#backToContacts{display:inline-block}.bubble{max-width:88%}.composer{padding:9px}.composer button{padding:11px 12px}header{min-height:60px}header strong{font-size:12px}}
+</style>
+</head>
+<body>
+<header><strong>💬 الشات والمكالمات الصوتية</strong><div style="display:flex;gap:7px"><a href="dashboard.html" id="homeLink" class="secondary">الرئيسية</a><button id="logout" class="danger">خروج</button></div></header>
+<main>
+<div class="layout" id="layout">
+<aside class="panel contacts">
+ <div class="panel-head"><h2>المحادثات</h2><div class="muted" id="contactHint">اختار شخص لبدء محادثة خاصة.</div><input id="contactSearch" type="search" placeholder="ابحث بالاسم..."></div>
+ <div id="contactList"><div class="empty">جاري تحميل جهات الاتصال...</div></div>
+</aside>
+<section class="panel conversation">
+ <div class="chat-head">
+  <button id="backToContacts" class="secondary">←</button>
+  <div class="avatar" id="activeAvatar">؟</div>
+  <div class="identity"><strong id="activeName">اختار محادثة</strong><small id="activeRole">الرسائل والمكالمات الصوتية</small></div>
+  <div class="chat-actions"><button id="enablePush" class="secondary">🔔 تفعيل الإشعارات</button><button id="voiceCall" class="success" disabled>📞 اتصال صوتي</button></div>
+ </div>
+ <div id="callPanel"><strong id="callStatus">المكالمة جارية...</strong><div class="call-buttons"><button id="muteCall" class="secondary">🎙️ كتم</button><button id="endCall" class="danger">إنهاء المكالمة</button></div></div>
+ <div id="messageList"><div class="empty">اختار خادم من القائمة لبدء إرسال رسالة.</div></div>
+ <div class="status" id="chatStatus">الرسائل خاصة بينك وبين الشخص الذي تختاره.</div>
+ <div class="composer"><textarea id="messageInput" placeholder="اكتب رسالة..." maxlength="10000" disabled></textarea><button id="sendMessage" disabled>إرسال</button></div>
+</section>
+</div>
+</main>
+<div id="incomingCall"><div class="call-card"><div class="avatar" id="incomingAvatar">؟</div><h2>مكالمة صوتية واردة</h2><p id="incomingName">شخص يتصل بك الآن</p><div class="call-buttons"><button id="acceptCall" class="success">قبول المكالمة</button><button id="declineCall" class="danger">رفض</button></div></div></div>
+<audio id="remoteAudio" autoplay playsinline></audio>
+<script type="module">
+import { supabase, logUserEvent } from "./supabase.js";
+const $=id=>document.getElementById(id);
+const VAPID_PUBLIC_KEY="BFaU-p-vTQy56yXvp_VbvXu7zO2s1vgzWwyuAyIodlP7Imthc7hLKPQTbwqcsH_x-0MS1zHHqdqnIcJH0KWkWcU";
+let user,profile,contacts=[],active=null,messages=[],messageChannel,signalChannel,pc=null,localStream=null,activeCallId=null,callPeer=null,pendingOffer=null,queuedIce=[],muted=false;
+const roleName=r=>r==="servant"?"خادم":r==="admin"?"إدارة":"مخدوم";
+const escName=s=>String(s||"").trim();
+const fmt=d=>new Date(d).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+function status(s){$("chatStatus").textContent=s||""}
+function b64ToBytes(s){const pad="=".repeat((4-s.length%4)%4);const raw=atob((s+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+async function ensurePush(){
+ if(!("Notification"in window)||!("serviceWorker"in navigator)||!("PushManager"in window))throw new Error("المتصفح لا يدعم إشعارات الويب. جرّب Chrome أو ثبّت الموقع كتطبيق.");
+ const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("لازم تسمح بالإشعارات من إعدادات المتصفح.");
+ const registration=await navigator.serviceWorker.ready;let sub=await registration.pushManager.getSubscription();
+ if(!sub)sub=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(VAPID_PUBLIC_KEY)});
+ const j=sub.toJSON();if(!j.keys?.p256dh||!j.keys?.auth)throw new Error("تعذر تجهيز مفاتيح الإشعارات.");
+ const {error}=await supabase.from("push_subscriptions").upsert({user_id:user.id,endpoint:sub.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_agent:(navigator.userAgent||"").slice(0,500),updated_at:new Date().toISOString()},{onConflict:"user_id,endpoint"});
+ if(error)throw error;
+ $("enablePush").textContent="✓ الإشعارات مفعّلة";status("تم ربط هذا الجهاز بإشعارات الرسائل والمكالمات.");
+}
+function renderContacts(){
+ const q=$("contactSearch").value.trim().toLowerCase();$("contactList").replaceChildren();
+ const list=contacts.filter(c=>c.full_name.toLowerCase().includes(q));
+ if(!list.length){$("contactList").append(Object.assign(document.createElement("div"),{className:"empty",textContent:"لا توجد جهات اتصال مطابقة."}));return}
+ list.forEach(c=>{const b=document.createElement("button");b.className="contact"+(active?.id===c.id?" active":"");const av=document.createElement("span");av.className="avatar";av.textContent=(c.full_name||"?").trim().charAt(0)||"?";const copy=document.createElement("span");copy.className="contact-copy";const name=document.createElement("strong");name.textContent=c.full_name;const meta=document.createElement("small");meta.textContent=roleName(c.role);copy.append(name,meta);b.append(av,copy);b.onclick=()=>openContact(c);$("contactList").append(b)});
+}
+function renderMessages(){
+ const box=$("messageList");box.replaceChildren();
+ if(!messages.length){const e=document.createElement("div");e.className="empty";e.textContent="دي بداية المحادثة. ابعت أول رسالة 👋";box.append(e);return}
+ messages.forEach(m=>{const b=document.createElement("div");b.className="bubble "+(m.sender_id===user.id?"mine":"theirs");b.append(document.createTextNode(m.body));const time=document.createElement("time");time.textContent=fmt(m.created_at)+(m.sender_id===user.id?(m.read_at?" ✓✓":" ✓"):"");b.append(time);box.append(b)});
+ box.scrollTop=box.scrollHeight;
+}
+async function loadMessages(){
+ if(!active)return;
+ const {data,error}=await supabase.from("chat_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+user.id+",recipient_id.eq."+active.id+"),and(sender_id.eq."+active.id+",recipient_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(500);
+ if(error){status("تعذر تحميل الرسائل: "+error.message);return}
+ messages=data||[];renderMessages();
+ await supabase.from("chat_messages").update({read_at:new Date().toISOString()}).eq("sender_id",active.id).eq("recipient_id",user.id).is("read_at",null);
+}
+async function openContact(c){
+ active=c;$("activeName").textContent=c.full_name;$("activeRole").textContent=roleName(c.role);$("activeAvatar").textContent=(c.full_name||"?").trim().charAt(0)||"?";$("voiceCall").disabled=false;$("messageInput").disabled=false;$("sendMessage").disabled=false;$("layout").classList.add("chat-open");renderContacts();status("محادثة خاصة مع "+c.full_name);
+ await loadMessages();
+}
+async function sendMessage(){
+ const body=$("messageInput").value.trim();if(!body||!active)return;
+ $("sendMessage").disabled=true;
+ const {data,error}=await supabase.from("chat_messages").insert({sender_id:user.id,recipient_id:active.id,body}).select("id").single();
+ $("sendMessage").disabled=false;
+ if(error){status("تعذر إرسال الرسالة: "+error.message);return}
+ $("messageInput").value="";await loadMessages();
+ const push=await supabase.functions.invoke("chat-push",{body:{message_id:data.id}});
+ if(push.error)console.warn("Message push notification:",push.error);
+ status("تم إرسال الرسالة.");
+}
+function subscribeRealtime(){
+ messageChannel=supabase.channel("direct-chat-"+user.id)
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},payload=>{
+  const m=payload.new;if(!active||!((m.sender_id===active.id&&m.recipient_id===user.id)||(m.sender_id===user.id&&m.recipient_id===active.id)))return;
+  loadMessages();
+  if(m.recipient_id===user.id&&document.visibilityState!=="visible"&&"Notification"in window&&Notification.permission==="granted"){
+   navigator.serviceWorker.ready.then(r=>r.showNotification("رسالة جديدة",{body:"وصلتك رسالة جديدة في الشات",icon:"./Untitled-1.png",data:{url:"./chat.html?with="+m.sender_id}})).catch(()=>{});
+  }
+ }).subscribe();
+ signalChannel=supabase.channel("call-signals-"+user.id)
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals"},payload=>handleSignal(payload.new))
+ .subscribe();
+}
+async function sendSignal(type,payload={},callId=activeCallId,recipient=callPeer){
+ if(!recipient||!callId)return null;
+ const {data,error}=await supabase.from("call_signals").insert({call_id:callId,sender_id:user.id,recipient_id:recipient,signal_type:type,payload}).select("id").single();
+ if(error){status("تعذر إرسال إشارة المكالمة: "+error.message);return null}
+ return data;
+}
+async function createPeer(peerId,callId){
+ closePeer(false);activeCallId=callId;callPeer=peerId;queuedIce=[];
+ pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
+ pc.onicecandidate=e=>{if(e.candidate)sendSignal("ice",e.candidate.toJSON(),callId,peerId)};
+ pc.ontrack=e=>{$("remoteAudio").srcObject=e.streams[0];$("remoteAudio").play().catch(()=>{})};
+ pc.onconnectionstatechange=()=>{if(pc&&["connected","connecting"].includes(pc.connectionState)){$("callStatus").textContent=pc.connectionState==="connected"?"المكالمة متصلة":"جاري توصيل المكالمة..."}else if(pc&&["failed","disconnected"].includes(pc.connectionState)){$("callStatus").textContent="الاتصال ضعيف أو انقطع."}};
+ localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+ localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+ $("callPanel").classList.add("show");$("callStatus").textContent="جاري الاتصال...";
+}
+async function startCall(){
+ if(!active)return;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("المتصفح لا يدعم المكالمات الصوتية. افتح الموقع عبر HTTPS.");
+  const callId=crypto.randomUUID();await createPeer(active.id,callId);
+  const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+  const signal=await sendSignal("offer",offer,callId,active.id);if(!signal)throw new Error("تعذر بدء المكالمة.");
+  const pushed=await supabase.functions.invoke("chat-push",{body:{signal_id:signal.id}});if(pushed.error)console.warn(pushed.error);
+ }catch(e){status(e.message||"تعذر بدء المكالمة.");closePeer(true)}
+}
+async function acceptIncoming(){
+ if(!pendingOffer)return;
+ const offer=pendingOffer;pendingOffer=null;$("incomingCall").classList.remove("show");
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("المتصفح لا يدعم المكالمات الصوتية.");
+  await createPeer(offer.sender_id,offer.call_id);
+  await pc.setRemoteDescription(new RTCSessionDescription(offer.payload));
+  for(const candidate of queuedIce.splice(0))try{await pc.addIceCandidate(new RTCIceCandidate(candidate))}catch(_){}
+  const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendSignal("answer",answer,offer.call_id,offer.sender_id);
+  $("callStatus").textContent="جاري توصيل المكالمة...";
+ }catch(e){status(e.message||"تعذر قبول المكالمة.");closePeer(true)}
+}
+async function handleSignal(s){
+ if(!s||s.recipient_id!==user.id)return;
+ if(s.signal_type==="offer"){
+  if(active?.id!==s.sender_id){const contact=contacts.find(c=>c.id===s.sender_id);if(contact)await openContact(contact)}
+  if(pc){await sendSignal("decline",{reason:"busy"},s.call_id,s.sender_id);return}
+  pendingOffer=s;$("incomingName").textContent=(contacts.find(c=>c.id===s.sender_id)?.full_name||"شخص من الخدمة")+" بيتصل بيك الآن";$("incomingAvatar").textContent=($("incomingName").textContent||"?").charAt(0);$("incomingCall").classList.add("show");return;
+ }
+ if(!pc||s.call_id!==activeCallId||s.sender_id!==callPeer)return;
+ try{
+  if(s.signal_type==="answer"){
+   await pc.setRemoteDescription(new RTCSessionDescription(s.payload));
+   for(const candidate of queuedIce.splice(0))try{await pc.addIceCandidate(new RTCIceCandidate(candidate))}catch(_){}
+   $("callStatus").textContent="تم قبول المكالمة، جاري التوصيل...";
+  }else if(s.signal_type==="ice"){
+   if(pc.remoteDescription)await pc.addIceCandidate(new RTCIceCandidate(s.payload));else queuedIce.push(s.payload);
+  }else if(s.signal_type==="hangup"||s.signal_type==="decline"){
+   status(s.signal_type==="decline"?"الشخص الآخر رفض المكالمة.":"انتهت المكالمة.");closePeer(false);
+  }
+ }catch(e){console.warn("Call signal error",e)}
+}
+async function closePeer(notify=true){
+ const oldPeer=callPeer,oldCall=activeCallId;
+ if(notify&&oldPeer&&oldCall)await sendSignal("hangup",{},oldCall,oldPeer);
+ if(pc){pc.onicecandidate=null;pc.close();pc=null}
+ if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
+ $("remoteAudio").srcObject=null;$("callPanel").classList.remove("show");activeCallId=null;callPeer=null;queuedIce=[];muted=false;$("muteCall").textContent="🎙️ كتم";
+}
+$("sendMessage").onclick=sendMessage;
+$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+$("contactSearch").addEventListener("input",renderContacts);
+$("voiceCall").onclick=startCall;
+$("endCall").onclick=()=>closePeer(true);
+$("muteCall").onclick=()=>{if(!localStream)return;muted=!muted;localStream.getAudioTracks().forEach(t=>t.enabled=!muted);$("muteCall").textContent=muted?"🔇 إلغاء الكتم":"🎙️ كتم"};
+$("acceptCall").onclick=acceptIncoming;
+$("declineCall").onclick=async()=>{if(pendingOffer)await sendSignal("decline",{},pendingOffer.call_id,pendingOffer.sender_id);pendingOffer=null;$("incomingCall").classList.remove("show")};
+$("enablePush").onclick=async()=>{const b=$("enablePush");b.disabled=true;try{await ensurePush()}catch(e){status(e.message||"تعذر تفعيل الإشعارات.");b.textContent="🔔 إعادة تفعيل الإشعارات"}finally{b.disabled=false}};
+$("backToContacts").onclick=()=>$("layout").classList.remove("chat-open");
+$("logout").onclick=async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut();location.replace("./index.html?logged_out=1")};
+async function init(){
+ const {data:{user:u},error}=await supabase.auth.getUser();if(error||!u){location.replace("./account.html");return}user=u;
+ const {data:p,error:pe}=await supabase.from("profiles").select("id,role,approval_status").eq("id",u.id).maybeSingle();
+ if(pe||!p||p.approval_status!=="approved"||!["member","servant","admin"].includes(p.role)){location.replace("./account.html");return}profile=p;
+ $("homeLink").href=p.role==="member"?"./dashboard.html":p.role==="admin"?"./admin.html":"./servant.html";
+ const {data:people,error:ce}=await supabase.rpc("get_chat_contacts");if(ce){$("contactList").textContent="تعذر تحميل جهات الاتصال: "+ce.message;return}
+ contacts=(people||[]).map(c=>({...c,full_name:escName(c.full_name)}));renderContacts();
+ subscribeRealtime();
+ if(Notification.permission==="granted"&&await navigator.serviceWorker?.ready){const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription();if(sub)$("enablePush").textContent="✓ الإشعارات مفعّلة"}
+ const target=new URLSearchParams(location.search).get("with");if(target){const c=contacts.find(x=>x.id===target);if(c)await openContact(c)}
+}
+await init();
+</script>
+<script src="./install.js"></script><script src="./theme.js?v=48"></script><script type="module" src="./activity-tracker.js?v=3"></script>
+</body></html>
