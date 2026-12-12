@@ -240,7 +240,7 @@ function renderQuestions(){
   q.messages.forEach(m=>{const mine=m.sender_role===profile.role,b=el("div","bubble "+(mine?"mine":"theirs")),label=m.sender_role==="member"?(profile.role==="member"?"أنت":m.is_anonymous?"مخدوم مجهول الهوية":q.member_display_name||"المخدوم"):m.sender_role==="admin"?"الإدارة":"الخادم";b.append(el("small","",label),document.createTextNode(m.body),el("time","",fmt(m.created_at)));body.append(b)});
   card.append(body);const reply=el("div","question-reply"),area=document.createElement("textarea");area.maxLength=10000;area.placeholder=profile.role==="member"?"اكتب رسالة متابعة للخادم...":"اكتب ردك على المخدوم...";
   const send=el("button","",profile.role==="member"?"إرسال رسالة":"إرسال الرد"),note=el("p","status","");
-  send.onclick=async()=>{const text=area.value.trim();if(!text){note.textContent="اكتب الرسالة أولًا.";return}send.disabled=true;note.textContent="جاري الإرسال...";const r=await supabase.from("servant_question_messages").insert({question_id:q.id,body:text});if(r.error){note.textContent="تعذر الإرسال: "+r.error.message;send.disabled=false;return}await loadQuestions()};
+  send.onclick=async()=>{const text=area.value.trim();if(!text){note.textContent="اكتب الرسالة أولًا.";return}send.disabled=true;note.textContent="جاري الإرسال...";const r=await supabase.from("servant_question_messages").insert({question_id:q.id,body:text}).select("id").single();if(r.error){note.textContent="تعذر الإرسال: "+r.error.message;send.disabled=false;return}const push=await supabase.functions.invoke("chat-push",{body:{question_message_id:r.data.id}});if(push.error)console.warn(push.error);await loadQuestions()};
   reply.append(area,send,note);card.append(reply);box.append(card);
  });
 }
