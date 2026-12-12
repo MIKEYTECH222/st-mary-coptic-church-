@@ -204,10 +204,41 @@ async function loadUnreadNotifications(userId){
  badge.textContent=count>99?"99+":String(count||0);
  badge.style.display=count>0?"inline-block":"none";
 }
+let alertAudio=null;
+function prepareAlertAudio(){
+ try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!alertAudio)alertAudio=new Ctx();if(alertAudio.state==="suspended")void alertAudio.resume();}catch(e){}
+}
+function playNotificationTone(){
+ try{
+  prepareAlertAudio();if(!alertAudio||alertAudio.state!=="running")return;
+  const now=alertAudio.currentTime;
+  [0,0.24,0.48].forEach((offset,index)=>{
+   const osc=alertAudio.createOscillator(),gain=alertAudio.createGain();
+   osc.type="sine";osc.frequency.value=index===1?1046:880;
+   gain.gain.setValueAtTime(0.0001,now+offset);
+   gain.gain.exponentialRampToValueAtTime(0.18,now+offset+0.025);
+   gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.18);
+   osc.connect(gain);gain.connect(alertAudio.destination);osc.start(now+offset);osc.stop(now+offset+0.2);
+  });
+ }catch(e){}
+}
+document.addEventListener("pointerdown",prepareAlertAudio,{once:true});
+document.addEventListener("keydown",prepareAlertAudio,{once:true});
 function watchUnreadNotifications(userId){
  if(notificationChannel)supabase.removeChannel(notificationChannel);
  notificationChannel=supabase.channel("servant-dashboard-notifications-"+userId)
-  .on("postgres_changes",{event:"*",schema:"public",table:"servant_notifications",filter:"servant_id=eq."+userId},()=>loadUnreadNotifications(userId))
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"servant_notifications",filter:"servant_id=eq."+userId},payload=>{
+   void loadUnreadNotifications(userId);
+   playNotificationTone();
+   const n=payload.new||{};
+   if("Notification" in window && Notification.permission==="granted"){
+    const title="تنبيه جديد من خدمة الشباب";
+    const options={body:n.message||"لديك إشعار جديد.",icon:"./Untitled-1.png",tag:"servant-alert-"+n.id};
+    if("serviceWorker" in navigator)navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,options)).catch(()=>new Notification(title,options));
+    else new Notification(title,options);
+   }
+  })
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"servant_notifications",filter:"servant_id=eq."+userId},()=>loadUnreadNotifications(userId))
   .subscribe();
 }
 
