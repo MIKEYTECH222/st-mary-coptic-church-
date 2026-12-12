@@ -1116,7 +1116,7 @@
           return;
         }
 
-        const { error } = await supabase
+        const { data: createdQuestion, error } = await supabase
           .from("servant_questions")
           .insert({
             member_id: currentUser.id,
@@ -1125,10 +1125,14 @@
             question: fullQuestion,
             answer: null,
             is_anonymous: $("anonymousQuestion").checked
-          });
+          }).select("id").single();
 
         if (error) {
           throw error;
+        }
+        if (createdQuestion?.id) {
+          const pushResult = await supabase.functions.invoke("chat-push", { body: { question_id: createdQuestion.id } });
+          if (pushResult.error) console.warn("Bible question push notification:", pushResult.error);
         }
 
         $("question").value = "";
