@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v95";
+const CACHE_NAME = "shababna-app-v96";
 
 const APP_FILES = [
   "./",
@@ -9,7 +9,6 @@ const APP_FILES = [
   "./servant.html",
   "./dashboard.html",
   "./profile.html",
-  "./activity-log.html",
   "./admin-members.html",
   "./servant-members.html",
   "./members.html",
@@ -31,6 +30,7 @@ const APP_FILES = [
   "./events.html",
   "./trip.html",
   "./bible.html",
+  "./agpeya-offline.json",
   "./agpeya.html",
   "./spiritual-journal.html",
   "./suggestions.html",
@@ -162,18 +162,24 @@ const BIBLE_FILES = [
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async cache => {
-      await Promise.all(
-        APP_FILES.map(file =>
-          cache.add(file).catch(error =>
-            console.warn("Cache skipped:", file, error)
-          )
-        )
-      );
-      await self.skipWaiting();
-    })
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    // جهّز كل صفحات التطبيق وملفات الأسفار تلقائيًا، على دفعات لتجنب ضغط الشبكة.
+    const files = [...new Set([...APP_FILES, ...BIBLE_FILES])];
+    const batchSize = 6;
+    for (let i = 0; i < files.length; i += batchSize) {
+      await Promise.all(files.slice(i, i + batchSize).map(async file => {
+        try {
+          const response = await fetch(file, { cache: "no-store" });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          await cache.put(file, response);
+        } catch (error) {
+          console.warn("Cache skipped:", file, error);
+        }
+      }));
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
@@ -186,6 +192,7 @@ self.addEventListener("activate", event => {
     for (const oldCacheName of oldCaches) {
       const oldCache = await caches.open(oldCacheName);
       for (const request of await oldCache.keys()) {
+        if (new URL(request.url).pathname.endsWith("/activity-log.html")) continue;
         if (await currentCache.match(request)) continue;
         const response = await oldCache.match(request);
         if (response) await currentCache.put(request, response);
