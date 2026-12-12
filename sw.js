@@ -283,7 +283,7 @@ self.addEventListener("push", event => {
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || "./notifications.html", self.location.origin).href;
+  const target = new URL(event.notification.data?.url || "./notifications.html", self.location.href).href;
   event.waitUntil((async () => {
     const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const client of clientsList) {
