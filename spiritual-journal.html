@@ -94,18 +94,43 @@ async function saveDaily(){
  let payload={user_id:user.id,journal_date:todayKey,agpeya_prayers:[...document.querySelectorAll("#prayers input:checked")].map(c=>c.value),communion:$("communionDay").checked,tasbeha:$("tasbeha").checked,fasting:$("fasting").checked,fasting_type:$("fastType").value||null,spontaneous_prayer:$("spontaneousPrayer").checked,spontaneous_text:$("spontaneousText").value,reflection:$("reflection").value,notes:$("notes").value,updated_at:new Date().toISOString()};
  let q=getQueue();q.daily[todayKey]=payload;
  if(payload.communion){q.profile={user_id:user.id,last_communion:todayKey,last_confession:profile.last_confession||null,reminders_enabled:profile.reminders_enabled!==false,updated_at:new Date().toISOString()};}
- if(!supabase || !navigator.onLine){saveQueue(q);daily[todayKey]=payload;cacheMonth(todayKey.slice(0,7),Object.values(daily));$("saveStatus").textContent="اتحفظت على الجهاز، وهتتزامن تلقائيًا أول ما الإنترنت يرجع ✓";drawCalendar();renderStats();return;}
+ // احفظ محليًا قبل أي اتصال بالشبكة حتى لا تضيع النوتة لو انقطع الاتصال أثناء الحفظ.
+ saveQueue(q);daily[todayKey]=payload;cacheMonth(todayKey.slice(0,7),Object.values(daily));drawCalendar();renderStats();
+ if(!supabase || !navigator.onLine){$("saveStatus").textContent="اتحفظت على الجهاز، وهتتزامن تلقائيًا أول ما الإنترنت يرجع ✓";return;}
  $("saveStatus").textContent="جارٍ الحفظ...";
- const {error}=await supabase.from("spiritual_journal_daily").upsert(payload,{onConflict:"user_id,journal_date"});
- if(error){saveQueue(q);daily[todayKey]=payload;cacheMonth(todayKey.slice(0,7),Object.values(daily));$("saveStatus").textContent="الاتصال غير مستقر؛ اتحفظت على الجهاز وهتتزامن تلقائيًا. ("+error.message+")";drawCalendar();renderStats();return;}
- delete q.daily[todayKey];
- if(q.profile && supabase && navigator.onLine){const {error:pe}=await supabase.from("spiritual_journal_profile").upsert(q.profile,{onConflict:"user_id"});if(!pe){profile={...profile,...q.profile};$("lastCommunion").value=todayKey;q.profile=null;}}
- saveQueue(q);$("saveStatus").textContent="اتحفظت نوتة النهارده ❤️";await loadMonth();
+ try{
+  const {error}=await supabase.from("spiritual_journal_daily").upsert(payload,{onConflict:"user_id,journal_date"});
+  if(error)throw error;
+  delete q.daily[todayKey];
+  if(q.profile){
+   const {error:pe}=await supabase.from("spiritual_journal_profile").upsert(q.profile,{onConflict:"user_id"});
+   if(!pe){profile={...profile,...q.profile};$("lastCommunion").value=todayKey;q.profile=null;}
+  }
+  saveQueue(q);$("saveStatus").textContent="اتحفظت نوتة النهارده ❤️";await loadMonth();
+ }catch(error){
+  saveQueue(q);
+  $("saveStatus").textContent="اتحفظت على الجهاز، والمزامنة هتتم لما الاتصال يرجع. "+(error?.message||"");
+ }
 }
-async function saveSpiritProfile(){let p={user_id:user.id,last_communion:$("lastCommunion").value||null,last_confession:$("lastConfession").value||null,reminders_enabled:$("remindersEnabled").checked,updated_at:new Date().toISOString()};$("profileStatus").textContent="جارٍ الحفظ...";if(!supabase || !navigator.onLine){let q=getQueue();q.profile=p;saveQueue(q);profile=p;writeLocal(cacheKey("profile"),p);$("profileStatus").textContent="اتحفظت على الجهاز وهتتزامن عند رجوع الإنترنت ✓";return}let {error}=await supabase.from("spiritual_journal_profile").upsert(p,{onConflict:"user_id"});if(error){let q=getQueue();q.profile=p;saveQueue(q);profile=p;writeLocal(cacheKey("profile"),p);$("profileStatus").textContent="تعذر الاتصال؛ اتحفظت محليًا وهتتزامن تلقائيًا."}else{profile=p;writeLocal(cacheKey("profile"),p);$("profileStatus").textContent="تم حفظ التواريخ"}if(!error)await reminders()}
+async function saveSpiritProfile(){
+ let p={user_id:user.id,last_communion:$("lastCommunion").value||null,last_confession:$("lastConfession").value||null,reminders_enabled:$("remindersEnabled").checked,updated_at:new Date().toISOString()};
+ let q=getQueue();q.profile=p;saveQueue(q);profile=p;writeLocal(cacheKey("profile"),p);
+ $("profileStatus").textContent="اتحفظت على الجهاز ✓";
+ if(!supabase || !navigator.onLine){$("profileStatus").textContent="اتحفظت على الجهاز وهتتزامن عند رجوع الإنترنت ✓";return;}
+ try{
+  const {error}=await supabase.from("spiritual_journal_profile").upsert(p,{onConflict:"user_id"});
+  if(error)throw error;
+  q.profile=null;saveQueue(q);profile=p;
+  $("profileStatus").textContent="تم حفظ التواريخ";
+  try{await reminders();}catch(error){console.warn(error);}
+ }catch(error){
+  saveQueue(q);
+  $("profileStatus").textContent="اتحفظت محليًا؛ المزامنة هتتم عند رجوع الاتصال.";
+ }
+}
 function daysSince(s){if(!s)return null;let a=new Date(s+"T12:00:00"),b=new Date();b.setHours(12,0,0,0);return Math.floor((b-a)/86400000)}
 async function reminders(){if(!supabase || !navigator.onLine || !profile.reminders_enabled)return;let alerts=[],dc=daysSince(profile.last_communion),df=daysSince(profile.last_confession);if(dc!==null&&dc>7)alerts.push({type:"communion",key:"communion-"+profile.last_communion,message:"بقالك أكتر من أسبوع من آخر تناول. افتكر تراجع استعدادك وتنسق مع أب اعترافك ❤️"});if(df!==null&&df>30)alerts.push({type:"confession",key:"confession-"+profile.last_confession,message:"مرّ أكتر من شهر من آخر اعتراف. لو مناسب ليك، رتّب وقت مع أب اعترافك ❤️"});for(let a of alerts)await supabase.from("spiritual_journal_reminders").upsert({user_id:user.id,reminder_type:a.type,reminder_key:a.key,message:a.message},{onConflict:"user_id,reminder_key",ignoreDuplicates:true});let {data}=await supabase.from("spiritual_journal_reminders").select("id,message,created_at").eq("user_id",user.id).is("read_at",null).order("created_at",{ascending:false});$("alerts").replaceChildren();(data||[]).forEach(n=>{let box=document.createElement("div");box.className="notice";let p=document.createElement("p");p.textContent=n.message;let b=document.createElement("button");b.className="secondary";b.textContent="تم الاطلاع";b.onclick=async()=>{await supabase.from("spiritual_journal_reminders").update({read_at:new Date().toISOString()}).eq("id",n.id);reminders()};box.append(p,b);$("alerts").append(box)})}
-async function loadFasts(){let data=null,error=null;if(supabase && navigator.onLine){({data,error}=await supabase.from("spiritual_journal_fast_options").select("id,name,active").order("name"));if(!error)writeLocal(cacheKey("fasts"),data||[])}else data=readLocal(cacheKey("fasts"),[]);if(error){data=readLocal(cacheKey("fasts"),[]);$("fastStatus").textContent="تعذر الاتصال؛ نعرض القائمة المحفوظة."}fastOptions=data||[];let select=$("fastType"),value=select.value;select.innerHTML='<option value="">اختار الصيام (اختياري)</option>';fastOptions.filter(f=>f.active).forEach(f=>{let o=document.createElement("option");o.value=f.name;o.textContent=f.name;select.append(o)});select.value=value;$("fastOptions").replaceChildren();fastOptions.forEach(f=>{let pill=document.createElement("div");pill.className="fast-pill";let txt=document.createElement("span");txt.textContent=f.name;let b=document.createElement("button");b.className=f.active?"secondary":"danger";b.textContent=f.active?"إيقاف":"تفعيل";b.disabled=!supabase||!navigator.onLine;b.onclick=async()=>{let {error}=await supabase.from("spiritual_journal_fast_options").update({active:!f.active}).eq("id",f.id);if(error)$("fastStatus").textContent=error.message;else loadFasts()};pill.append(txt,b);$("fastOptions").append(pill)})}
+async function loadFasts(){let data=null,error=null;if(supabase && navigator.onLine){try{({data,error}=await supabase.from("spiritual_journal_fast_options").select("id,name,active").order("name"));if(!error)writeLocal(cacheKey("fasts"),data||[])}catch(e){error=e}}if(!supabase || !navigator.onLine || error){data=readLocal(cacheKey("fasts"),[]);if(error)$("fastStatus").textContent="تعذر الاتصال؛ نعرض القائمة المحفوظة."}fastOptions=data||[];let select=$("fastType"),value=select.value;select.innerHTML='<option value="">اختار الصيام (اختياري)</option>';fastOptions.filter(f=>f.active).forEach(f=>{let o=document.createElement("option");o.value=f.name;o.textContent=f.name;select.append(o)});select.value=value;$("fastOptions").replaceChildren();fastOptions.forEach(f=>{let pill=document.createElement("div");pill.className="fast-pill";let txt=document.createElement("span");txt.textContent=f.name;let b=document.createElement("button");b.className=f.active?"secondary":"danger";b.textContent=f.active?"إيقاف":"تفعيل";b.disabled=!supabase||!navigator.onLine;b.onclick=async()=>{let {error}=await supabase.from("spiritual_journal_fast_options").update({active:!f.active}).eq("id",f.id);if(error)$("fastStatus").textContent=error.message;else loadFasts()};pill.append(txt,b);$("fastOptions").append(pill)})}
 async function addFast(){if(!supabase || !navigator.onLine){$("fastStatus").textContent="إضافة أنواع الصيام تحتاج اتصالًا بالإنترنت.";return;}let name=$("newFastName").value.trim();if(!name)return;$("fastStatus").textContent="جارٍ الإضافة...";let {error}=await supabase.from("spiritual_journal_fast_options").insert({name,created_by:user.id,active:true});$("fastStatus").textContent=error?("تعذر الإضافة: "+error.message):"تمت إضافة نوع الصيام";if(!error){$("newFastName").value="";loadFasts()}}
 function getCachedAuthUser(){
  try{
@@ -155,7 +180,7 @@ async function init(){
  await loadFasts();
  if(supabase && navigator.onLine)await preloadJournalHistory();
  await loadMonth();
- if(supabase && navigator.onLine)await reminders();
+ if(supabase && navigator.onLine){try{await reminders();}catch(error){console.warn(error);}}
 }
 let syncingPending=false;
 async function syncPending(){
