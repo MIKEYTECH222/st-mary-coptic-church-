@@ -81,7 +81,7 @@ function render(){
   const controls=node("div","controls");
   const role=node("select");role.setAttribute("aria-label","الدور");
   role.add(new Option("مخدوم","member"));role.add(new Option("خادم","servant"));
-  if(p.role==="admin"||isSuperAdmin)role.add(new Option("أدمن","admin"));
+  // الأدمن المعتمد يستطيع ترقية أي عضو أو خادم إلى أدمن؛ تعديل الأدمن الحالي يظل للسوبر أدمن فقط.\n  role.add(new Option("أدمن","admin"));
   role.value=p.role||"member";
   const protectedSelf=p.id==="d21bc153-bb7f-4683-85a6-ee623b304be4";
   if(protectedSelf||(p.role==="admin"&&!isSuperAdmin))role.disabled=true;
