@@ -19,7 +19,7 @@
 </div>
 <div class="field"><label class="check-card"><input id="fasting" type="checkbox"> صمت النهارده</label><label>نوع الصيام</label><select id="fastType"><option value="">اختار الصيام (اختياري)</option></select></div>
 <div class="field"><label>🙏 صلاة ارتجالية — صليت من قلبك بكلامك الخاص؟</label><label class="check-card"><input id="spontaneousPrayer" type="checkbox"> صليت صلاة ارتجالية النهارده</label><textarea id="spontaneousText" placeholder="لو حابب اكتب كلمات صلاتك أو طلبة خاصة..."></textarea></div>
-<div class="field"><label>تأمل أو آية اليوم</label><textarea id="reflection" placeholder="آية، فكرة، أو حاجة أثرت فيك..."></textarea></div><div class="field"><label>ملاحظاتك</label><textarea id="notes" placeholder="أي ملاحظة خاصة بيك..."></textarea></div><div class="row"><button id="save">حفظ نوتة اليوم</button><span class="status" id="saveStatus"></span></div></section>
+<div class="field"><label>تأمل أو آية اليوم</label><textarea id="reflection" placeholder="آية، فكرة، أو حاجة أثرت فيك..."></textarea></div><div class="field"><label>ملاحظاتك</label><textarea id="notes" placeholder="أي ملاحظة خاصة بيك..."></textarea></div><div class="row"><button id="save">حفظ نوتة اليوم</button><span class="status" id="saveStatus"></span></div><p class="muted">النقاط بتتضاف تلقائيًا عند حفظ النوتة، وكل نشاط بيتحسب مرة واحدة فقط في اليوم. لو حفظت تعديل، النظام بيحسب الفرق من غير تكرار.</p></section>
 <section class="panel"><h2>📈 ملخص انتظام الشهر</h2><div class="metrics" id="metrics"></div><div id="bars"></div></section>
 <section class="panel"><h2>✝️ متابعة التناول والاعتراف</h2><p class="muted">التواريخ دي خاصة بيك. لو محتاج إرشاد بخصوص الأسرار، ارجع لأب اعترافك.</p><div class="grid"><div class="field"><label>آخر تناول</label><input id="lastCommunion" type="date"></div><div class="field"><label>آخر اعتراف</label><input id="lastConfession" type="date"></div></div><label class="check-card"><input type="checkbox" id="remindersEnabled"> تفعيل التذكيرات الشخصية</label><div class="row" style="margin-top:12px"><button id="saveProfile">حفظ التواريخ</button><span class="status" id="profileStatus"></span></div></section>
 <section id="adminFasts" class="panel hide"><h2>⚙️ إدارة أنواع الصيام (الأدمن)</h2><p class="muted">الأدمن فقط يقدر يضيف أو يوقف أنواع الصيام اللي تظهر للكل.</p><div class="row"><input id="newFastName" placeholder="مثال: صوم الميلاد" style="flex:1;min-width:190px"><button id="addFast">إضافة صيام</button></div><div id="fastOptions" class="fast-list" style="margin-top:13px"></div><span class="status" id="fastStatus"></span></section>
@@ -96,7 +96,33 @@ async function preloadJournalHistory(){
  }catch(error){console.warn("Could not preload journal history:",error);}
 }
 function drawCalendar(){let c=$("calendar");c.replaceChildren();$("monthTitle").textContent=selected.toLocaleDateString("ar-EG",{month:"long",year:"numeric"});["ح","ن","ث","ر","خ","ج","س"].forEach(w=>{let x=document.createElement("div");x.className="muted";x.style.textAlign="center";x.textContent=w;c.append(x)});let offset=new Date(selected.getFullYear(),selected.getMonth(),1).getDay();for(let i=0;i<offset;i++)c.append(document.createElement("div"));let days=new Date(selected.getFullYear(),selected.getMonth()+1,0).getDate();for(let n=1;n<=days;n++){let d=new Date(selected.getFullYear(),selected.getMonth(),n),k=dateKey(d),entry=daily[k],btn=document.createElement("div");btn.className="day"+(k===todayKey?" today":"");if(entry){let filled=(entry.agpeya_prayers||[]).length||entry.communion||entry.tasbeha||entry.alhan||entry.confession||entry.morning_prayer||entry.evening_prayer||entry.bible_reading||entry.fasting||entry.spontaneous_prayer||entry.reflection||entry.notes;btn.classList.add(filled?"complete":"partial")}btn.textContent=n;btn.onclick=()=>{selected=d;rememberSelectedDate();loadForm();drawCalendar()};c.append(btn)}}
-function renderStats(){let rows=Object.values(daily),days=new Date(selected.getFullYear(),selected.getMonth()+1,0).getDate(),a={prayers:rows.filter(r=>(r.agpeya_prayers||[]).length).length,tasbeha:rows.filter(r=>r.tasbeha).length,fast:rows.filter(r=>r.fasting).length,communion:rows.filter(r=>r.communion).length,spont:rows.filter(r=>r.spontaneous_prayer).length,entries:rows.length};$("metrics").replaceChildren();[["نوتات مسجلة",a.entries],["أيام الأجبية",a.prayers],["التسبحة",a.tasbeha],["الصيام",a.fast],["التناول",a.communion],["صلاة ارتجالية",a.spont]].forEach(([t,v])=>{let m=document.createElement("div");m.className="metric";m.textContent=t;let strong=document.createElement("strong");strong.textContent=v+" يوم";m.append(strong);$("metrics").append(m)});$("bars").replaceChildren();[["الأجبية",a.prayers],["التسبحة",a.tasbeha],["الصيام",a.fast],["التناول",a.communion],["الصلاة الارتجالية",a.spont],["تسجيل النوتة",a.entries]].forEach(([l,v])=>{let row=document.createElement("div");row.className="bar-row";row.innerHTML='<span>'+l+'</span><div class="bar-bg"><div class="bar" style="width:'+Math.min(100,v/days*100)+'%"></div></div><span>'+v+'/'+days+'</span>';$("bars").append(row)})}
+function renderStats(){
+ let rows=Object.values(daily),days=new Date(selected.getFullYear(),selected.getMonth()+1,0).getDate();
+ let a={
+  prayers:rows.filter(r=>(r.agpeya_prayers||[]).length).length,
+  tasbeha:rows.filter(r=>r.tasbeha).length,
+  fast:rows.filter(r=>r.fasting).length,
+  communion:rows.filter(r=>r.communion).length,
+  alhan:rows.filter(r=>r.alhan).length,
+  confession:rows.filter(r=>r.confession).length,
+  morning:rows.filter(r=>r.morning_prayer).length,
+  evening:rows.filter(r=>r.evening_prayer).length,
+  bible:rows.filter(r=>r.bible_reading).length,
+  spont:rows.filter(r=>r.spontaneous_prayer).length,
+  entries:rows.length
+ };
+ $("metrics").replaceChildren();
+ [["نوتات مسجلة",a.entries],["أيام الأجبية",a.prayers],["التسبحة",a.tasbeha],["الصيام",a.fast],["التناول",a.communion],["الألحان",a.alhan],["الاعتراف",a.confession],["صلاة صباحًا",a.morning],["صلاة مساءً",a.evening],["قراءة الكتاب المقدس",a.bible],["صلاة ارتجالية",a.spont]].forEach(([t,v])=>{
+  let m=document.createElement("div");m.className="metric";m.textContent=t;
+  let strong=document.createElement("strong");strong.textContent=v+" يوم";m.append(strong);$("metrics").append(m);
+ });
+ $("bars").replaceChildren();
+ [["الأجبية",a.prayers],["التسبحة",a.tasbeha],["الصيام",a.fast],["التناول",a.communion],["الألحان",a.alhan],["الاعتراف",a.confession],["صلاة صباحًا",a.morning],["صلاة مساءً",a.evening],["قراءة الكتاب المقدس",a.bible],["الصلاة الارتجالية",a.spont],["تسجيل النوتة",a.entries]].forEach(([l,v])=>{
+  let row=document.createElement("div");row.className="bar-row";
+  row.innerHTML='<span>'+l+'</span><div class="bar-bg"><div class="bar" style="width:'+Math.min(100,v/days*100)+'%"></div></div><span>'+v+'/'+days+'</span>';
+  $("bars").append(row);
+ });
+}
 async function saveDaily(){
  if(selectedKey()!==todayKey){$("saveStatus").textContent="مسموح التسجيل لليوم الحالي فقط";return}
  let payload={user_id:user.id,journal_date:todayKey,agpeya_prayers:[...document.querySelectorAll("#prayers input:checked")].map(c=>c.value),communion:$("communionDay").checked,tasbeha:$("tasbeha").checked,alhan:$("alhan").checked,confession:$("confession").checked,morning_prayer:$("morningPrayer").checked,evening_prayer:$("eveningPrayer").checked,bible_reading:$("bibleReading").checked,fasting:$("fasting").checked,fasting_type:$("fastType").value||null,spontaneous_prayer:$("spontaneousPrayer").checked,spontaneous_text:$("spontaneousText").value,reflection:$("reflection").value,notes:$("notes").value,updated_at:new Date().toISOString()};
