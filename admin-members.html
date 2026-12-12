@@ -81,21 +81,21 @@ function render(){
   const controls=node("div","controls");
   const role=node("select");role.setAttribute("aria-label","الدور");
   role.add(new Option("مخدوم","member"));role.add(new Option("خادم","servant"));
-  // الأدمن المعتمد يستطيع ترقية أي عضو أو خادم إلى أدمن؛ تعديل الأدمن الحالي يظل للسوبر أدمن فقط.\n  role.add(new Option("أدمن","admin"));
+  // الأدمن المعتمد يستطيع ترقية أو تخفيض صلاحيات أي حساب، بما في ذلك الأدمنز الآخرين، باستثناء حساب السوبر أدمن الأساسي.\n  role.add(new Option("أدمن","admin"));
   role.value=p.role||"member";
   const protectedSelf=p.id==="d21bc153-bb7f-4683-85a6-ee623b304be4";
-  if(protectedSelf||(p.role==="admin"&&!isSuperAdmin))role.disabled=true;
+  if(protectedSelf)role.disabled=true;
   const status=node("select");status.setAttribute("aria-label","حالة الحساب");
   [["معلق","pending"],["مقبول","approved"],["مرفوض","rejected"]].forEach(x=>status.add(new Option(x[0],x[1])));
   status.value=p.approval_status||"pending";
-  if(protectedSelf||(p.role==="admin"&&!isSuperAdmin))status.disabled=true;
+  if(protectedSelf)status.disabled=true;
   const group=node("select");group.setAttribute("aria-label","المجموعة");
   group.add(new Option("بدون مجموعة",""));groups.forEach(g=>group.add(new Option(g.name,g.id)));group.value=p.group_id||"";
-  if(protectedSelf||(p.role==="admin"&&!isSuperAdmin))group.disabled=true;
+  if(protectedSelf)group.disabled=true;
   const save=node("button","","حفظ التعديلات");
   save.addEventListener("click",async()=>{
    if(busy)return;
-   if((protectedSelf)||(p.role==="admin"&&!isSuperAdmin&&(role.value!=="admin"||status.value!==p.approval_status))){say("لا تملك صلاحية تغيير حساب أدمن.");return;}
+   if(protectedSelf){say("لا يمكن تغيير حساب السوبر أدمن الأساسي.");return;}
    busy=true;save.disabled=true;say("جاري الحفظ...");
    let rpcName=isSuperAdmin?"super_admin_update_member":"admin_update_member";
    const args={p_member_id:p.id,p_approval_status:status.value,p_role:role.value,p_group_id:group.value||null};
