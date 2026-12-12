@@ -998,6 +998,7 @@ function book() {
          $("send").disabled = true;
          return;
        }
+      $("send").disabled = false;
       try {
         const signedIn = await refreshQuestionIdentity();
         if (!signedIn) {
