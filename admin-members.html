@@ -81,7 +81,8 @@ function render(){
   const controls=node("div","controls");
   const role=node("select");role.setAttribute("aria-label","الدور");
   role.add(new Option("مخدوم","member"));role.add(new Option("خادم","servant"));
-  // الأدمن المعتمد يستطيع ترقية أو تخفيض صلاحيات أي حساب، بما في ذلك الأدمنز الآخرين، باستثناء حساب السوبر أدمن الأساسي.\n  role.add(new Option("أدمن","admin"));
+  // الأدمن المعتمد يستطيع ترقية أو تخفيض صلاحيات أي حساب، بما في ذلك الأدمنز الآخرين، باستثناء حساب السوبر أدمن الأساسي.
+  role.add(new Option("أدمن","admin"));
   role.value=p.role||"member";
   const protectedSelf=p.id==="d21bc153-bb7f-4683-85a6-ee623b304be4";
   if(protectedSelf)role.disabled=true;
