@@ -52,7 +52,7 @@ main{width:min(1180px,calc(100% - 22px));margin:15px auto}.tabs{display:flex;gap
   <div id="groupList" class="list"><div class="empty">جاري تحميل الجروبات...</div></div>
  </aside>
  <section class="panel conversation">
-  <div class="chat-head"><button id="backGroups" class="secondary hidden">←</button><div class="avatar">👥</div><div class="identity"><strong id="groupName">اختار جروب</strong><small id="groupDescription">محادثة جماعية</small></div><div class="actions"><button id="manageMembers" class="secondary" disabled>الأعضاء</button></div></div>
+  <div class="chat-head"><button id="backGroups" class="secondary hidden">←</button><div class="avatar">👥</div><div class="identity"><strong id="groupName">اختار جروب</strong><small id="groupDescription">محادثة جماعية</small></div><div class="actions"><button id="manageMembers" class="secondary" disabled>إضافة أعضاء</button></div></div>
   <div id="groupMessages" class="message-list"><div class="empty">اختار جروب من القائمة أو أنشئ جروب جديدًا.</div></div>
   <div id="groupStatus" class="status">الرسائل تظهر لأعضاء الجروب فقط.</div>
   <div class="composer"><textarea id="groupInput" placeholder="اكتب رسالة للجروب..." maxlength="10000" disabled></textarea><button id="sendGroup" disabled>إرسال</button></div>
@@ -169,7 +169,7 @@ function renderGroupMessages(){
  box.scrollTop=box.scrollHeight;
 }
 async function openGroup(g){
- activeGroup=g;$("groupName").textContent=g.name;$("groupDescription").textContent=g.description||"جروب الخدمة";$("groupInput").disabled=false;$("sendGroup").disabled=false;$("manageMembers").disabled=false;
+ activeGroup=g;$("groupName").textContent=g.name;$("groupDescription").textContent=g.description||"جروب الخدمة";$("groupInput").disabled=false;$("sendGroup").disabled=false;$("manageMembers").disabled=!(profile.role==="admin"||g.created_by===user.id);
  $("groupsView").classList.add("chat-open");$("backGroups").classList.remove("hidden");renderGroups();await loadGroupMessages();await loadGroupMembersCount();
 }
 async function loadGroupMembersCount(){
