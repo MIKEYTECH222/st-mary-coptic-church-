@@ -199,8 +199,14 @@ async function init(){
  const {data:people,error:ce}=await supabase.rpc("get_chat_contacts");if(ce){$("contactList").textContent="تعذر تحميل جهات الاتصال: "+ce.message;return}
  contacts=(people||[]).map(c=>({...c,full_name:escName(c.full_name)}));renderContacts();
  subscribeRealtime();
- if(Notification.permission==="granted"&&await navigator.serviceWorker?.ready){const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription();if(sub)$("enablePush").textContent="✓ الإشعارات مفعّلة"}
- const target=new URLSearchParams(location.search).get("with");if(target){const c=contacts.find(x=>x.id===target);if(c)await openContact(c)}
+ if("Notification" in window && Notification.permission==="granted" && "serviceWorker" in navigator){const registration=await navigator.serviceWorker.ready;const sub=await registration.pushManager.getSubscription();if(sub)$("enablePush").textContent="✓ الإشعارات مفعّلة"}
+ const params=new URLSearchParams(location.search),target=params.get("with");
+ if(target){const contact=contacts.find(x=>x.id===target);if(contact)await openContact(contact)}
+ if(target && params.get("call")==="incoming"){
+  const {data:offers}=await supabase.from("call_signals").select("id,call_id,sender_id,recipient_id,signal_type,payload,created_at")
+   .eq("sender_id",target).eq("recipient_id",user.id).eq("signal_type","offer").order("created_at",{ascending:false}).limit(1);
+  if(offers?.[0])await handleSignal(offers[0]);
+ }
 }
 await init();
 </script>
