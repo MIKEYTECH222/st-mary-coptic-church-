@@ -116,7 +116,7 @@ async function loadAttendance(){
   const name=document.createElement("strong");name.textContent=(member.full_name||"بدون اسم")+(member.role==="servant"?" • خادم":"");
   const current=document.createElement("small");
   current.textContent="الحالة الحالية: "+(record?statusLabels[record.status]||record.status:"لم يتم التسجيل")+
-   ((record?.attended_liturgy && record?.status==="present")?" • حضر القداس (+10 للحاضر فقط)":"");
+   ((record?.attended_liturgy && record?.status==="present")?" • حضر القداس (للتوثيق فقط)":"");
   info.append(name,current);
   const select=document.createElement("select");select.setAttribute("aria-label","حالة الحضور");
   select.add(new Option("اختار الحالة",""));
