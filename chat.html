@@ -278,6 +278,7 @@ async function init(){
  const params=new URLSearchParams(location.search),withId=params.get("with"),groupId=params.get("group");
  if(withId){const c=contacts.find(x=>x.id===withId);if(c){showTab("direct");await openDirect(c)}}
  if(groupId){const g=groups.find(x=>x.id===groupId);if(g){showTab("groups");await openGroup(g)}}
+ const requestedTab=params.get("tab");if(requestedTab==="questions"){showTab("questions");await loadQuestions()}else if(requestedTab==="groups"){showTab("groups");await loadGroups()}
 }
 await init();
 </script>
