@@ -847,8 +847,16 @@ function book() {
        18. التحقق من جلسة تسجيل الدخول
        ===================================================== */
 
+    async function ensureBibleSupabase(){
+      if(!supabase && navigator.onLine){
+        try{({supabase}=await import("./supabase.js"));}
+        catch(error){console.warn("Bible questions need the online service:",error);}
+      }
+      return !!supabase;
+    }
+
     async function refreshQuestionIdentity() {
-        if (!supabase || !navigator.onLine) return false;
+        if (!navigator.onLine || !(await ensureBibleSupabase())) return false;
 
       /*
         getUser يتحقق من المستخدم الحالي من خلال Supabase Auth.
@@ -985,7 +993,7 @@ function book() {
        ===================================================== */
 
     async function initQuestions() {
-       if (!supabase || !navigator.onLine) {
+       if (!navigator.onLine || !(await ensureBibleSupabase())) {
          say("qStatus", "القراءة والبحث والمفضلة تعمل بدون إنترنت. إرسال الأسئلة يحتاج اتصالًا بالإنترنت.");
          $("send").disabled = true;
          return;
@@ -1010,12 +1018,14 @@ function book() {
       }
     }
 
+    window.addEventListener("online",()=>{void initQuestions();});
+
     /* =====================================================
        22. إرسال السؤال إلى الخادم أو الإدارة
        ===================================================== */
 
     async function sendQuestion() {
-        if (!supabase || !navigator.onLine) {
+        if (!navigator.onLine || !(await ensureBibleSupabase())) {
           say("qStatus", "إرسال السؤال يحتاج اتصالًا بالإنترنت.");
           return;
         }
