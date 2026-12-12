@@ -112,6 +112,8 @@ create trigger spiritual_journal_points_trigger
 after insert or update or delete on public.spiritual_journal_daily
 for each row execute function public.apply_spiritual_journal_points();
 
+revoke all on function public.apply_spiritual_journal_points() from public, anon, authenticated;
+
 -- احتفظ بقيمة النقاط القديمة لكل سجل حضور حتى لا تتغير أرصدة الماضي عند تعديل سجل قديم.
 alter table public.attendance_records add column if not exists points_awarded integer;
 
