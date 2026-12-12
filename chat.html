@@ -52,7 +52,7 @@ main{width:min(1180px,calc(100% - 22px));margin:18px auto}.layout{height:calc(10
 import { supabase, logUserEvent } from "./supabase.js";
 const $=id=>document.getElementById(id);
 const VAPID_PUBLIC_KEY="BFaU-p-vTQy56yXvp_VbvXu7zO2s1vgzWwyuAyIodlP7Imthc7hLKPQTbwqcsH_x-0MS1zHHqdqnIcJH0KWkWcU";
-let user,profile,contacts=[],active=null,messages=[],messageChannel,signalChannel,pc=null,localStream=null,activeCallId=null,callPeer=null,pendingOffer=null,queuedIce=[],muted=false;
+let user,profile,contacts=[],unreadCounts={},active=null,messages=[],messageChannel,signalChannel,pc=null,localStream=null,activeCallId=null,callPeer=null,pendingOffer=null,queuedIce=[],muted=false;
 const roleName=r=>r==="servant"?"خادم":r==="admin"?"إدارة":"مخدوم";
 const escName=s=>String(s||"").trim();
 const fmt=d=>new Date(d).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
@@ -72,7 +72,7 @@ function renderContacts(){
  const q=$("contactSearch").value.trim().toLowerCase();$("contactList").replaceChildren();
  const list=contacts.filter(c=>c.full_name.toLowerCase().includes(q));
  if(!list.length){$("contactList").append(Object.assign(document.createElement("div"),{className:"empty",textContent:"لا توجد جهات اتصال مطابقة."}));return}
- list.forEach(c=>{const b=document.createElement("button");b.className="contact"+(active?.id===c.id?" active":"");const av=document.createElement("span");av.className="avatar";av.textContent=(c.full_name||"?").trim().charAt(0)||"?";const copy=document.createElement("span");copy.className="contact-copy";const name=document.createElement("strong");name.textContent=c.full_name;const meta=document.createElement("small");meta.textContent=roleName(c.role);copy.append(name,meta);b.append(av,copy);b.onclick=()=>openContact(c);$("contactList").append(b)});
+ list.forEach(c=>{const b=document.createElement("button");b.className="contact"+(active?.id===c.id?" active":"");const av=document.createElement("span");av.className="avatar";av.textContent=(c.full_name||"?").trim().charAt(0)||"?";const copy=document.createElement("span");copy.className="contact-copy";const name=document.createElement("strong");name.textContent=c.full_name;const meta=document.createElement("small");meta.textContent=roleName(c.role);copy.append(name,meta);b.append(av,copy);const unread=unreadCounts[c.id]||0;if(unread){const badge=document.createElement("span");badge.className="unread";badge.textContent=unread>99?"99+":String(unread);b.append(badge)}b.onclick=()=>openContact(c);$("contactList").append(b)});
 }
 function renderMessages(){
  const box=$("messageList");box.replaceChildren();
@@ -80,12 +80,18 @@ function renderMessages(){
  messages.forEach(m=>{const b=document.createElement("div");b.className="bubble "+(m.sender_id===user.id?"mine":"theirs");b.append(document.createTextNode(m.body));const time=document.createElement("time");time.textContent=fmt(m.created_at)+(m.sender_id===user.id?(m.read_at?" ✓✓":" ✓"):"");b.append(time);box.append(b)});
  box.scrollTop=box.scrollHeight;
 }
+async function loadUnreadCounts(){
+ const {data,error}=await supabase.from("chat_messages").select("sender_id").eq("recipient_id",user.id).is("read_at",null).limit(1000);
+ if(error)return;
+ unreadCounts={};(data||[]).forEach(row=>{unreadCounts[row.sender_id]=(unreadCounts[row.sender_id]||0)+1});
+ renderContacts();
+}
 async function loadMessages(){
  if(!active)return;
  const {data,error}=await supabase.from("chat_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+user.id+",recipient_id.eq."+active.id+"),and(sender_id.eq."+active.id+",recipient_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(500);
  if(error){status("تعذر تحميل الرسائل: "+error.message);return}
  messages=data||[];renderMessages();
- await supabase.from("chat_messages").update({read_at:new Date().toISOString()}).eq("sender_id",active.id).eq("recipient_id",user.id).is("read_at",null);
+ await supabase.from("chat_messages").update({read_at:new Date().toISOString()}).eq("sender_id",active.id).eq("recipient_id",user.id).is("read_at",null);await loadUnreadCounts();
 }
 async function openContact(c){
  active=c;$("activeName").textContent=c.full_name;$("activeRole").textContent=roleName(c.role);$("activeAvatar").textContent=(c.full_name||"?").trim().charAt(0)||"?";$("voiceCall").disabled=false;$("messageInput").disabled=false;$("sendMessage").disabled=false;$("layout").classList.add("chat-open");renderContacts();status("محادثة خاصة مع "+c.full_name);
@@ -105,8 +111,9 @@ async function sendMessage(){
 function subscribeRealtime(){
  messageChannel=supabase.channel("direct-chat-"+user.id)
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},payload=>{
-  const m=payload.new;if(!active||!((m.sender_id===active.id&&m.recipient_id===user.id)||(m.sender_id===user.id&&m.recipient_id===active.id)))return;
-  loadMessages();
+  const m=payload.new;
+  if(m.recipient_id===user.id){await loadUnreadCounts();if(active?.id===m.sender_id)loadMessages()}
+  else if(active?.id===m.recipient_id)loadMessages();
  }).subscribe();
  signalChannel=supabase.channel("call-signals-"+user.id)
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals"},payload=>handleSignal(payload.new))
@@ -194,7 +201,7 @@ async function init(){
  if(pe||!p||p.approval_status!=="approved"||!["member","servant","admin"].includes(p.role)){location.replace("./account.html");return}profile=p;
  $("homeLink").href=p.role==="member"?"./dashboard.html":p.role==="admin"?"./admin.html":"./servant.html";
  const {data:people,error:ce}=await supabase.rpc("get_chat_contacts");if(ce){$("contactList").textContent="تعذر تحميل جهات الاتصال: "+ce.message;return}
- contacts=(people||[]).map(c=>({...c,full_name:escName(c.full_name)}));renderContacts();
+ contacts=(people||[]).map(c=>({...c,full_name:escName(c.full_name)}));await loadUnreadCounts();renderContacts();
  subscribeRealtime();
  if("Notification" in window && Notification.permission==="granted" && "serviceWorker" in navigator){const registration=await navigator.serviceWorker.ready;const sub=await registration.pushManager.getSubscription();if(sub)$("enablePush").textContent="✓ الإشعارات مفعّلة"}
  const params=new URLSearchParams(location.search),target=params.get("with");
