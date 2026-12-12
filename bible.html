@@ -557,7 +557,7 @@
     <section class="card" id="questionChatShortcut">
       <h2>محادثاتي مع الخادم</h2>
       <p class="muted">افتح صفحة المحادثات لمتابعة ردود الخادم وإرسال رسائل إضافية في نفس السؤال.</p>
-      <a href="questions.html" class="back" style="display:inline-block;background:var(--primary);color:white;padding:9px 14px;border-radius:10px;text-decoration:none">فتح محادثاتي وأسئلتي</a>
+      <a href="chat.html?tab=questions" class="back" style="display:inline-block;background:var(--primary);color:white;padding:9px 14px;border-radius:10px;text-decoration:none">فتح محادثاتي وأسئلتي</a>
     </section>
 
     <section id="myQuestionsCard" class="card hidden">
@@ -957,7 +957,7 @@
         if (currentProfile.role === "member") {
           await loadAssignedRecipients();
         }
-        // عرض المحادثات والردود أصبح من الصفحة المستقلة questions.html.
+        // عرض المحادثات والردود متاحة الآن من صفحة الشات الموحدة.
       } catch (error) {
         say("qStatus","تعذر تجهيز خدمة الأسئلة: " + (error.message || error));
         $("servantSelect").replaceChildren(new Option("تعذر تحميل القائمة", ""));
