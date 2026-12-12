@@ -508,8 +508,7 @@ function isEssayQuestion(){
 }
 
 document.addEventListener("copy",event=>{
-  if(!isEssayQuestion()) return;
-
+  if(!activeQuiz||quizSubmitted) return;
   event.preventDefault();
   showCopyWarning();
 });
@@ -546,6 +545,7 @@ document.addEventListener("keydown",event=>{
     event.preventDefault();
     showCopyWarning();
     if(key==="printscreen"){
+      $("copyWarning").textContent="تم رصد اختصار Print Screen. تنبيه: لا يستطيع المتصفح منع لقطات الشاشة التي يلتقطها نظام التشغيل أو جهاز خارجي بشكل مضمون.";
       document.body.style.filter="blur(10px)";
       setTimeout(()=>{document.body.style.filter="";},1200);
     }
@@ -553,7 +553,7 @@ document.addEventListener("keydown",event=>{
 });
 
 document.addEventListener("contextmenu",event=>{
-  if(!isEssayQuestion()) return;
+  if(!activeQuiz||quizSubmitted) return;
 
   if(
     event.target.closest("#questionText") ||
