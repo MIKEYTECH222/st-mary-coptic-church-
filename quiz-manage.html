@@ -186,16 +186,23 @@ async function init(){
  const{data:{user:u},error:ae}=await supabase.auth.getUser();if(ae||!u){location.replace("account.html");return;}user=u;
  const{data:p,error}=await supabase.from("profiles").select("role,approval_status").eq("id",u.id).maybeSingle();
  if(error||!p||p.approval_status!=="approved"||!["admin","servant"].includes(p.role)){say("الصفحة للخدام والأدمن المعتمدين فقط.");return;}profile=p;
- const{data:as,error:ase}=await supabase.from("servant_group_assignments").select("group_id").eq("servant_id",u.id);
- if(ase){say(ase.message);return;}
- const ids=(as||[]).map(x=>x.group_id);
- let q=supabase.from("ministry_groups").select("id,name").order("name");
- if(p.role!=="admin"){if(!ids.length){say("لم يتم تعيين مجموعات لحسابك.");return;}q=q.in("id",ids);}
- const{data:g,error:ge}=await q;if(ge){say(ge.message);return;}groups=g||[];
+ let ids=[];
+ if(p.role==="servant"){
+  const{data:as,error:ase}=await supabase.from("servant_group_assignments").select("group_id").eq("servant_id",u.id);
+  if(ase){say("تعذر تحميل مجموعات الخادم: "+ase.message);return;}
+  ids=(as||[]).map(x=>x.group_id);
+  if(!ids.length){say("لم يتم تعيين مجموعات لحسابك.");return;}
+ }
+ // لوحة إدارة الامتحانات لا تعتمد على صلاحية قراءة تعيينات المجموعات.
  $("adminManagePanel").style.display="block";
-  if(p.role==="admin"){$("toggleQuizPublish").style.display="";$("managedQuestionEditor").style.display="";}
-  else {$("toggleQuizPublish").style.display="none";$("managedQuestionEditor").style.display="none";}
-  await loadManagedQuizzes();
+ if(p.role==="admin"){$("toggleQuizPublish").style.display="";$("managedQuestionEditor").style.display="";}
+ else {$("toggleQuizPublish").style.display="none";$("managedQuestionEditor").style.display="none";}
+ await loadManagedQuizzes();
+ let q=supabase.from("ministry_groups").select("id,name").order("name");
+ if(p.role==="servant")q=q.in("id",ids);
+ const{data:g,error:ge}=await q;
+ if(ge){say("تم فتح إدارة الامتحانات، لكن تعذر تحميل قائمة المجموعات: "+ge.message);}
+ else groups=g||[];
  $("groupId").replaceChildren();
  if(p.role==="admin")$("groupId").add(new Option("كل المجموعات",""));
  groups.forEach(x=>$("groupId").add(new Option(x.name,x.id)));
@@ -505,6 +512,6 @@ $("managedAddQuestion").addEventListener("click",async()=>{
 await init();
 </script>
 <script src="./install.js"></script>
-  <script src="./theme.js?v=52"></script>
+  <script src="./theme.js?v=53"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
 </body></html>
