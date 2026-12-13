@@ -304,6 +304,7 @@ function updateManagedQuizPanel(){
  const quiz=managedQuizzes.find(q=>q.id===id);
  const button=$("toggleQuizPublish"),editor=$("managedQuestionEditor");
  button.disabled=!quiz;editor.style.display=quiz?"block":"none";
+ $("managedEarlyBonusPanel").style.display=quiz?"block":"none";
  if(!quiz){
   $("managedQuizMeta").textContent="اختار امتحانًا لعرض حالته.";button.textContent="نشر / إخفاء الامتحان";
   $("managedEarlyBonusEnabled").checked=false;$("managedEarlyBonusValue").value=5;$("managedEarlyBonusDays").value=3;
