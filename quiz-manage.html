@@ -33,19 +33,18 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <label>حالة الامتحان</label>
 <div id="managedQuizMeta" class="muted" style="padding:10px 0">اختار امتحانًا لعرض حالته.</div>
 <button type="button" id="toggleQuizPublish" class="primary" disabled>نشر / إخفاء الامتحان</button>
+</div>
 <div class="qitem" id="managedEarlyBonusPanel" style="margin-top:14px">
 <h3>🎁 مكافأة التسليم المبكر</h3>
 <label><input id="managedEarlyBonusEnabled" type="checkbox" style="width:auto"> تفعيل المكافأة لهذا الامتحان</label>
 <div class="grid">
 <label>نوع المكافأة<select id="managedEarlyBonusType"><option value="fixed">عدد نقاط ثابت</option><option value="percentage">نسبة مئوية من النقاط المكتسبة</option></select></label>
 <label>قيمة المكافأة<input id="managedEarlyBonusValue" type="number" min="1" max="10000" value="5"></label>
-<label>المدة بالأيام من نشر الامتحان<input id="managedEarlyBonusDays" type="number" min="1" max="365" value="3"></label>
+<label>المدة بالأيام من النشر أو تفعيل المكافأة<input id="managedEarlyBonusDays" type="number" min="1" max="365" value="3"></label>
 </div>
 <p class="muted">النسبة تُحسب من النقاط التي حصل عليها الطالب في الامتحان. المكافأة الثابتة تُضاف فوق نقاط الامتحان.</p>
 <button type="button" class="primary" id="saveManagedEarlyBonus">حفظ إعدادات المكافأة</button>
 <p id="managedEarlyBonusStatus" class="muted" role="status"></p>
-</div>
-</div>
 </div>
 <div id="managedQuestionEditor" style="display:none;margin-top:20px;border-top:1px solid #ffffff20;padding-top:16px">
 <h3>➕ إضافة سؤال للامتحان المحدد</h3>
@@ -137,7 +136,7 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <input id="earlyBonusDays" type="number" min="1" max="365" value="3">
 </label>
 </div>
-<p class="muted" style="grid-column:1/-1">تبدأ المدة من نشر الامتحان. النسبة تُحسب من نقاط الامتحان التي حصل عليها الطالب، أما النقاط الثابتة فتُضاف كمكافأة إضافية عند التسليم في الموعد.</p>
+<p class="muted" style="grid-column:1/-1">تبدأ المدة من نشر الامتحان، أو من تفعيل المكافأة لأول مرة إذا كان الامتحان منشورًا بالفعل. النسبة تُحسب من نقاط الامتحان التي حصل عليها الطالب، أما النقاط الثابتة فتُضاف كمكافأة إضافية عند التسليم في الموعد.</p>
 </div>
 <label><input id="publish" type="checkbox" style="width:auto"> نشر الامتحان بعد الحفظ</label>
 <hr style="border-color:#ffffff18;margin:18px 0">
