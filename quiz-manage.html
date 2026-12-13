@@ -33,6 +33,18 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <label>حالة الامتحان</label>
 <div id="managedQuizMeta" class="muted" style="padding:10px 0">اختار امتحانًا لعرض حالته.</div>
 <button type="button" id="toggleQuizPublish" class="primary" disabled>نشر / إخفاء الامتحان</button>
+<div class="qitem" id="managedEarlyBonusPanel" style="margin-top:14px">
+<h3>🎁 مكافأة التسليم المبكر</h3>
+<label><input id="managedEarlyBonusEnabled" type="checkbox" style="width:auto"> تفعيل المكافأة لهذا الامتحان</label>
+<div class="grid">
+<label>نوع المكافأة<select id="managedEarlyBonusType"><option value="fixed">عدد نقاط ثابت</option><option value="percentage">نسبة مئوية من النقاط المكتسبة</option></select></label>
+<label>قيمة المكافأة<input id="managedEarlyBonusValue" type="number" min="1" max="10000" value="5"></label>
+<label>المدة بالأيام من نشر الامتحان<input id="managedEarlyBonusDays" type="number" min="1" max="365" value="3"></label>
+</div>
+<p class="muted">النسبة تُحسب من النقاط التي حصل عليها الطالب في الامتحان. المكافأة الثابتة تُضاف فوق نقاط الامتحان.</p>
+<button type="button" class="primary" id="saveManagedEarlyBonus">حفظ إعدادات المكافأة</button>
+<p id="managedEarlyBonusStatus" class="muted" role="status"></p>
+</div>
 </div>
 </div>
 <div id="managedQuestionEditor" style="display:none;margin-top:20px;border-top:1px solid #ffffff20;padding-top:16px">
@@ -113,6 +125,19 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <label>المجموعة<select id="groupId" required></select></label>
 <label>وصف الامتحان<input id="quizDescription"></label>
 <label>نقاط الامتحان الكلية<input id="pointsReward" type="number" min="0" max="1000" value="20"></label>
+<label style="grid-column:1/-1"><input id="earlyBonusEnabled" type="checkbox" style="width:auto"> تفعيل مكافأة التسليم المبكر</label>
+<div id="earlyBonusSettings" class="grid" style="grid-column:1/-1">
+<label>نوع المكافأة
+<select id="earlyBonusType"><option value="fixed">عدد نقاط ثابت</option><option value="percentage">نسبة مئوية من النقاط المكتسبة</option></select>
+</label>
+<label>قيمة المكافأة
+<input id="earlyBonusValue" type="number" min="1" max="10000" value="5">
+</label>
+<label>مدة المكافأة بالأيام
+<input id="earlyBonusDays" type="number" min="1" max="365" value="3">
+</label>
+</div>
+<p class="muted" style="grid-column:1/-1">تبدأ المدة من نشر الامتحان. النسبة تُحسب من نقاط الامتحان التي حصل عليها الطالب، أما النقاط الثابتة فتُضاف كمكافأة إضافية عند التسليم في الموعد.</p>
 </div>
 <label><input id="publish" type="checkbox" style="width:auto"> نشر الامتحان بعد الحفظ</label>
 <hr style="border-color:#ffffff18;margin:18px 0">
@@ -251,9 +276,12 @@ $("saveQuiz").addEventListener("click",async()=>{
   p_is_published:$("publish").checked,
   p_questions:questions
  });
+ if(error){btn.disabled=false;say("فشل الحفظ: "+error.message);return;}
+ const bonus={p_quiz_id:data,p_enabled:$("earlyBonusEnabled").checked,p_type:$("earlyBonusType").value,p_value:Number($("earlyBonusValue").value)||0,p_days:Number($("earlyBonusDays").value)||0};
+ const {error:bonusError}=await supabase.rpc("set_quiz_early_bonus_settings",bonus);
  btn.disabled=false;
- if(error){say("فشل الحفظ: "+error.message);return;}
- say("تم إنشاء الامتحان بنجاح. رقم الامتحان: "+data);
+ if(bonusError){say("تم إنشاء الامتحان، لكن تعذر حفظ إعدادات المكافأة: "+bonusError.message+" — رقم الامتحان: "+data);return;}
+ say("تم إنشاء الامتحان وحفظ إعداداته بنجاح. رقم الامتحان: "+data);
  $("quizForm").reset();questions=[];renderQuestions();
 });
 
@@ -276,12 +304,32 @@ function updateManagedQuizPanel(){
  const quiz=managedQuizzes.find(q=>q.id===id);
  const button=$("toggleQuizPublish"),editor=$("managedQuestionEditor");
  button.disabled=!quiz;editor.style.display=quiz?"block":"none";
- if(!quiz){$("managedQuizMeta").textContent="اختار امتحانًا لعرض حالته.";button.textContent="نشر / إخفاء الامتحان";return;}
+ if(!quiz){
+  $("managedQuizMeta").textContent="اختار امتحانًا لعرض حالته.";button.textContent="نشر / إخفاء الامتحان";
+  $("managedEarlyBonusEnabled").checked=false;$("managedEarlyBonusValue").value=5;$("managedEarlyBonusDays").value=3;
+  $("managedEarlyBonusType").value="fixed";$("managedEarlyBonusStatus").textContent="";
+  return;
+ }
+ $("managedEarlyBonusEnabled").checked=!!quiz.early_bonus_enabled;
+ $("managedEarlyBonusType").value=quiz.early_bonus_type||"fixed";
+ $("managedEarlyBonusValue").value=quiz.early_bonus_value||5;
+ $("managedEarlyBonusDays").value=quiz.early_bonus_days||3;
+ $("managedEarlyBonusStatus").textContent="";
  $("managedQuizMeta").textContent=(quiz.is_published?"🟢 منشور للمخدومين":"⚪ مخفي عن المخدومين")+
   " • المجموعة: "+(quiz.group_name||"كل المجموعات")+" • عدد الأسئلة: "+(quiz.question_count||0);
  button.textContent=quiz.is_published?"إخفاء الامتحان":"نشر الامتحان";
 }
 $("managedQuizSelect").addEventListener("change",updateManagedQuizPanel);
+$("saveManagedEarlyBonus").addEventListener("click",async()=>{
+ const id=$("managedQuizSelect").value;if(!id){$("managedEarlyBonusStatus").textContent="اختار الامتحان أولًا.";return;}
+ const payload={p_quiz_id:id,p_enabled:$("managedEarlyBonusEnabled").checked,p_type:$("managedEarlyBonusType").value,p_value:Number($("managedEarlyBonusValue").value)||0,p_days:Number($("managedEarlyBonusDays").value)||0};
+ const btn=$("saveManagedEarlyBonus");btn.disabled=true;$("managedEarlyBonusStatus").textContent="جاري حفظ إعدادات المكافأة...";
+ const {error}=await supabase.rpc("set_quiz_early_bonus_settings",payload);
+ btn.disabled=false;
+ if(error){$("managedEarlyBonusStatus").textContent="تعذر الحفظ: "+error.message;return;}
+ await loadManagedQuizzes();$("managedQuizSelect").value=id;updateManagedQuizPanel();
+ $("managedEarlyBonusStatus").textContent="✅ تم حفظ إعدادات المكافأة.";
+});
 $("toggleQuizPublish").addEventListener("click",async()=>{
  const id=$("managedQuizSelect").value,quiz=managedQuizzes.find(q=>q.id===id);if(!quiz)return;
  const button=$("toggleQuizPublish");button.disabled=true;
