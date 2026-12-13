@@ -312,10 +312,11 @@ async function loadManagedQuizzes(){
 }
 function updateManagedQuizPanel(){
  const id=$("managedQuizSelect").value;
- loadManagedQuestions();
+ if(profile?.role==="admin")loadManagedQuestions();
  const quiz=managedQuizzes.find(q=>q.id===id);
  const button=$("toggleQuizPublish"),editor=$("managedQuestionEditor");
- button.disabled=!quiz;editor.style.display=quiz?"block":"none";
+ button.disabled=!quiz;button.style.display=profile?.role==="admin"?"":"none";
+ editor.style.display=(quiz&&profile?.role==="admin")?"block":"none";
  $("managedEarlyBonusPanel").style.display=quiz?"block":"none";
  if(!quiz){
   $("managedQuizMeta").textContent="اختار امتحانًا لعرض حالته.";button.textContent="نشر / إخفاء الامتحان";
