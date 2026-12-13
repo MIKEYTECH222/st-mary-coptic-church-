@@ -24,7 +24,7 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 
 <section class="panel" id="adminManagePanel" style="display:none">
 <h2>⚙️ إدارة الامتحانات الحالية</h2>
-<p class="muted">من هنا الأدمن يقدر ينشر أو يخفي أي امتحان، ويضيف أسئلة لامتحان موجود بدون إنشاء امتحان جديد.</p>
+<p class="muted">الأدمن يقدر يدير كل الامتحانات، والخادم يقدر يضبط مكافأة التسليم المبكر لامتحانات مجموعاته.</p>
 <div class="grid">
 <label>اختار الامتحان
 <select id="managedQuizSelect"><option value="">جاري تحميل الامتحانات...</option></select>
@@ -192,7 +192,10 @@ async function init(){
  let q=supabase.from("ministry_groups").select("id,name").order("name");
  if(p.role!=="admin"){if(!ids.length){say("لم يتم تعيين مجموعات لحسابك.");return;}q=q.in("id",ids);}
  const{data:g,error:ge}=await q;if(ge){say(ge.message);return;}groups=g||[];
- if(p.role==="admin"){$("adminManagePanel").style.display="block";await loadManagedQuizzes();}
+ $("adminManagePanel").style.display="block";
+  if(p.role==="admin"){$("toggleQuizPublish").style.display="";$("managedQuestionEditor").style.display="";}
+  else {$("toggleQuizPublish").style.display="none";$("managedQuestionEditor").style.display="none";}
+  await loadManagedQuizzes();
  $("groupId").replaceChildren();
  if(p.role==="admin")$("groupId").add(new Option("كل المجموعات",""));
  groups.forEach(x=>$("groupId").add(new Option(x.name,x.id)));
