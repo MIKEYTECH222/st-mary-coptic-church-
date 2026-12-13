@@ -293,10 +293,7 @@ $("saveQuiz").addEventListener("click",async()=>{
   p_questions:questions
  });
  if(error){btn.disabled=false;say("فشل الحفظ: "+error.message);return;}
- const bonusEnabled=$("earlyBonusEnabled").checked;
-  const bonusStart=$("earlyBonusStart").value||null,bonusEnd=$("earlyBonusEnd").value||null;
-  if(bonusEnabled&&(!bonusStart||!bonusEnd||bonusEnd<bonusStart)){btn.disabled=false;say("حدد تاريخ بداية ونهاية صحيحين للمكافأة.");return;}
-  const bonus={p_quiz_id:data,p_enabled:bonusEnabled,p_type:$("earlyBonusType").value,p_value:Number($("earlyBonusValue").value)||0,p_days:0,p_start_date:bonusStart,p_end_date:bonusEnd};
+ const bonus={p_quiz_id:data,p_enabled:bonusEnabled,p_type:$("earlyBonusType").value,p_value:Number($("earlyBonusValue").value)||0,p_days:0,p_start_date:bonusStart,p_end_date:bonusEnd};
  const {error:bonusError}=await supabase.rpc("set_quiz_early_bonus_settings",bonus);
  btn.disabled=false;
  if(bonusError){say("تم إنشاء الامتحان، لكن تعذر حفظ إعدادات المكافأة: "+bonusError.message+" — رقم الامتحان: "+data);return;}
@@ -512,6 +509,6 @@ $("managedAddQuestion").addEventListener("click",async()=>{
 await init();
 </script>
 <script src="./install.js"></script>
-  <script src="./theme.js?v=53"></script>
+  <script src="./theme.js?v=54"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
 </body></html>
