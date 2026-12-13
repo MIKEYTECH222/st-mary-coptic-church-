@@ -270,7 +270,10 @@ $("saveQuiz").addEventListener("click",async()=>{
  if(!$("quizTitle").value.trim()){say("اكتب اسم الامتحان.");return;}
  if(!questions.length){say("أضف سؤالًا واحدًا على الأقل.");return;}
  if(profile.role==="servant"&&!$("groupId").value){say("اختار المجموعة.");return;}
- const btn=$("saveQuiz");btn.disabled=true;say("جاري حفظ الامتحان...");
+ const bonusEnabled=$("earlyBonusEnabled").checked;
+  const bonusStart=$("earlyBonusStart").value||null,bonusEnd=$("earlyBonusEnd").value||null;
+  if(bonusEnabled&&(!bonusStart||!bonusEnd||bonusEnd<bonusStart)){say("حدد تاريخ بداية ونهاية صحيحين للمكافأة.");return;}
+  const btn=$("saveQuiz");btn.disabled=true;say("جاري حفظ الامتحان...");
  const{data,error}=await supabase.rpc("create_quiz_with_questions_v2",{
   p_title:$("quizTitle").value.trim(),
   p_description:$("quizDescription").value.trim(),
@@ -313,7 +316,8 @@ function updateManagedQuizPanel(){
  $("managedEarlyBonusPanel").style.display=quiz?"block":"none";
  if(!quiz){
   $("managedQuizMeta").textContent="اختار امتحانًا لعرض حالته.";button.textContent="نشر / إخفاء الامتحان";
-  $("managedEarlyBonusEnabled").checked=false;$("managedEarlyBonusValue").value=5;$("managedEarlyBonusDays").value=3;
+  $("managedEarlyBonusEnabled").checked=false;$("managedEarlyBonusValue").value=5;
+   $("managedEarlyBonusStart").value="";$("managedEarlyBonusEnd").value="";
   $("managedEarlyBonusType").value="fixed";$("managedEarlyBonusStatus").textContent="";
   return;
  }
