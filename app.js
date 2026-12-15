@@ -330,14 +330,12 @@ async function renderRememberedAccounts() {
         setLoading(use, true, "فتح الحساب");
         showLoader("جاري فتح الحساب المحفوظ...");
         try {
-          const raw = JSON.parse(localStorage.getItem("shababna-remembered-accounts-v1") || "[]").find(item => item.userId === account.userId);
-          if (!raw?.access_token || !raw?.refresh_token) throw new Error("بيانات الحساب المحفوظ غير مكتملة.");
-          const { error } = await supabase.auth.setSession({ access_token: raw.access_token, refresh_token: raw.refresh_token });
-          if (error) throw error;
+          const { activateRememberedAccount } = await import("./supabase.js");
+          await activateRememberedAccount(account.userId);
           showMessage("accountMessage", "تم فتح الحساب المحفوظ. جاري التحويل...");
           setTimeout(() => routeUser(), 80);
         } catch (error) {
-          showMessage("accountMessage", "تعذر فتح الحساب المحفوظ. احذفه من القائمة وسجّل الدخول به مرة أخرى. " + (error?.message || ""));
+          showMessage("accountMessage", "تعذر فتح الحساب المحفوظ. جرّب تسجيل الدخول بهذا الحساب مرة واحدة لتحديث الجلسة. " + (error?.message || ""));
           hideLoader();
           setLoading(use, false, account.email);
         }
