@@ -332,8 +332,8 @@ async function renderRememberedAccounts() {
         try {
           const { activateRememberedAccount } = await import("./supabase.js");
           await activateRememberedAccount(account.userId);
-          showMessage("accountMessage", "تم فتح الحساب المحفوظ. جاري التحويل...");
-          setTimeout(() => routeUser(), 80);
+          showMessage("accountMessage", "تم التحقق من الحساب. جاري تبديله...");
+          location.reload();
         } catch (error) {
           showMessage("accountMessage", "تعذر فتح الحساب المحفوظ. جرّب تسجيل الدخول بهذا الحساب مرة واحدة لتحديث الجلسة. " + (error?.message || ""));
           hideLoader();
