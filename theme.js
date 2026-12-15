@@ -49,7 +49,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.86';
+ const appVersion='1.0.87';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -619,14 +619,13 @@ if (!window.__shababnaPersonalNotificationsRequested &&
 }
 
 
-// Profile avatar menu: profile, switch account, and sign out live inside the avatar.
+// Profile avatar menu: actions are rendered outside the clipped avatar circle.
 (()=>{
  const installProfileMenu=()=>{
   const avatar=document.querySelector('.role-avatar, #profileAvatarLink, .youth-avatar');
   if(!avatar||document.getElementById('profileAvatarMenu'))return;
   const oldLogout=document.querySelector('#logoutBtn, #logout');
   if(oldLogout)oldLogout.style.display='none';
-  avatar.style.position='relative';
   avatar.setAttribute('aria-haspopup','menu');
   avatar.setAttribute('aria-expanded','false');
   avatar.title='القائمة الشخصية';
@@ -634,59 +633,68 @@ if (!window.__shababnaPersonalNotificationsRequested &&
   menu.id='profileAvatarMenu';
   menu.setAttribute('role','menu');
   Object.assign(menu.style,{
-   position:'absolute',top:'calc(100% + 12px)',right:'0',zIndex:'1000001',
+   position:'fixed',top:'0px',left:'0px',zIndex:'1000001',
    display:'none',minWidth:'190px',padding:'8px',borderRadius:'16px',
-   border:'1px solid var(--border-color, rgba(150,170,220,.24))',
-   background:'var(--card-bg, rgba(20,29,49,.97))',color:'var(--text-color, #f5f6ff)',
+   border:'1px solid var(--ui-border, rgba(150,170,220,.24))',
+   background:'var(--ui-surface, #182238)',color:'var(--ui-text, #f5f6ff)',
    boxShadow:'0 16px 42px rgba(0,0,0,.28)',backdropFilter:'blur(18px)',
    WebkitBackdropFilter:'blur(18px)',direction:'rtl'
   });
   const makeItem=(label,action,kind='normal')=>{
-   const b=document.createElement('button');b.type='button';b.textContent=label;
-   b.setAttribute('role','menuitem');
-   Object.assign(b.style,{
+   const button=document.createElement('button');
+   button.type='button';button.textContent=label;button.setAttribute('role','menuitem');
+   Object.assign(button.style,{
     display:'block',width:'100%',padding:'11px 13px',margin:'2px 0',
-    border:0,borderRadius:'10px',background:kind==='danger'?'rgba(190,65,75,.12)':'transparent',
+    border:0,borderRadius:'10px',
+    background:kind==='danger'?'rgba(190,65,75,.12)':'transparent',
     color:kind==='danger'?'#ef858b':'inherit',textAlign:'right',
     font:'600 14px Arial,Tahoma,sans-serif',cursor:'pointer'
    });
-   b.addEventListener('mouseenter',()=>b.style.background=kind==='danger'?'rgba(190,65,75,.2)':'rgba(125,145,190,.14)');
-   b.addEventListener('mouseleave',()=>b.style.background=kind==='danger'?'rgba(190,65,75,.12)':'transparent');
-   b.addEventListener('click',action);menu.append(b);return b;
+   button.addEventListener('click',action);menu.append(button);
   };
-  makeItem('👤  الملف الشخصي',()=>{location.href='./profile.html'});
+  makeItem('👤  الملف الشخصي',()=>location.href='./profile.html');
   const separator=document.createElement('div');
-  Object.assign(separator.style,{height:'1px',margin:'5px 4px',background:'var(--border-color, rgba(150,170,220,.2))'});
+  Object.assign(separator.style,{height:'1px',margin:'5px 4px',background:'var(--ui-border, rgba(150,170,220,.2))'});
   menu.append(separator);
+  const placeMenu=()=>{
+   const r=avatar.getBoundingClientRect(),width=menu.offsetWidth||210,height=menu.offsetHeight||150;
+   menu.style.left=Math.max(8,Math.min(r.left+r.width-width,window.innerWidth-width-8))+'px';
+   menu.style.top=Math.max(8,Math.min(r.bottom+10,window.innerHeight-height-8))+'px';
+  };
   const signOut=async(mode)=>{
-   menu.querySelectorAll('button').forEach(b=>b.disabled=true);
+   menu.querySelectorAll('button').forEach(button=>button.disabled=true);
    try{
     const {supabase}=await import('./supabase.js');
     const {error}=await supabase.auth.signOut({scope:'local'});
     if(error)throw error;
     location.replace(mode==='switch'?'./index.html?switch_account=1':'./index.html?logged_out=1');
    }catch(error){
-    menu.querySelectorAll('button').forEach(b=>b.disabled=false);
+    menu.querySelectorAll('button').forEach(button=>button.disabled=false);
     alert('تعذر تنفيذ العملية: '+(error?.message||'خطأ غير متوقع'));
    }
   };
   makeItem('🔄  تبديل الحساب',()=>signOut('switch'));
   makeItem('↪  تسجيل الخروج',()=>signOut('logout'),'danger');
-  avatar.append(menu);
+  document.body.append(menu);
   avatar.addEventListener('click',event=>{
    if(event.target.closest('#profileAvatarMenu'))return;
    event.preventDefault();event.stopPropagation();
    const open=menu.style.display!=='block';
+   if(open)placeMenu();
    menu.style.display=open?'block':'none';
    avatar.setAttribute('aria-expanded',String(open));
   });
   document.addEventListener('click',event=>{
-   if(!avatar.contains(event.target)){menu.style.display='none';avatar.setAttribute('aria-expanded','false')}
+   if(!avatar.contains(event.target)&&!menu.contains(event.target)){
+    menu.style.display='none';avatar.setAttribute('aria-expanded','false');
+   }
   });
   document.addEventListener('keydown',event=>{
-   if(event.key==='Escape'){menu.style.display='none';avatar.setAttribute('aria-expanded','false')}
+   if(event.key==='Escape'){menu.style.display='none';avatar.setAttribute('aria-expanded','false');}
   });
+  window.addEventListener('resize',()=>{if(menu.style.display==='block')placeMenu();});
+  window.addEventListener('scroll',()=>{if(menu.style.display==='block')placeMenu();},true);
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installProfileMenu,{once:true});
  else installProfileMenu();
-})();
+})();;
