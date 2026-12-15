@@ -49,7 +49,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.89';
+ const appVersion='1.0.90';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -687,10 +687,8 @@ if (!window.__shababnaPersonalNotificationsRequested &&
       button.textContent='جاري فتح الحساب...';
       try{
        if(!navigator.onLine)throw new Error('تبديل الحساب يحتاج اتصالًا بالإنترنت.');
-       const raw=JSON.parse(localStorage.getItem('shababna-remembered-accounts-v1')||'[]').find(item=>item.userId===account.userId);
-       if(!raw?.access_token||!raw?.refresh_token)throw new Error('جلسة الحساب غير محفوظة. سجّل الدخول به مرة أخرى.');
-       const {error}=await supabase.auth.setSession({access_token:raw.access_token,refresh_token:raw.refresh_token});
-       if(error)throw error;
+       const {activateRememberedAccount}=await import('./supabase.js');
+       await activateRememberedAccount(account.userId);
        location.reload();
       }catch(error){
        alert('تعذر فتح الحساب: '+(error?.message||'خطأ غير متوقع'));
