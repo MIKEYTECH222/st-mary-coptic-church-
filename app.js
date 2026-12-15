@@ -291,8 +291,11 @@ if(supabase) supabase.auth.onAuthStateChange((event, session) => {
    تشغيل الصفحة
 ===================================== */
 
-if (new URLSearchParams(location.search).get("logged_out") === "1") {
-  showMessage("accountMessage", "تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مرة أخرى.");
+const pageParams = new URLSearchParams(location.search);
+if (pageParams.get("logged_out") === "1") {
+  showMessage("accountMessage", "تم تسجيل الخروج من هذا الجهاز. يمكنك تسجيل الدخول مرة أخرى.");
+} else if (pageParams.get("switch_account") === "1") {
+  showMessage("accountMessage", "تم تبديل الحساب. سجّل الدخول بالبريد وكلمة مرور الحساب الآخر.");
 }
 
 await logoutIfNeeded();
