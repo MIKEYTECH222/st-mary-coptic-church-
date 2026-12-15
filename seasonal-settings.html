@@ -271,7 +271,7 @@ $("settingsForm").addEventListener("submit",async event=>{
  await logUserEvent("UPDATE_SEASONAL_APPEARANCE",{holiday:currentId,enabled:c.enabled,audience_scope:c.audience_scope,audience_user_count:c.audience_user_ids.length,starts_on:c.starts_on,ends_on:c.ends_on,element_count:Object.values(c.elements).filter(Boolean).length});
 });
 $("preview").addEventListener("click",()=>{const c=captureCurrent();showPreview(c);say("دي معاينة العناصر المختارة في الصفحة الحالية فقط، ولم يتم حفظها بعد.",true)});
-$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut();location.replace("./index.html?logged_out=1")});
+$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut({scope:"local"});location.replace("./index.html?logged_out=1")});
 await init();
 </script>
 <script src="./install.js"></script><script src="./theme.js?v=33"></script><script type="module" src="./activity-tracker.js?v=1"></script>
