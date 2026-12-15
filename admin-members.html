@@ -126,7 +126,7 @@ function render(){
  say("تم تحميل الحسابات.");
 }
 $("filter").addEventListener("change",render);$("search").addEventListener("input",render);
-$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT"); await supabase.auth.signOut();
+$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT"); await supabase.auth.signOut({scope:"local"});
   location.replace("./index.html?logged_out=1");});
 await init();
 </script>
