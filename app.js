@@ -298,4 +298,67 @@ if (pageParams.get("logged_out") === "1") {
   showMessage("accountMessage", "تم تبديل الحساب. سجّل الدخول بالبريد وكلمة مرور الحساب الآخر.");
 }
 
+
+async function renderRememberedAccounts() {
+  if (!supabase || !navigator.onLine || !document.querySelector(".auth-container")) return;
+  try {
+    const { getRememberedAccounts, removeRememberedAccount } = await import("./supabase.js");
+    const accounts = getRememberedAccounts();
+    let panel = $("rememberedAccounts");
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "rememberedAccounts";
+      panel.className = "remembered-accounts hidden";
+      panel.setAttribute("aria-label", "الحسابات المحفوظة");
+      $("accountMessage")?.before(panel);
+    }
+    panel.replaceChildren();
+    if (!accounts.length) { panel.classList.add("hidden"); return; }
+    panel.classList.remove("hidden");
+    const heading = document.createElement("h3");
+    heading.textContent = "الحسابات المحفوظة على هذا الجهاز";
+    panel.append(heading);
+    accounts.forEach(account => {
+      const row = document.createElement("div");
+      row.className = "remembered-account";
+      const use = document.createElement("button");
+      use.type = "button";
+      use.className = "remembered-account-use";
+      use.textContent = (account.fullName && account.fullName !== account.email ? account.fullName + " · " : "") + account.email;
+      use.addEventListener("click", async () => {
+        if (!navigator.onLine) { showMessage("accountMessage", "تبديل الحساب يحتاج اتصالًا بالإنترنت."); return; }
+        setLoading(use, true, "فتح الحساب");
+        showLoader("جاري فتح الحساب المحفوظ...");
+        try {
+          const raw = JSON.parse(localStorage.getItem("shababna-remembered-accounts-v1") || "[]").find(item => item.userId === account.userId);
+          if (!raw?.access_token || !raw?.refresh_token) throw new Error("بيانات الحساب المحفوظ غير مكتملة.");
+          const { error } = await supabase.auth.setSession({ access_token: raw.access_token, refresh_token: raw.refresh_token });
+          if (error) throw error;
+          showMessage("accountMessage", "تم فتح الحساب المحفوظ. جاري التحويل...");
+          setTimeout(() => routeUser(), 80);
+        } catch (error) {
+          showMessage("accountMessage", "تعذر فتح الحساب المحفوظ. احذفه من القائمة وسجّل الدخول به مرة أخرى. " + (error?.message || ""));
+          hideLoader();
+          setLoading(use, false, account.email);
+        }
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "remembered-account-remove";
+      remove.textContent = "إزالة";
+      remove.setAttribute("aria-label", "إزالة الحساب المحفوظ " + account.email);
+      remove.addEventListener("click", () => {
+        removeRememberedAccount(account.userId);
+        row.remove();
+        if (!panel.querySelector(".remembered-account")) panel.classList.add("hidden");
+      });
+      row.append(use, remove);
+      panel.append(row);
+    });
+  } catch (error) {
+    console.warn("Remembered accounts are unavailable:", error);
+  }
+}
+
 await logoutIfNeeded();
+await renderRememberedAccounts();
