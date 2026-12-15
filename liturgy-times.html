@@ -420,7 +420,7 @@ async function init(){
    else{const list=lists.find(item=>item.id===id);if(list)fillEditor(list)}
   });
  }
- $("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut();location.replace("./index.html?logged_out=1")});
+ $("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut({scope:"local"});location.replace("./index.html?logged_out=1")});
  $("enablePushAlerts").addEventListener("click",async()=>{
   const button=$("enablePushAlerts");button.disabled=true;button.textContent="⏳ جاري التفعيل...";
   try{
