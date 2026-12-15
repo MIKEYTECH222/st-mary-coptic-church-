@@ -64,6 +64,38 @@ export function removeRememberedAccount(userId) {
   catch (error) { console.warn("Could not update remembered accounts:", error); }
 }
 
+// Restore a saved account without losing the currently active account if restoration fails.
+// Supabase refresh tokens rotate, so always verify the resulting user and save the newest pair.
+export async function activateRememberedAccount(userId) {
+  const saved = readRememberedAccounts().find(item => item.userId === userId);
+  if (!saved) throw new Error("الحساب غير موجود في قائمة الحسابات المحفوظة.");
+  if (!navigator.onLine) throw new Error("تبديل الحساب يحتاج اتصالًا بالإنترنت.");
+
+  const first = await supabase.auth.setSession({
+    access_token: saved.access_token,
+    refresh_token: saved.refresh_token
+  });
+
+  let result = first;
+  if (first.error && /Auth session missing/i.test(first.error.message || "")) {
+    // Clear only the active local session, not the remembered-account vault, then retry once.
+    const signedOut = await supabase.auth.signOut({ scope: "local" });
+    if (signedOut.error) throw signedOut.error;
+    result = await supabase.auth.setSession({
+      access_token: saved.access_token,
+      refresh_token: saved.refresh_token
+    });
+  }
+
+  if (result.error) throw result.error;
+  const session = result.data?.session;
+  if (!session?.user?.id || session.user.id !== userId) {
+    throw new Error("لم يتم استرجاع الحساب المطلوب. سجّل الدخول إليه مرة أخرى لتحديث الجلسة المحفوظة.");
+  }
+  rememberSession(session);
+  return session;
+}
+
 // The browser already has the signed Supabase session. Reuse it for UI routing
 // instead of calling Auth GET /user on every page navigation. This is NOT an
 // authorization boundary: every protected database read/write is still checked
