@@ -12,7 +12,8 @@ export const supabase = createClient(
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
-      storage: window.localStorage
+      storage: window.localStorage,
+      storageKey: "sb-gqbtgkshqjvohezbedcz-auth-token"
     },
   }
 );
@@ -64,35 +65,56 @@ export function removeRememberedAccount(userId) {
   catch (error) { console.warn("Could not update remembered accounts:", error); }
 }
 
-// Restore a saved account without losing the currently active account if restoration fails.
-// Supabase refresh tokens rotate, so always verify the resulting user and save the newest pair.
+// Restore through an isolated, short-lived Auth client. Never run setSession on the
+// live app client: that client may be refreshing its current user's token at the same time.
+// Once the selected session is validated, replace the single active-session storage entry
+// and reload so every page starts with the selected account from a clean Auth state.
+const SUPABASE_STORAGE_KEY = "sb-gqbtgkshqjvohezbedcz-auth-token";
+function withAuthTimeout(promise, ms = 15000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("استغرق الاتصال بخدمة تسجيل الدخول أكثر من 15 ثانية. جرّب مرة أخرى.")), ms);
+    promise.then(value => { clearTimeout(timer); resolve(value); }, error => { clearTimeout(timer); reject(error); });
+  });
+}
 export async function activateRememberedAccount(userId) {
   const saved = readRememberedAccounts().find(item => item.userId === userId);
   if (!saved) throw new Error("الحساب غير موجود في قائمة الحسابات المحفوظة.");
   if (!navigator.onLine) throw new Error("تبديل الحساب يحتاج اتصالًا بالإنترنت.");
 
-  const first = await supabase.auth.setSession({
-    access_token: saved.access_token,
-    refresh_token: saved.refresh_token
+  const isolatedAuth = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: "shababna-switch-" + userId
+    }
   });
 
-  let result = first;
-  if (first.error && /Auth session missing/i.test(first.error.message || "")) {
-    // Clear only the active local session, not the remembered-account vault, then retry once.
-    const signedOut = await supabase.auth.signOut({ scope: "local" });
-    if (signedOut.error) throw signedOut.error;
-    result = await supabase.auth.setSession({
-      access_token: saved.access_token,
-      refresh_token: saved.refresh_token
-    });
+  const { data, error } = await withAuthTimeout(isolatedAuth.auth.setSession({
+    access_token: saved.access_token,
+    refresh_token: saved.refresh_token
+  }));
+  if (error) {
+    if (/refresh token.*(not found|invalid|already used)|session not found/i.test(error.message || "")) {
+      throw new Error("جلسة هذا الحساب انتهت أو تم إبطالها. سجّل الدخول به مرة واحدة لتجديد الحفظ.");
+    }
+    throw error;
   }
 
-  if (result.error) throw result.error;
-  const session = result.data?.session;
+  const session = data?.session;
   if (!session?.user?.id || session.user.id !== userId) {
-    throw new Error("لم يتم استرجاع الحساب المطلوب. سجّل الدخول إليه مرة أخرى لتحديث الجلسة المحفوظة.");
+    throw new Error("لم يتم التحقق من الحساب المطلوب. لم يتم تغيير الحساب الحالي.");
   }
-  rememberSession(session);
+
+  // Stop the old user's background refresh before replacing the active session key.
+  try { await supabase.auth.stopAutoRefresh(); } catch (_) {}
+  try {
+    rememberSession(session);
+    window.localStorage.setItem(SUPABASE_STORAGE_KEY, JSON.stringify(session));
+  } catch (storageError) {
+    try { await supabase.auth.startAutoRefresh(); } catch (_) {}
+    throw new Error("تعذر حفظ جلسة الحساب على هذا الجهاز: " + (storageError?.message || "خطأ في التخزين"));
+  }
   return session;
 }
 
