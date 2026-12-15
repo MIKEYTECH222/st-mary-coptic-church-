@@ -674,6 +674,7 @@ if (!window.__shababnaPersonalNotificationsRequested &&
   makeItem('↪  تسجيل الخروج',()=>signOut('logout'),'danger');
   avatar.append(menu);
   avatar.addEventListener('click',event=>{
+   if(event.target.closest('#profileAvatarMenu'))return;
    event.preventDefault();event.stopPropagation();
    const open=menu.style.display!=='block';
    menu.style.display=open?'block':'none';
