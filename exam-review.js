@@ -946,7 +946,7 @@ async function init() {
     "click",
     async () => {
 
-      await logUserEvent("LOGOUT"); await supabase.auth.signOut();
+      await logUserEvent("LOGOUT"); await supabase.auth.signOut({scope:"local"});
 
       location.replace("./index.html?logged_out=1");
 
