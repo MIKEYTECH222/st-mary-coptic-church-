@@ -49,7 +49,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.88';
+ const appVersion='1.0.89';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -654,34 +654,78 @@ if (!window.__shababnaPersonalNotificationsRequested &&
   };
   makeItem('👤  الملف الشخصي',()=>location.href='./profile.html');
   const separator=document.createElement('div');
-  Object.assign(separator.style,{height:'1px',margin:'5px 4px',background:'var(--ui-border, rgba(150,170,220,.2))'});
+  Object.assign(separator.style,{height:'1px',margin:'7px 4px',background:'var(--ui-border, rgba(150,170,220,.2))'});
   menu.append(separator);
-  const placeMenu=()=>{
-   const r=avatar.getBoundingClientRect(),width=menu.offsetWidth||210,height=menu.offsetHeight||150;
-   menu.style.left=Math.max(8,Math.min(r.left+r.width-width,window.innerWidth-width-8))+'px';
-   menu.style.top=Math.max(8,Math.min(r.bottom+10,window.innerHeight-height-8))+'px';
+  const accountsHeading=document.createElement('div');
+  accountsHeading.textContent='التبديل بين الحسابات';
+  Object.assign(accountsHeading.style,{padding:'7px 12px 4px',font:'bold 12px Arial,Tahoma,sans-serif',opacity:'.72'});
+  menu.append(accountsHeading);
+  const accountsList=document.createElement('div');
+  accountsList.id='profileAvatarAccounts';
+  menu.append(accountsList);
+  const loadAccounts=async()=>{
+   accountsList.replaceChildren();
+   try{
+    const {supabase,getRememberedAccounts}=await import('./supabase.js');
+    const [{data:{session}}]=await Promise.all([supabase.auth.getSession()]);
+    const accounts=getRememberedAccounts();
+    if(!accounts.length){
+     const empty=document.createElement('div');
+     empty.textContent='سجّل الدخول بالحسابات أول مرة لتظهر هنا';
+     Object.assign(empty.style,{padding:'9px 12px',font:'12px Arial,Tahoma,sans-serif',opacity:'.7',lineHeight:'1.6'});
+     accountsList.append(empty);
+    }
+    accounts.forEach(account=>{
+     const button=document.createElement('button');
+     button.type='button';
+     button.textContent=(account.userId===session?.user?.id?'✓ ':'')+(account.fullName&&account.fullName!==account.email?account.fullName+' · ':'')+account.email;
+     button.setAttribute('role','menuitem');
+     Object.assign(button.style,{display:'block',width:'100%',padding:'10px 12px',margin:'3px 0',border:0,borderRadius:'10px',background:account.userId===session?.user?.id?'rgba(100,140,220,.2)':'transparent',color:'inherit',textAlign:'right',font:'600 12px Arial,Tahoma,sans-serif',cursor:'pointer',overflowWrap:'anywhere'});
+     button.disabled=account.userId===session?.user?.id;
+     button.addEventListener('click',async()=>{
+      accountsList.querySelectorAll('button').forEach(item=>item.disabled=true);
+      button.textContent='جاري فتح الحساب...';
+      try{
+       if(!navigator.onLine)throw new Error('تبديل الحساب يحتاج اتصالًا بالإنترنت.');
+       const raw=JSON.parse(localStorage.getItem('shababna-remembered-accounts-v1')||'[]').find(item=>item.userId===account.userId);
+       if(!raw?.access_token||!raw?.refresh_token)throw new Error('جلسة الحساب غير محفوظة. سجّل الدخول به مرة أخرى.');
+       const {error}=await supabase.auth.setSession({access_token:raw.access_token,refresh_token:raw.refresh_token});
+       if(error)throw error;
+       location.reload();
+      }catch(error){
+       alert('تعذر فتح الحساب: '+(error?.message||'خطأ غير متوقع'));
+       await loadAccounts();
+      }
+     });
+     accountsList.append(button);
+    });
+   }catch(error){
+    const failed=document.createElement('div');
+    failed.textContent='تعذر تحميل الحسابات المحفوظة';
+    Object.assign(failed.style,{padding:'9px 12px',font:'12px Arial,Tahoma,sans-serif'});
+    accountsList.append(failed);
+   }
   };
-  const signOut=async(mode)=>{
-   menu.querySelectorAll('button').forEach(button=>button.disabled=true);
+  makeItem('↪  تسجيل الخروج',async()=>{
    try{
     const {supabase}=await import('./supabase.js');
     const {error}=await supabase.auth.signOut({scope:'local'});
     if(error)throw error;
-    location.replace(mode==='switch'?'./index.html?switch_account=1':'./index.html?logged_out=1');
-   }catch(error){
-    menu.querySelectorAll('button').forEach(button=>button.disabled=false);
-    alert('تعذر تنفيذ العملية: '+(error?.message||'خطأ غير متوقع'));
-   }
-  };
-  makeItem('🔄  تبديل الحساب',()=>signOut('switch'));
-  makeItem('↪  تسجيل الخروج',()=>signOut('logout'),'danger');
+    location.replace('./index.html?logged_out=1');
+   }catch(error){alert('تعذر تسجيل الخروج: '+(error?.message||'خطأ غير متوقع'));}
+  },'danger');
   document.body.append(menu);
-  avatar.addEventListener('click',event=>{
+  const placeMenu=()=>{
+   const r=avatar.getBoundingClientRect(),width=menu.offsetWidth||240,height=menu.offsetHeight||220;
+   menu.style.left=Math.max(8,Math.min(r.left+r.width-width,window.innerWidth-width-8))+'px';
+   menu.style.top=Math.max(8,Math.min(r.bottom+10,window.innerHeight-height-8))+'px';
+  };
+  avatar.addEventListener('click',async event=>{
    if(event.target.closest('#profileAvatarMenu'))return;
    event.preventDefault();event.stopPropagation();
    const open=menu.style.display!=='block';
-   if(open)placeMenu();
-   menu.style.display=open?'block':'none';
+   if(open){menu.style.display='block';await loadAccounts();placeMenu();}
+   else menu.style.display='none';
    avatar.setAttribute('aria-expanded',String(open));
   });
   document.addEventListener('click',event=>{
