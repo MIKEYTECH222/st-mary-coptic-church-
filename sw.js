@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v111";
+const CACHE_NAME = "shababna-app-v112";
 
 const APP_FILES = [
   "./",
@@ -70,6 +70,7 @@ const APP_FILES = [
   "./theme.js?v=56",
   "./theme.js?v=57",
   "./theme.js?v=58",
+  "./theme.js?v=59",
   "./theme.js?v=52",
   "./theme.js?v=53",
   "./theme.css?v=19",
@@ -347,7 +348,7 @@ self.addEventListener("fetch", event => {
   }
 
   // Serve the current theme engine to pages that still reference the previous cache-busted URL.
-  if (url.origin === self.location.origin && url.pathname.endsWith("/theme.js") && ["25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","52","53","54","55","56","57"].includes(url.searchParams.get("v"))) {
+  if (url.origin === self.location.origin && url.pathname.endsWith("/theme.js") && ["25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","52","53","54","55","56","57","58"].includes(url.searchParams.get("v"))) {
     event.respondWith(fetch(new URL("./theme.js?v=58", self.location.href), { cache: "reload" }));
     return;
   }
