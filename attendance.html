@@ -148,7 +148,7 @@ async function loadAttendance(){
 }
 $("group").addEventListener("change",loadSessions);
 $("session").addEventListener("change",loadAttendance);
-$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT"); await supabase.auth.signOut();
+$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT"); await supabase.auth.signOut({scope:"local"});
   location.replace("./index.html?logged_out=1");});
 await init();
 </script>
