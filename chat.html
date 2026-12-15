@@ -264,7 +264,7 @@ $("cancelCreateGroup").onclick=()=>$("groupModal").classList.add("hidden");$("sa
 $("manageMembers").onclick=openMembersModal;$("closeMembers").onclick=()=>$("membersModal").classList.add("hidden");$("saveMembers").onclick=saveMembers;$("memberSearch").oninput=renderMemberChoices;
 $("refreshQuestions").onclick=loadQuestions;document.querySelectorAll("[data-qfilter]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-qfilter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");qFilter=b.dataset.qfilter;renderQuestions()});
 $("enablePush").onclick=async()=>{const b=$("enablePush");b.disabled=true;try{await ensurePush()}catch(e){alert(e.message||"تعذر تفعيل الإشعارات.")}finally{b.disabled=false}};
-$("logout").onclick=async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut();location.replace("./index.html?logged_out=1")};
+$("logout").onclick=async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut({scope:"local"});location.replace("./index.html?logged_out=1")};
 
 async function init(){
  const {data:{user:u},error:ae}=await supabase.auth.getUser();if(ae||!u){location.replace("./account.html");return}user=u;
