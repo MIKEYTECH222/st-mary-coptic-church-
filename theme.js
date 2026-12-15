@@ -49,7 +49,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.84';
+ const appVersion='1.0.85';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -617,3 +617,35 @@ if (!window.__shababnaPersonalNotificationsRequested &&
   }
  })();
 }
+
+// Account switching: sign out only this browser session, then show the login screen.
+(()=>{
+ const installAccountSwitch=()=>{
+  const logout=document.querySelector('#logoutBtn, #logout');
+  if(!logout||document.getElementById('switchAccountBtn'))return;
+  const button=document.createElement('button');
+  button.id='switchAccountBtn';button.type='button';button.textContent='تبديل الحساب';
+  button.title='تسجيل الخروج من هذا الحساب وفتح تسجيل الدخول لحساب آخر';
+  Object.assign(button.style,{
+   marginInlineEnd:'8px',padding:'10px 14px',borderRadius:'12px',
+   border:'1px solid rgba(150,170,255,.28)',background:'rgba(75,95,145,.22)',
+   color:'inherit',font:'600 14px Arial,Tahoma,sans-serif',cursor:'pointer'
+  });
+  button.addEventListener('click',async()=>{
+   if(button.disabled)return;
+   button.disabled=true;button.textContent='جاري تبديل الحساب...';
+   try{
+    const {supabase}=await import('./supabase.js');
+    const {error}=await supabase.auth.signOut({scope:'local'});
+    if(error)throw error;
+    location.replace('./index.html?switch_account=1');
+   }catch(error){
+    button.disabled=false;button.textContent='تبديل الحساب';
+    alert('تعذر تبديل الحساب: '+(error?.message||'خطأ غير متوقع'));
+   }
+  });
+  logout.insertAdjacentElement('beforebegin',button);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installAccountSwitch,{once:true});
+ else installAccountSwitch();
+})();
