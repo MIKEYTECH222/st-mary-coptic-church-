@@ -49,7 +49,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.93';
+ const appVersion='1.0.97';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -808,3 +808,60 @@ if (!window.__shababnaBirthdayGreetingCheck) {
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installProfileMenu,{once:true});
  else installProfileMenu();
 })();;
+
+
+// Ask signed-in users to enable browser notifications when they have not enabled them yet.
+(()=>{
+ const run=async()=>{
+  try{
+   if(!('Notification' in window))return;
+   const {supabase}=await import('./supabase.js');
+   const {data:{user},error}=await supabase.auth.getUser();
+   if(error||!user||Notification.permission==='granted')return;
+   const key='shababna-notification-prompt-dismissed-'+user.id;
+   try{if(sessionStorage.getItem(key)==='1')return}catch(_){}
+   const show=()=>{
+    if(document.getElementById('shababna-notification-prompt'))return;
+    const overlay=document.createElement('div');overlay.id='shababna-notification-prompt';
+    Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'2147482500',display:'grid',placeItems:'center',padding:'20px',background:'rgba(3,8,20,.72)',backdropFilter:'blur(8px)',fontFamily:'Arial,Tahoma,sans-serif',direction:'rtl'});
+    const card=document.createElement('section');
+    Object.assign(card.style,{width:'min(440px,100%)',padding:'24px',borderRadius:'22px',border:'1px solid rgba(150,180,230,.28)',background:'var(--ui-surface,#172238)',color:'var(--ui-text,#f5f6ff)',boxShadow:'0 22px 70px rgba(0,0,0,.4)',textAlign:'center'});
+    const title=document.createElement('h2');title.textContent='🔔 فعّل إشعارات الكنيسة';
+    Object.assign(title.style,{margin:'0 0 12px',fontSize:'21px'});
+    const desc=document.createElement('p');
+    desc.textContent=Notification.permission==='denied'
+      ?'إشعارات الموقع مقفولة من إعدادات المتصفح. افتح إعدادات الموقع واسمح بالإشعارات، وبعدها ارجع للموقع.'
+      :'علشان توصلك تنبيهات الخدمة ومواعيد القداسات والتهاني أول ما تحصل، اسمح للموقع بإرسال الإشعارات على جهازك.';
+    Object.assign(desc.style,{lineHeight:'1.9',fontSize:'14px',opacity:'.86',margin:'0 0 18px'});
+    const enable=document.createElement('button');enable.type='button';enable.textContent=Notification.permission==='denied'?'طريقة تفعيل الإشعارات':'تفعيل الإشعارات';
+    Object.assign(enable.style,{width:'100%',padding:'13px',border:0,borderRadius:'12px',background:'linear-gradient(135deg,#647ee8,#465bb4)',color:'#fff',fontWeight:'bold',fontSize:'15px',cursor:'pointer'});
+    const later=document.createElement('button');later.type='button';later.textContent='لاحقًا';
+    Object.assign(later.style,{marginTop:'10px',padding:'10px 18px',border:0,background:'transparent',color:'inherit',opacity:'.75',cursor:'pointer'});
+    const close=()=>{try{sessionStorage.setItem(key,'1')}catch(_){};overlay.remove()};
+    later.addEventListener('click',close);
+    enable.addEventListener('click',async()=>{
+     if(Notification.permission==='denied'){
+      desc.textContent='من إعدادات المتصفح اضغط على علامة القفل بجوار عنوان الموقع، ثم إعدادات الموقع ← الإشعارات ← سماح، وبعدها حدّث الصفحة.';
+      enable.textContent='فهمت';
+      enable.onclick=close;
+      return;
+     }
+     enable.disabled=true;enable.textContent='جاري التفعيل...';
+     try{
+      const permission=await Notification.requestPermission();
+      if(permission==='granted'){
+       if('serviceWorker' in navigator)await navigator.serviceWorker.register('./sw.js');
+       overlay.remove();
+      }else{
+       desc.textContent='لم يتم السماح بالإشعارات. تقدر تفعّلها لاحقًا من إعدادات الموقع في المتصفح.';
+       enable.disabled=false;enable.textContent='حاول مرة أخرى';
+      }
+     }catch(e){desc.textContent='تعذر تفعيل الإشعارات: '+(e?.message||e);enable.disabled=false;enable.textContent='حاول مرة أخرى'}
+    });
+    card.append(title,desc,enable,later);overlay.append(card);document.body.append(overlay);
+   };
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show,{once:true});else show();
+  }catch(e){console.warn('Notification setup prompt unavailable:',e?.message||e)}
+ };
+ run();
+})();
