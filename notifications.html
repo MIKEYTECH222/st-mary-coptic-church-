@@ -183,7 +183,7 @@ async function loadNotifications(){
     card.className = "notice"+(n.read_at?" read":"");
 
     const title = document.createElement("strong");
-    title.textContent = n.notification_type === "birthday" ? "🎂 تهنئة بعيد الميلاد" : (n.read_at ? "إشعار مقروء" : "🔔 تنبيه جديد");
+    title.textContent = n.notification_type === "birthday" ? "🎂 تهنئة بعيد الميلاد" : n.notification_type === "birthday_reminder_7" ? "📅 تذكير بعيد ميلاد بعد أسبوع" : n.notification_type === "birthday_reminder_3" ? "⏰ تذكير بعيد ميلاد بعد 3 أيام" : (n.read_at ? "إشعار مقروء" : "🔔 تنبيه جديد");
 
     const message = document.createElement("p");
     message.textContent = n.message;
