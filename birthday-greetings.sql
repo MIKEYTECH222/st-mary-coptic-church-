@@ -156,31 +156,25 @@ declare
   v_recipient record;
 begin
   for v_profile in
-    select id, full_name, birth_date, group_id
+    select id, full_name, birth_date, group_id, role, approval_status
     from public.profiles
-    where birth_date is not null
-      and role = 'member'
-      and approval_status = 'approved'
+    where birth_date is not null and approval_status = 'approved'
   loop
     v_month := extract(month from v_profile.birth_date)::integer;
     v_day := extract(day from v_profile.birth_date)::integer;
-    v_birthday_date := make_date(
-      v_year, v_month,
-      least(v_day, extract(day from (make_date(v_year, v_month, 1) + interval '1 month - 1 day'))::integer)
-    );
+    v_birthday_date := make_date(v_year, v_month,
+      least(v_day, extract(day from (make_date(v_year, v_month, 1) + interval '1 month - 1 day'))::integer));
     v_birthday_year := v_year;
 
     if v_birthday_date < v_today then
       v_birthday_year := v_year + 1;
-      v_birthday_date := make_date(
-        v_birthday_year, v_month,
-        least(v_day, extract(day from (make_date(v_birthday_year, v_month, 1) + interval '1 month - 1 day'))::integer)
-      );
+      v_birthday_date := make_date(v_birthday_year, v_month,
+        least(v_day, extract(day from (make_date(v_birthday_year, v_month, 1) + interval '1 month - 1 day'))::integer));
     end if;
 
     v_days_until := v_birthday_date - v_today;
 
-    if v_days_until in (7, 3) then
+    if v_profile.role = 'member' and v_days_until in (7, 3) then
       v_message := '🎂 تذكير: عيد ميلاد '
         || coalesce(nullif(btrim(v_profile.full_name), ''), 'أحد أعضاء الخدمة')
         || ' يوم ' || to_char(v_birthday_date, 'DD/MM/YYYY')
@@ -188,18 +182,14 @@ begin
         || ' على عيد ميلاده.';
 
       for v_recipient in
-        select p.id
-        from public.profiles p
+        select p.id from public.profiles p
         where p.role = 'admin' and p.approval_status = 'approved'
         union
         select a.servant_id as id
         from public.servant_group_assignments a
-        join public.profiles s
-          on s.id = a.servant_id
-         and s.role = 'servant'
-         and s.approval_status = 'approved'
-        where v_profile.group_id is not null
-          and a.group_id = v_profile.group_id
+        join public.profiles s on s.id = a.servant_id
+          and s.role = 'servant' and s.approval_status = 'approved'
+        where v_profile.group_id is not null and a.group_id = v_profile.group_id
       loop
         v_claimed := null;
         insert into public.birthday_reminder_deliveries
@@ -211,14 +201,8 @@ begin
         if v_claimed is not null then
           insert into public.servant_notifications
             (id, servant_id, member_id, message, notification_type, created_at)
-          values (
-            nextval('public.servant_notifications_id_seq'),
-            v_recipient.id,
-            v_profile.id,
-            v_message,
-            case when v_days_until = 7 then 'birthday_reminder_7' else 'birthday_reminder_3' end,
-            now()
-          );
+          values (nextval('public.servant_notifications_id_seq'), v_recipient.id, v_profile.id,
+            v_message, case when v_days_until = 7 then 'birthday_reminder_7' else 'birthday_reminder_3' end, now());
           v_sent := v_sent + 1;
         end if;
       end loop;
