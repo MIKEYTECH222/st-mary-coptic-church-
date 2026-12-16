@@ -49,7 +49,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.91';
+ const appVersion='1.0.92';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -618,6 +618,56 @@ if (!window.__shababnaPersonalNotificationsRequested &&
  })();
 }
 
+
+
+// Birthday greetings: one persistent in-app notification per account per year.
+if (!window.__shababnaBirthdayGreetingCheck) {
+ window.__shababnaBirthdayGreetingCheck = true;
+ (async () => {
+  try {
+   if (!navigator.onLine) return;
+   const { supabase } = await import('./supabase.js');
+   const { data: { user }, error: userError } = await supabase.auth.getUser();
+   if (userError || !user) return;
+   const { data: sent, error } = await supabase.rpc('send_own_birthday_greeting');
+   if (error) {
+    console.warn('Birthday greeting check unavailable:', error.message || error);
+    return;
+   }
+   if (sent !== true) return;
+
+   const message = '🎂 عيد ميلاد سعيد! كل سنة وأنت طيب. ربنا يبارك حياتك ويفرح قلبك، ويملأ سنتك الجديدة سلام ونعمة ومحبة. ❤️';
+   const toast = document.createElement('button');
+   toast.type = 'button';
+   toast.setAttribute('role', 'status');
+   toast.textContent = message + ' — من أسرة الكنيسة';
+   Object.assign(toast.style, {
+    position: 'fixed', top: 'calc(16px + env(safe-area-inset-top))',
+    right: '16px', zIndex: '1000001', width: 'min(420px,calc(100vw - 32px))',
+    padding: '17px 19px', borderRadius: '18px',
+    border: '1px solid rgba(255,255,255,.28)',
+    background: 'linear-gradient(135deg,#7651a8,#293c70)',
+    color: '#fff', textAlign: 'right', lineHeight: '1.9',
+    boxShadow: '0 14px 40px rgba(0,0,0,.32)', cursor: 'pointer',
+    font: 'bold 14px Arial,Tahoma,sans-serif'
+   });
+   toast.addEventListener('click', () => { location.href = './notifications.html'; });
+   document.body.append(toast);
+   setTimeout(() => toast.remove(), 14000);
+
+   if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.ready.then(reg => reg.showNotification(
+     '🎂 عيد ميلاد سعيد من أسرة الكنيسة',
+     { body: message, icon: './Untitled-1.png', badge: './Untitled-1.png',
+       tag: 'shababna-birthday-' + user.id,
+       data: { url: './notifications.html' } }
+    )).catch(() => {});
+   }
+  } catch (error) {
+   console.warn('Birthday greeting unavailable:', error?.message || error);
+  }
+ })();
+}
 
 // Profile avatar menu: actions are rendered outside the clipped avatar circle.
 (()=>{
