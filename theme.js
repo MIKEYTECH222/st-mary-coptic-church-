@@ -620,7 +620,7 @@ if (!window.__shababnaPersonalNotificationsRequested &&
 
 
 
-// Birthday greetings: one persistent in-app notification per account per year.
+// Birthday greetings: persistent delivery plus a once-per-day welcome toast.
 if (!window.__shababnaBirthdayGreetingCheck) {
  window.__shababnaBirthdayGreetingCheck = true;
  (async () => {
@@ -629,21 +629,39 @@ if (!window.__shababnaBirthdayGreetingCheck) {
    const { supabase } = await import('./supabase.js');
    const { data: { user }, error: userError } = await supabase.auth.getUser();
    if (userError || !user) return;
-   const { data: sent, error } = await supabase.rpc('send_own_birthday_greeting');
-   if (error) {
-    console.warn('Birthday greeting check unavailable:', error.message || error);
-    return;
-   }
-   if (sent !== true) return;
 
-   const message = '🎂 عيد ميلاد سعيد! كل سنة وأنت طيب. ربنا يبارك حياتك ويفرح قلبك، ويملأ سنتك الجديدة سلام ونعمة ومحبة. ❤️';
+   // Fallback for a user who opens the site before the scheduled hourly job runs.
+   const { error: sendError } = await supabase.rpc('send_own_birthday_greeting');
+   if (sendError) console.warn('Birthday greeting check unavailable:', sendError.message || sendError);
+
+   const { data: notice, error: noticeError } = await supabase
+    .from('servant_notifications')
+    .select('message,created_at,read_at')
+    .eq('servant_id', user.id)
+    .eq('notification_type', 'birthday')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+   if (noticeError || !notice || notice.read_at) return;
+
+   const cairoDate = value => new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit'
+   }).format(value);
+   const today = cairoDate(new Date());
+   if (cairoDate(new Date(notice.created_at)) !== today) return;
+
+   const toastKey = 'shababna-birthday-toast-' + user.id + '-' + today;
+   try { if (localStorage.getItem(toastKey) === '1') return; } catch (_) {}
+   try { localStorage.setItem(toastKey, '1'); } catch (_) {}
+
+   const message = notice.message || '🎂 عيد ميلاد سعيد! ربنا يبارك حياتك ويفرح قلبك. ❤️';
    const toast = document.createElement('button');
    toast.type = 'button';
    toast.setAttribute('role', 'status');
-   toast.textContent = message + ' — من أسرة الكنيسة';
+   toast.textContent = message;
    Object.assign(toast.style, {
     position: 'fixed', top: 'calc(16px + env(safe-area-inset-top))',
-    right: '16px', zIndex: '1000001', width: 'min(420px,calc(100vw - 32px))',
+    right: '16px', zIndex: '1000001', width: 'min(440px,calc(100vw - 32px))',
     padding: '17px 19px', borderRadius: '18px',
     border: '1px solid rgba(255,255,255,.28)',
     background: 'linear-gradient(135deg,#7651a8,#293c70)',
