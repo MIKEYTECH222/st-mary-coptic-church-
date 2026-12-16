@@ -36,7 +36,7 @@ button:disabled{opacity:.5}
 <h2>كل التنبيهات</h2>
 <p>هتظهر هنا تنبيهات الخدمة وتحويلات الرحلات وأي مراجعات مطلوبة.</p>
 <button id="enableNotifications" type="button">📲 تفعيل إشعارات الموبايل</button>
-<p id="pushStatus" style="color:#aab4cc;line-height:1.8">فعّل الإشعارات من هنا عشان يظهر تنبيه على الموبايل أثناء فتح الموقع أو التطبيق. استقبال التنبيه والموقع مقفول تمامًا يحتاج إعداد Push إضافي.</p>
+<p id="pushStatus" style="color:#aab4cc;line-height:1.8">فعّل الإشعارات من هنا لربط الجهاز بنظام Push واستقبال التنبيهات حتى لو الموقع مقفول.</p>
 <p id="message">جاري تحميل الإشعارات...</p>
 </section>
 <div id="notifications"></div>
@@ -99,25 +99,17 @@ async function init(){
 }
 
 async function enableMobileNotifications(){
-  if(!("Notification" in window)){
-    $("pushStatus").textContent="المتصفح ده لا يدعم إشعارات الويب. جرّب Chrome أو Safari بعد تثبيت الموقع على الشاشة الرئيسية.";
-    return;
-  }
-  if(!("serviceWorker" in navigator)){
-    $("pushStatus").textContent="المتصفح لا يدعم تشغيل خدمة الإشعارات.";
-    return;
-  }
-  const permission=await Notification.requestPermission();
-  if(permission!=="granted"){
-    $("pushStatus").textContent="لم يتم السماح بالإشعارات. فعّلها من إعدادات الموقع في المتصفح.";
-    return;
-  }
+  const button=$("enableNotifications");
+  button.disabled=true;
+  $("pushStatus").textContent="جاري ربط الجهاز بخدمة الإشعارات...";
   try{
-    await navigator.serviceWorker.register("./sw.js");
-    $("pushStatus").textContent="✅ تم تفعيل إذن الإشعارات على هذا الجهاز. التنبيه الفوري يعمل أثناء فتح الموقع أو التطبيق؛ استقبال التنبيه والموقع مقفول تمامًا يحتاج إعداد Push إضافي.";
+    if(typeof window.enableShababnaPush!=="function")throw new Error("حدّث الصفحة ثم حاول مرة أخرى.");
+    await window.enableShababnaPush();
+    $("pushStatus").textContent="✅ تم ربط الجهاز بنظام Push. هتوصلك التنبيهات حتى لو الموقع مقفول، طالما المتصفح والجهاز بيدعموا الإشعارات.";
+    button.textContent="✓ الإشعارات مفعّلة على هذا الجهاز";
   }catch(e){
-    $("pushStatus").textContent="تعذر تجهيز إشعارات الجهاز: "+(e?.message||e);
-  }
+    $("pushStatus").textContent="تعذر تفعيل الإشعارات: "+(e?.message||e);
+  }finally{button.disabled=false}
 }
 
 function setupLiveNotifications(){
@@ -242,7 +234,7 @@ $("logout").addEventListener("click",async()=>{
 init();
 </script>
   <script src="./install.js"></script>
-  <script src="./theme.js?v=45"></script>
+  <script src="./theme.js?v=64"></script>
   <script type="module" src="./activity-tracker.js?v=3"></script>
 </body>
 </html>
