@@ -49,7 +49,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.97';
+ const appVersion='1.0.98';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
@@ -810,6 +810,39 @@ if (!window.__shababnaBirthdayGreetingCheck) {
 })();;
 
 
+
+// Register this browser/device for real background Web Push delivery.
+(()=>{
+ const VAPID_PUBLIC_KEY='BFaU-p-vTQy56yXvp_VbvXu7zO2s1vgzWwyuAyIodlP7Imthc7hLKPQTbwqcsH_x-0MS1zHHqdqnIcJH0KWkWcU';
+ const decodeKey=value=>{
+  const padding='='.repeat((4-value.length%4)%4);
+  const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+ };
+ window.enableShababnaPush=async()=>{
+  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))
+   throw new Error('المتصفح لا يدعم إشعارات Push. جرّب Chrome أو ثبّت الموقع كتطبيق.');
+  let permission=Notification.permission;
+  if(permission!=='granted')permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('اسمح بالإشعارات من إعدادات المتصفح.');
+  const registration=await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeKey(VAPID_PUBLIC_KEY)});
+  const json=subscription.toJSON();
+  if(!json.keys?.p256dh||!json.keys?.auth)throw new Error('تعذر تجهيز مفاتيح اشتراك الإشعارات.');
+  const {supabase}=await import('./supabase.js');
+  const {data:{user},error:authError}=await supabase.auth.getUser();
+  if(authError||!user)throw new Error('سجّل الدخول أولًا لتفعيل إشعارات حسابك.');
+  const {error}=await supabase.from('push_subscriptions').upsert({
+   user_id:user.id,endpoint:subscription.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth,
+   user_agent:(navigator.userAgent||'').slice(0,500),updated_at:new Date().toISOString()
+  },{onConflict:'user_id,endpoint'});
+  if(error)throw error;
+  return {registration,subscription};
+ };
+})();
+
 // Ask signed-in users to enable browser notifications when they have not enabled them yet.
 (()=>{
  const run=async()=>{
@@ -817,8 +850,9 @@ if (!window.__shababnaBirthdayGreetingCheck) {
    if(!('Notification' in window))return;
    const {supabase}=await import('./supabase.js');
    const {data:{user},error}=await supabase.auth.getUser();
-   if(error||!user||Notification.permission==='granted')return;
+   if(error||!user)return;
    const key='shababna-notification-prompt-dismissed-'+user.id;
+   if(Notification.permission==='granted'&&'serviceWorker'in navigator){try{const reg=await navigator.serviceWorker.register('./sw.js');const existing=await reg.pushManager.getSubscription();if(existing){const {supabase}=await import('./supabase.js');const j=existing.toJSON();await supabase.from('push_subscriptions').upsert({user_id:user.id,endpoint:existing.endpoint,p256dh:j.keys?.p256dh,auth:j.keys?.auth,user_agent:(navigator.userAgent||'').slice(0,500),updated_at:new Date().toISOString()},{onConflict:'user_id,endpoint'});return}}catch(e){console.warn('Push subscription refresh failed:',e?.message||e)}}
    try{if(sessionStorage.getItem(key)==='1')return}catch(_){}
    const show=()=>{
     if(document.getElementById('shababna-notification-prompt'))return;
@@ -831,9 +865,9 @@ if (!window.__shababnaBirthdayGreetingCheck) {
     const desc=document.createElement('p');
     desc.textContent=Notification.permission==='denied'
       ?'إشعارات الموقع مقفولة من إعدادات المتصفح. افتح إعدادات الموقع واسمح بالإشعارات، وبعدها ارجع للموقع.'
-      :'علشان توصلك تنبيهات الخدمة ومواعيد القداسات والتهاني أول ما تحصل، اسمح للموقع بإرسال الإشعارات على جهازك.';
+      :'فعّل إشعارات الكنيسة على الجهاز ده علشان توصلك الرسائل والتهاني ومواعيد القداسات حتى لو قفلت الموقع.';
     Object.assign(desc.style,{lineHeight:'1.9',fontSize:'14px',opacity:'.86',margin:'0 0 18px'});
-    const enable=document.createElement('button');enable.type='button';enable.textContent=Notification.permission==='denied'?'طريقة تفعيل الإشعارات':'تفعيل الإشعارات';
+    const enable=document.createElement('button');enable.type='button';enable.textContent=Notification.permission==='denied'?'طريقة تفعيل الإشعارات':Notification.permission==='granted'?'ربط الجهاز بالإشعارات':'تفعيل الإشعارات';
     Object.assign(enable.style,{width:'100%',padding:'13px',border:0,borderRadius:'12px',background:'linear-gradient(135deg,#647ee8,#465bb4)',color:'#fff',fontWeight:'bold',fontSize:'15px',cursor:'pointer'});
     const later=document.createElement('button');later.type='button';later.textContent='لاحقًا';
     Object.assign(later.style,{marginTop:'10px',padding:'10px 18px',border:0,background:'transparent',color:'inherit',opacity:'.75',cursor:'pointer'});
@@ -850,7 +884,7 @@ if (!window.__shababnaBirthdayGreetingCheck) {
      try{
       const permission=await Notification.requestPermission();
       if(permission==='granted'){
-       if('serviceWorker' in navigator)await navigator.serviceWorker.register('./sw.js');
+       await window.enableShababnaPush();
        overlay.remove();
       }else{
        desc.textContent='لم يتم السماح بالإشعارات. تقدر تفعّلها لاحقًا من إعدادات الموقع في المتصفح.';
