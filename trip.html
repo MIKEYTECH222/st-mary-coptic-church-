@@ -34,7 +34,7 @@ async function init(){
  const {data:{user:u}}=await supabase.auth.getUser();if(!u){location.replace("account.html");return;}user=u;
  const {data:p,error:pe}=await supabase.from("profiles").select("id,full_name,role,approval_status,group_id").eq("id",u.id).maybeSingle();
  if(pe||!p||p.approval_status!=="approved"){$("content").textContent="يجب تسجيل الدخول بحساب معتمد.";return;}profile=p;staff=["admin","servant"].includes(p.role);
- const {data:e,error}=await supabase.from("events").select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url,price,payment_qr_url,seat_booking_enabled,bus_seat_count").eq("id",eventId).single();
+ const {data:e,error}=await supabase.from("events").select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url,price,payment_qr_url,seat_booking_enabled,bus_seat_count,bus_type").eq("id",eventId).single();
  if(error){$("content").textContent="تعذر تحميل الرحلة: "+error.message;return;}trip=e;
  const {data:program}=await supabase.from("trip_programs").select("content,visible_to_members").eq("event_id",trip.id).maybeSingle();
  programData=program||null;render();await loadPayments();
@@ -156,26 +156,30 @@ async function renderSeatBooking(){
    const form=node("div","form-grid");
    const toggleLabel=node("label","","تفعيل اختيار الكراسي للأعضاء");
    const toggle=node("input");toggle.type="checkbox";toggle.checked=false;toggle.style.width="auto";toggle.style.marginRight="8px";toggleLabel.append(toggle);
-   const countLabel=node("label","","عدد كراسي الأوتوبيس");
-   const count=node("input");count.type="number";count.min="1";count.max="100";count.value=String(trip.bus_seat_count||45);countLabel.append(count);
-   form.append(toggleLabel,countLabel);box.append(form);
+   const typeLabel=node("label","","نوع الباص");
+   const type=node("select");type.innerHTML='<option value="mini">Mini Bus</option><option value="large">أتوبيس كبير</option>';type.value=trip.bus_type||"large";
+   const countLabel=node("label","","عدد الكراسي");
+   const count=node("input");count.type="number";count.min="1";count.max="100";count.value=String(trip.bus_seat_count||(type.value==="mini"?14:45));countLabel.append(count);
+   type.addEventListener("change",()=>{count.value=type.value==="mini"?"14":"45";});
+   typeLabel.append(type);form.append(toggleLabel,typeLabel,countLabel);box.append(form);
    const save=node("button","","حفظ إعدادات الكراسي");save.type="button";
    save.addEventListener("click",async()=>{const n=Number(count.value);if(!Number.isInteger(n)||n<1||n>100){say("عدد الكراسي لازم يكون من 1 إلى 100.");return;}save.disabled=true;
-    const {error}=await supabase.from("events").update({seat_booking_enabled:toggle.checked,bus_seat_count:n}).eq("id",trip.id);
+    const {error}=await supabase.from("events").update({seat_booking_enabled:toggle.checked,bus_seat_count:n,bus_type:type.value}).eq("id",trip.id);
     save.disabled=false;if(error){say("تعذر حفظ إعدادات الكراسي: "+error.message);return;}
-    trip.seat_booking_enabled=toggle.checked;trip.bus_seat_count=n;say(toggle.checked?"تم تفعيل اختيار الكراسي للأعضاء الذين تم اعتماد دفعهم.":"تم حفظ إعدادات الكراسي.");await renderSeatBooking();
+    trip.seat_booking_enabled=toggle.checked;trip.bus_seat_count=n;trip.bus_type=type.value;say(toggle.checked?"تم تفعيل اختيار الكراسي للأعضاء الذين تم اعتماد دفعهم.":"تم حفظ إعدادات الكراسي.");await renderSeatBooking();
    });box.append(save);
-  }else if(approved){box.append(node("h2","section-title","كراسي الأوتوبيس"),node("p","muted","الخادم لم يفتح اختيار الكراسي لهذه الرحلة بعد."));}
+  }else if(approved){box.append(node("h2","section-title","حجز مكانك في الباص"),node("p","muted","تم اعتماد التحويل. تقدر تختار مكانك بعد ما الخادم يفعّل الحجز."));}
   else return;
   $("content").append(box);return;
  }
- box.append(node("h2","section-title","اختيار كرسي الأوتوبيس"));
+ box.append(node("h2","section-title","اختيار مكانك في الباص"));
  if(staff){
   const settings=node("div","form-grid");
   const toggleLabel=node("label","","تفعيل حجز الكراسي");const toggle=node("input");toggle.type="checkbox";toggle.checked=true;toggle.style.width="auto";toggle.style.marginRight="8px";toggleLabel.append(toggle);
-  const countLabel=node("label","","عدد الكراسي");const count=node("input");count.type="number";count.min="1";count.max="100";count.value=String(trip.bus_seat_count||45);countLabel.append(count);
-  settings.append(toggleLabel,countLabel);box.append(settings);
-  const save=node("button","","حفظ إعدادات الأوتوبيس");save.type="button";save.addEventListener("click",async()=>{const n=Number(count.value);if(!Number.isInteger(n)||n<1||n>100){say("عدد الكراسي لازم يكون من 1 إلى 100.");return;}save.disabled=true;const {error}=await supabase.from("events").update({seat_booking_enabled:toggle.checked,bus_seat_count:n}).eq("id",trip.id);save.disabled=false;if(error){say("تعذر حفظ الإعدادات: "+error.message);return;}trip.seat_booking_enabled=toggle.checked;trip.bus_seat_count=n;say("تم حفظ إعدادات الأوتوبيس.");await renderSeatBooking();});box.append(save);
+  const typeLabel=node("label","","نوع الباص");const type=node("select");type.innerHTML='<option value="mini">Mini Bus</option><option value="large">أتوبيس كبير</option>';type.value=trip.bus_type||"large";
+  const countLabel=node("label","","عدد الكراسي");const count=node("input");count.type="number";count.min="1";count.max="100";count.value=String(trip.bus_seat_count||(type.value==="mini"?14:45));countLabel.append(count);
+  type.addEventListener("change",()=>{count.value=type.value==="mini"?"14":"45";});typeLabel.append(type);settings.append(toggleLabel,typeLabel,countLabel);box.append(settings);
+  const save=node("button","","حفظ إعدادات الأوتوبيس");save.type="button";save.addEventListener("click",async()=>{const n=Number(count.value);if(!Number.isInteger(n)||n<1||n>100){say("عدد الكراسي لازم يكون من 1 إلى 100.");return;}save.disabled=true;const {error}=await supabase.from("events").update({seat_booking_enabled:toggle.checked,bus_seat_count:n,bus_type:type.value}).eq("id",trip.id);save.disabled=false;if(error){say("تعذر حفظ الإعدادات: "+error.message);return;}trip.seat_booking_enabled=toggle.checked;trip.bus_seat_count=n;trip.bus_type=type.value;say("تم حفظ إعدادات الأوتوبيس.");await renderSeatBooking();});box.append(save);
  }
  if(!approved&&!staff){box.append(node("p","muted","اختيار الكرسي هيظهر بعد ما الخادم يعتمد دفعك."));$("content").append(box);return;}
  const {data:seats,error}=await supabase.from("trip_seat_reservations").select("id,member_id,seat_number").eq("event_id",trip.id).order("seat_number");
@@ -183,7 +187,9 @@ async function renderSeatBooking(){
  const own=seats.find(s=>s.member_id===user.id);
  box.append(node("p","muted",staff?"الأخضر متاح، والأحمر محجوز، والذهبي كرسيك الحالي.":"اختار كرسي واحد من الكراسي المتاحة. الكراسي المحجوزة لا يمكن اختيارها."));
  const legend=node("div","seat-legend");legend.innerHTML='<span>متاح</span><span class="taken">محجوز</span><span class="mine">كرسيك</span>';box.append(legend);
- const grid=node("div","seat-grid");
+ const choose=node("button","","اختار مكانك في الباص");choose.type="button";choose.style.display=staff?"none":"block";choose.style.margin="14px auto";box.append(choose);
+ const grid=node("div","seat-grid");grid.style.display=staff?"grid":"none";
+ choose.addEventListener("click",()=>{grid.style.display=grid.style.display==="none"?"grid":"none";choose.textContent=grid.style.display==="none"?"اختار مكانك في الباص":"إخفاء الكراسي";});
  for(let i=1;i<=Number(trip.bus_seat_count||45);i++){
   const occupied=seats.find(s=>Number(s.seat_number)===i),mine=occupied?.member_id===user.id;
   const b=node("button","seat "+(mine?"mine":occupied?"taken":"free"),String(i));b.type="button";b.disabled=!!occupied&&!mine||(!staff&&!approved);
@@ -210,6 +216,7 @@ async function loadPayments(){
  if(!own.length)mine.append(node("p","muted","لم ترسل إيصالًا لهذه الرحلة بعد."));
  own.forEach(p=>{const c=node("div","status "+p.status);c.append(node("strong","",labels[p.status]||p.status),node("p","muted","المبلغ: "+Number(p.amount).toLocaleString("ar-EG")+" جنيه • المرجع: "+p.reference_number),node("p","muted",p.review_note||""));mine.append(c);});
  if(staff)await renderStaff();
+ await renderSeatBooking();
 }
 async function renderStaff(){
  const box=$("staff");box.replaceChildren(node("h2","section-title","مراجعة تحويلات الأعضاء"));
