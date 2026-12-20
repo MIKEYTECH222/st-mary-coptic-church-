@@ -1,4 +1,11 @@
 (()=>{
+ // Ensure the install button exists on every page, including pages missing the installer script.
+ const ensureInstallButton=()=>{
+  if(window.__shababnaInstallScriptLoaded||document.querySelector('script[data-shababna-install]'))return;
+  const script=document.createElement('script');script.src='./install.js?v=2';script.dataset.shababnaInstall='1';
+  (document.body||document.head||document.documentElement).appendChild(script);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureInstallButton,{once:true});else ensureInstallButton();
  const ensureAppLoader=()=>{
   let style=document.getElementById('shababna-app-loader-style');
   if(!style){
@@ -49,7 +56,7 @@
  const themeKey='youth-theme-mode';
  let mode='dark';
  try{mode=localStorage.getItem(themeKey)||'dark'}catch(e){}
- const appVersion='1.0.98';
+ const appVersion='1.0.99';
  const $=(s,r=document)=>r.querySelector(s);
  const initials=()=>{
   const name=($('#adminName')?.textContent||$('#servantName')?.textContent||$('#memberName')?.textContent||$('#pf_full_name')?.value||'').trim();
