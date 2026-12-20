@@ -14,7 +14,7 @@ h2{margin-top:0}.section-title{display:flex;align-items:center;gap:10px}.section
 .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}.gallery img{width:100%;height:140px;object-fit:cover;border-radius:12px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.notice{border:1px solid #e5b95b55;background:#9b76201a;border-radius:14px;padding:13px;line-height:1.8;color:#ffe5a3}
 .status{border-radius:12px;padding:10px;background:#ffffff0c;margin:8px 0}.status.pending,.status.needs_review,.status.matched{border:1px solid #e7b45166}.status.rejected{border:1px solid #ed696966}.status.approved{border:1px solid #38b98766}
-.receipt img{max-width:100%;max-height:360px;object-fit:contain;display:block;border-radius:10px;margin:10px auto}.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.message{min-height:24px;color:#ffd36a;line-height:1.8}
+.receipt img{max-width:100%;max-height:360px;object-fit:contain;display:block;border-radius:10px;margin:10px auto}.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.seat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:560px;margin:16px auto}.seat{min-height:48px;padding:8px 3px;border-radius:12px;background:#203653;border:1px solid #ffffff24}.seat.free{background:#1c7359}.seat.taken{background:#6a3440;opacity:.85}.seat.mine{background:#b17a20;border-color:#ffe2a0}.seat-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#b9c8df}.seat-legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:4px;background:#1c7359;margin-left:5px}.seat-legend .taken:before{background:#6a3440}.seat-legend .mine:before{background:#b17a20}.message{min-height:24px;color:#ffd36a;line-height:1.8}
 @media(max-width:650px){.form-grid{grid-template-columns:1fr}.wrap{padding:10px}}
 </style>  <link rel="stylesheet" href="./theme.css?v=28">
 </head><body><div class="wrap">
@@ -34,7 +34,7 @@ async function init(){
  const {data:{user:u}}=await supabase.auth.getUser();if(!u){location.replace("account.html");return;}user=u;
  const {data:p,error:pe}=await supabase.from("profiles").select("id,full_name,role,approval_status,group_id").eq("id",u.id).maybeSingle();
  if(pe||!p||p.approval_status!=="approved"){$("content").textContent="يجب تسجيل الدخول بحساب معتمد.";return;}profile=p;staff=["admin","servant"].includes(p.role);
- const {data:e,error}=await supabase.from("events").select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url,price,payment_qr_url").eq("id",eventId).single();
+ const {data:e,error}=await supabase.from("events").select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url,price,payment_qr_url,seat_booking_enabled,bus_seat_count").eq("id",eventId).single();
  if(error){$("content").textContent="تعذر تحميل الرحلة: "+error.message;return;}trip=e;
  const {data:program}=await supabase.from("trip_programs").select("content,visible_to_members").eq("event_id",trip.id).maybeSingle();
  programData=program||null;render();await loadPayments();
@@ -144,6 +144,65 @@ async function submitPayment(e){
  }catch(err){if(path)await supabase.storage.from(bucket).remove([path]);say("تعذر إرسال الإيصال: "+err.message);}finally{btn.disabled=false;}
 }
 async function signedUrl(path){const {data,error}=await supabase.storage.from(bucket).createSignedUrl(path,3600);if(error)throw error;return data.signedUrl;}
+
+async function renderSeatBooking(){
+ const old=$("seatBooking");if(old)old.remove();
+ const box=node("section","panel");box.id="seatBooking";
+ const approved=payments.some(p=>p.member_id===user.id&&p.status==="approved");
+ if(!trip.seat_booking_enabled){
+  if(staff){
+   box.append(node("h2","section-title","حجز كراسي الأوتوبيس"));
+   box.append(node("p","muted","فعّل اختيار الكراسي بعد اعتماد الدفع للأعضاء."));
+   const form=node("div","form-grid");
+   const toggleLabel=node("label","","تفعيل اختيار الكراسي للأعضاء");
+   const toggle=node("input");toggle.type="checkbox";toggle.checked=false;toggle.style.width="auto";toggle.style.marginRight="8px";toggleLabel.append(toggle);
+   const countLabel=node("label","","عدد كراسي الأوتوبيس");
+   const count=node("input");count.type="number";count.min="1";count.max="100";count.value=String(trip.bus_seat_count||45);countLabel.append(count);
+   form.append(toggleLabel,countLabel);box.append(form);
+   const save=node("button","","حفظ إعدادات الكراسي");save.type="button";
+   save.addEventListener("click",async()=>{const n=Number(count.value);if(!Number.isInteger(n)||n<1||n>100){say("عدد الكراسي لازم يكون من 1 إلى 100.");return;}save.disabled=true;
+    const {error}=await supabase.from("events").update({seat_booking_enabled:toggle.checked,bus_seat_count:n}).eq("id",trip.id);
+    save.disabled=false;if(error){say("تعذر حفظ إعدادات الكراسي: "+error.message);return;}
+    trip.seat_booking_enabled=toggle.checked;trip.bus_seat_count=n;say(toggle.checked?"تم تفعيل اختيار الكراسي للأعضاء الذين تم اعتماد دفعهم.":"تم حفظ إعدادات الكراسي.");await renderSeatBooking();
+   });box.append(save);
+  }else if(approved){box.append(node("h2","section-title","كراسي الأوتوبيس"),node("p","muted","الخادم لم يفتح اختيار الكراسي لهذه الرحلة بعد."));}
+  else return;
+  $("content").append(box);return;
+ }
+ box.append(node("h2","section-title","اختيار كرسي الأوتوبيس"));
+ if(staff){
+  const settings=node("div","form-grid");
+  const toggleLabel=node("label","","تفعيل حجز الكراسي");const toggle=node("input");toggle.type="checkbox";toggle.checked=true;toggle.style.width="auto";toggle.style.marginRight="8px";toggleLabel.append(toggle);
+  const countLabel=node("label","","عدد الكراسي");const count=node("input");count.type="number";count.min="1";count.max="100";count.value=String(trip.bus_seat_count||45);countLabel.append(count);
+  settings.append(toggleLabel,countLabel);box.append(settings);
+  const save=node("button","","حفظ إعدادات الأوتوبيس");save.type="button";save.addEventListener("click",async()=>{const n=Number(count.value);if(!Number.isInteger(n)||n<1||n>100){say("عدد الكراسي لازم يكون من 1 إلى 100.");return;}save.disabled=true;const {error}=await supabase.from("events").update({seat_booking_enabled:toggle.checked,bus_seat_count:n}).eq("id",trip.id);save.disabled=false;if(error){say("تعذر حفظ الإعدادات: "+error.message);return;}trip.seat_booking_enabled=toggle.checked;trip.bus_seat_count=n;say("تم حفظ إعدادات الأوتوبيس.");await renderSeatBooking();});box.append(save);
+ }
+ if(!approved&&!staff){box.append(node("p","muted","اختيار الكرسي هيظهر بعد ما الخادم يعتمد دفعك."));$("content").append(box);return;}
+ const {data:seats,error}=await supabase.from("trip_seat_reservations").select("id,member_id,seat_number").eq("event_id",trip.id).order("seat_number");
+ if(error){box.append(node("p","muted","تعذر تحميل الكراسي: "+error.message));$("content").append(box);return;}
+ const own=seats.find(s=>s.member_id===user.id);
+ box.append(node("p","muted",staff?"الأخضر متاح، والأحمر محجوز، والذهبي كرسيك الحالي.":"اختار كرسي واحد من الكراسي المتاحة. الكراسي المحجوزة لا يمكن اختيارها."));
+ const legend=node("div","seat-legend");legend.innerHTML='<span>متاح</span><span class="taken">محجوز</span><span class="mine">كرسيك</span>';box.append(legend);
+ const grid=node("div","seat-grid");
+ for(let i=1;i<=Number(trip.bus_seat_count||45);i++){
+  const occupied=seats.find(s=>Number(s.seat_number)===i),mine=occupied?.member_id===user.id;
+  const b=node("button","seat "+(mine?"mine":occupied?"taken":"free"),String(i));b.type="button";b.disabled=!!occupied&&!mine||(!staff&&!approved);
+  b.title=mine?"كرسيك الحالي":occupied?"محجوز":"متاح";
+  b.addEventListener("click",async()=>{
+   if(!approved&&!staff){say("لازم يتم اعتماد الدفع الأول.");return;}
+   b.disabled=true;say("جاري حفظ اختيار الكرسي رقم "+i+"...");
+   let result;
+   if(own){result=await supabase.from("trip_seat_reservations").update({seat_number:i}).eq("id",own.id);}
+   else{result=await supabase.from("trip_seat_reservations").insert({event_id:trip.id,member_id:user.id,seat_number:i});}
+   if(result.error){say(result.error.code==="23505"?"الكرسي اتاخد من شخص تاني، اختار كرسيًا آخر.":"تعذر حجز الكرسي: "+result.error.message);await renderSeatBooking();return;}
+   say("تم حجز الكرسي رقم "+i+" بنجاح.");await renderSeatBooking();
+  });grid.append(b);
+ }
+ box.append(grid);
+ if(own)box.append(node("p","muted","كرسيك الحالي: رقم "+own.seat_number+" — تقدر تختار كرسيًا آخر متاحًا لتغييره."));
+ $("content").append(box);
+}
+
 async function loadPayments(){
  const {data,error}=await supabase.from("trip_payments").select("id,event_id,member_id,sender_name,amount,reference_number,transfer_at,receipt_path,status,review_note,created_at").eq("event_id",trip.id).order("created_at",{ascending:false});
  if(error){say("تعذر تحميل التحويلات: "+error.message);return;}payments=data||[];
