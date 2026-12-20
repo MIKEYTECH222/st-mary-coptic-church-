@@ -14,8 +14,47 @@ h2{margin-top:0}.section-title{display:flex;align-items:center;gap:10px}.section
 .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}.gallery img{width:100%;height:140px;object-fit:cover;border-radius:12px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.notice{border:1px solid #e5b95b55;background:#9b76201a;border-radius:14px;padding:13px;line-height:1.8;color:#ffe5a3}
 .status{border-radius:12px;padding:10px;background:#ffffff0c;margin:8px 0}.status.pending,.status.needs_review,.status.matched{border:1px solid #e7b45166}.status.rejected{border:1px solid #ed696966}.status.approved{border:1px solid #38b98766}
-.receipt img{max-width:100%;max-height:360px;object-fit:contain;display:block;border-radius:10px;margin:10px auto}.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.seat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:560px;margin:16px auto}.seat{min-height:48px;padding:8px 3px;border-radius:12px;background:#203653;border:1px solid #ffffff24}.seat.free{background:#1c7359}.seat.taken{background:#6a3440;opacity:.85}.seat.mine{background:#b17a20;border-color:#ffe2a0}.seat-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#b9c8df}.seat-legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:4px;background:#1c7359;margin-left:5px}.seat-legend .taken:before{background:#6a3440}.seat-legend .mine:before{background:#b17a20}.message{min-height:24px;color:#ffd36a;line-height:1.8}
-@media(max-width:650px){.form-grid{grid-template-columns:1fr}.wrap{padding:10px}}
+.receipt img{max-width:100%;max-height:360px;object-fit:contain;display:block;border-radius:10px;margin:10px auto}.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.seat-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#b9c8df;margin:12px 0}
+.seat-legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:4px;background:#1c9b70;margin-left:5px}
+.seat-legend .taken:before{background:#a94b59}.seat-legend .mine:before{background:#d49a32}
+.bus-map{max-width:650px;margin:18px auto}
+.bus-shell{position:relative;direction:ltr;max-width:620px;margin:auto;padding:14px 12px 18px;border:3px solid #8093ad;border-radius:48px 48px 30px 30px;background:linear-gradient(150deg,#25364d,#121d30 65%);box-shadow:inset 0 0 0 5px #ffffff08,0 14px 35px #0006;overflow:hidden}
+.bus-shell:before,.bus-shell:after{content:"";position:absolute;top:94px;bottom:26px;width:5px;border-radius:8px;background:#8fa5c233;pointer-events:none}.bus-shell:before{left:5px}.bus-shell:after{right:5px}
+.bus-front{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;align-items:stretch;direction:ltr;margin:0 4px 14px;padding:10px;border:1px solid #ffffff24;border-radius:28px 28px 15px 15px;background:#0d1728}
+.bus-driver,.bus-windshield,.bus-entry{min-height:76px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7px;color:#eaf1ff;font-size:12px;gap:4px}
+.bus-driver{background:linear-gradient(145deg,#354c6a,#1d2c43);border:1px solid #8ba2c566}
+.bus-driver .wheel{width:30px;height:30px;border:4px solid #d8e4f5;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#d8e4f5}
+.bus-windshield{background:linear-gradient(160deg,#36536b,#172b41);border:1px solid #8fc4e455;color:#cce6f8}
+.bus-entry{background:#5c4825;border:1px dashed #d9b76b;color:#ffe1a1}
+.bus-caption{text-align:center;color:#aebed4;font-size:12px;margin:0 0 10px}
+.bus-cabin{padding:4px 2px 10px}
+.bus-seat-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(28px,.62fr) minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:center;margin:8px 0;direction:ltr}
+.bus-aisle{min-height:62px;display:grid;place-items:center;border-left:1px dashed #90a5bf55;border-right:1px dashed #90a5bf55;color:#a9bad1;font-size:10px;writing-mode:vertical-rl;letter-spacing:1px}
+.bus-seat{position:relative;min-width:0;min-height:65px;padding:19px 3px 6px;border-radius:13px 13px 10px 10px;background:linear-gradient(145deg,#176c55,#104a3e);border:1px solid #71d8b366;color:#f5fff9;font-weight:700;font-size:14px;box-shadow:inset 0 -5px 0 #0002,0 3px 7px #0003;display:flex;align-items:center;justify-content:center}
+.bus-seat:before{content:"";position:absolute;top:5px;left:5px;right:5px;height:9px;border-radius:7px 7px 4px 4px;background:#b8d9ce66;border:1px solid #d5eee155}
+.bus-seat:after{content:"";position:absolute;bottom:5px;left:7px;right:7px;height:3px;border-radius:5px;background:#ffffff25}
+.bus-seat.taken{background:linear-gradient(145deg,#873d4b,#562b37);border-color:#df788766;color:#ffe9ec;opacity:1}
+.bus-seat.mine{background:linear-gradient(145deg,#a87925,#755018);border-color:#ffda83;color:#fff5d8}
+.bus-seat:disabled{cursor:not-allowed}
+.bus-seat-row .bus-seat:focus-visible{outline:3px solid #d8e8ff;outline-offset:2px}
+.bus-bench-title{text-align:center;color:#c4d2e5;font-size:12px;margin:12px 0 7px}
+.bus-bench-shell{display:grid;grid-template-columns:repeat(var(--bench-count),minmax(0,1fr));gap:0;padding:5px;border:2px solid #a4b4c866;border-radius:16px;background:linear-gradient(90deg,#263c55,#18283d);box-shadow:inset 0 0 0 2px #ffffff08}
+.bus-bench-shell .bus-seat{border-radius:7px;min-height:58px;margin:1px;box-shadow:inset 0 -4px 0 #0002}
+.bus-bench-shell .bus-seat:before{left:4px;right:4px;top:4px}
+.bus-rear-label{text-align:center;color:#8fa6c2;font-size:11px;margin-top:7px}
+.message{min-height:24px;color:#ffd36a;line-height:1.8}
+@media(max-width:650px){
+ .form-grid{grid-template-columns:1fr}.wrap{padding:10px}
+ .bus-shell{padding:9px 7px 13px;border-radius:36px 36px 24px 24px}
+ .bus-front{gap:5px;padding:7px;margin-bottom:10px}
+ .bus-driver,.bus-windshield,.bus-entry{min-height:68px;padding:4px;font-size:10px}
+ .bus-seat-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 23px minmax(0,1fr) minmax(0,1fr);gap:4px;margin:6px 0}
+ .bus-seat{min-height:54px;padding:17px 2px 5px;font-size:12px;border-radius:10px}
+ .bus-aisle{min-height:54px;font-size:9px}
+ .bus-bench-shell{padding:3px}
+ .bus-bench-shell .bus-seat{min-height:50px;font-size:11px}
+}
 </style>  <link rel="stylesheet" href="./theme.css?v=28">
 </head><body><div class="wrap">
 <nav><strong>🚌 كنيسة العذراء مريم والبابا كيرلس السادس – باغخان | تفاصيل الرحلة</strong><div><a href="./events.html">كل الرحلات</a> <a href="./dashboard.html">الرئيسية</a></div></nav>
@@ -188,23 +227,54 @@ async function renderSeatBooking(){
  box.append(node("p","muted",staff?"الأخضر متاح، والأحمر محجوز، والذهبي كرسيك الحالي.":"اختار كرسي واحد من الكراسي المتاحة. الكراسي المحجوزة لا يمكن اختيارها."));
  const legend=node("div","seat-legend");legend.innerHTML='<span>متاح</span><span class="taken">محجوز</span><span class="mine">كرسيك</span>';box.append(legend);
  const choose=node("button","","اختار مكانك في الباص");choose.type="button";choose.style.display=staff?"none":"block";choose.style.margin="14px auto";box.append(choose);
- const grid=node("div","seat-grid");grid.style.display=staff?"grid":"none";
- choose.addEventListener("click",()=>{grid.style.display=grid.style.display==="none"?"grid":"none";choose.textContent=grid.style.display==="none"?"اختار مكانك في الباص":"إخفاء الكراسي";});
- for(let i=1;i<=Number(trip.bus_seat_count||45);i++){
-  const occupied=seats.find(s=>Number(s.seat_number)===i),mine=occupied?.member_id===user.id;
-  const b=node("button","seat "+(mine?"mine":occupied?"taken":"free"),String(i));b.type="button";b.disabled=!!occupied&&!mine||(!staff&&!approved);
-  b.title=mine?"كرسيك الحالي":occupied?"محجوز":"متاح";
+ const map=node("div","bus-map");map.style.display=staff?"block":"none";
+ const bus=node("div","bus-shell");
+ const front=node("div","bus-front");
+ const driver=node("div","bus-driver");driver.append(node("div","wheel","◉"),node("strong","","السائق"),node("small","","أمام يسار"));
+ const windshield=node("div","bus-windshield");windshield.append(node("strong","","الزجاج الأمامي"),node("small","","مقدمة الباص"));
+ const entry=node("div","bus-entry");entry.append(node("strong","","باب الصعود"),node("small","","المدخل الأمامي"));
+ front.append(driver,windshield,entry);bus.append(front);
+ bus.append(node("p","bus-caption","اتجاه السير للأمام ↑ — الممر في المنتصف"));
+ const total=Math.max(1,Number(trip.bus_seat_count)||45);
+ const rearCount=Math.min(total,trip.bus_type==="mini"?4:5);
+ const frontCount=total-rearCount;
+ const seatsByNumber=new Map(seats.map(s=>[Number(s.seat_number),s]));
+ const createSeat=(number,extraClass="")=>{
+  const occupied=seatsByNumber.get(number),mine=occupied?.member_id===user.id;
+  const b=node("button","bus-seat "+(mine?"mine":occupied?"taken":"free")+(extraClass?" "+extraClass:""),String(number));
+  b.type="button";b.disabled=!!occupied&&!mine||(!staff&&!approved);
+  b.title=mine?"كرسيك الحالي رقم "+number:occupied?"محجوز":"الكرسي رقم "+number+" — متاح";
+  b.setAttribute("aria-label",b.title);
   b.addEventListener("click",async()=>{
    if(!approved&&!staff){say("لازم يتم اعتماد الدفع الأول.");return;}
-   b.disabled=true;say("جاري حفظ اختيار الكرسي رقم "+i+"...");
+   b.disabled=true;say("جاري حفظ اختيار الكرسي رقم "+number+"...");
    let result;
-   if(own){result=await supabase.from("trip_seat_reservations").update({seat_number:i}).eq("id",own.id);}
-   else{result=await supabase.from("trip_seat_reservations").insert({event_id:trip.id,member_id:user.id,seat_number:i});}
+   if(own){result=await supabase.from("trip_seat_reservations").update({seat_number:number}).eq("id",own.id);}
+   else{result=await supabase.from("trip_seat_reservations").insert({event_id:trip.id,member_id:user.id,seat_number:number});}
    if(result.error){say(result.error.code==="23505"?"الكرسي اتاخد من شخص تاني، اختار كرسيًا آخر.":"تعذر حجز الكرسي: "+result.error.message);await renderSeatBooking();return;}
-   say("تم حجز الكرسي رقم "+i+" بنجاح.");await renderSeatBooking();
-  });grid.append(b);
+   say("تم حجز الكرسي رقم "+number+" بنجاح.");await renderSeatBooking();
+  });
+  return b;
+ };
+ const cabin=node("div","bus-cabin");
+ for(let offset=0;offset<frontCount;offset+=4){
+  const row=node("div","bus-seat-row");
+  for(let slot=0;slot<2;slot++){const n=offset+slot+1;if(n<=frontCount)row.append(createSeat(n));else row.append(node("div",""));}
+  row.append(node("div","bus-aisle","ممر"));
+  for(let slot=0;slot<2;slot++){const n=offset+slot+3;if(n<=frontCount)row.append(createSeat(n));else row.append(node("div",""));}
+  cabin.append(row);
  }
- box.append(grid);
+ bus.append(cabin);
+ const benchStart=frontCount+1;
+ if(rearCount>0){
+  bus.append(node("div","bus-bench-title","الكنبة الخلفية — مؤخرة الباص"));
+  const bench=node("div","bus-bench-shell");bench.style.setProperty("--bench-count",String(rearCount));
+  for(let n=benchStart;n<=total;n++)bench.append(createSeat(n,"bus-bench-seat"));
+  bus.append(bench);
+  bus.append(node("div","bus-rear-label","ظهر الباص"));
+ }
+ map.append(bus);box.append(map);
+ choose.addEventListener("click",()=>{map.style.display=map.style.display==="none"?"block":"none";choose.textContent=map.style.display==="none"?"اختار مكانك في الباص":"إخفاء خريطة الكراسي";});
  if(own)box.append(node("p","muted","كرسيك الحالي: رقم "+own.seat_number+" — تقدر تختار كرسيًا آخر متاحًا لتغييره."));
  $("content").append(box);
 }
@@ -239,6 +309,6 @@ async function review(id,status,note){
  if(error){say("فشل تحديث الحالة: "+error.message);return;}say(status==="approved"?"تم اعتماد الدفع.":"تم رفض الإيصال.");await loadPayments();
 }
 await init();
-</script><script src="./install.js"></script>  <script src="./theme.js?v=102"></script>
+</script><script src="./install.js"></script>  <script src="./theme.js?v=103"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
 </body></html>
