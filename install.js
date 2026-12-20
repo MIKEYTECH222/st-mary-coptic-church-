@@ -1,5 +1,7 @@
 
 (function () {
+  if (window.__shababnaInstallScriptLoaded) return;
+  window.__shababnaInstallScriptLoaded = true;
   const manifest = document.createElement("link");
   manifest.rel = "manifest";
   manifest.href = "./manifest.json";
@@ -167,7 +169,7 @@
     position: "fixed",
     bottom: "calc(20px + env(safe-area-inset-bottom))",
     left: "20px",
-    zIndex: "99999",
+    zIndex: "2147482000",
     padding: "13px 19px",
     border: "1px solid rgba(255,255,255,.2)",
     borderRadius: "15px",
@@ -182,18 +184,22 @@
 
   document.body.appendChild(button);
 
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isStandalone =
     window.matchMedia("(display-mode: standalone)").matches ||
     navigator.standalone === true;
 
   if (isStandalone) {
     button.style.display = "none";
+  } else {
+    button.style.display = "block";
   }
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     installPrompt = event;
+    button.textContent = "📲 تثبيت التطبيق الآن";
+    button.style.display = "block";
   });
 
   button.addEventListener("click", async () => {
@@ -202,9 +208,10 @@
     if (isIOS) {
       alert(
         "لتثبيت تطبيق شبابنا على iPhone:\n\n" +
-        "1- اضغط على زر المشاركة في Safari.\n" +
-        "2- اختار إضافة إلى الشاشة الرئيسية.\n" +
-        "3- اضغط إضافة."
+        "1- افتح الموقع من متصفح Safari (مش من داخل واتساب أو فيسبوك).\n" +
+        "2- اضغط زر المشاركة ⬆️.\n" +
+        "3- اختار إضافة إلى الشاشة الرئيسية.\n" +
+        "4- اضغط إضافة، وهتلاقي التطبيق على الشاشة الرئيسية."
       );
       return;
     }
@@ -223,8 +230,9 @@
     }
 
     alert(
-      "لو بتستخدم Chrome:\n" +
-      "افتح قائمة المتصفح واختار تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية."
+      "لو بتستخدم Android:\n" +
+      "افتح الموقع في Chrome أو Samsung Internet، ثم من قائمة ⋮ اختار تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.\n\n" +
+      "لو الاختيار مش ظاهر، حدّث الصفحة وتأكد إنك فاتح الموقع من المتصفح مباشرة."
     );
   });
 
