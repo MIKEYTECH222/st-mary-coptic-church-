@@ -33,7 +33,7 @@ async function init(){
  if(!eventId){$("content").textContent="رابط الرحلة غير صحيح.";return;}
  const {data:{user:u}}=await supabase.auth.getUser();if(!u){location.replace("account.html");return;}user=u;
  const {data:p,error:pe}=await supabase.from("profiles").select("id,full_name,role,approval_status,group_id").eq("id",u.id).maybeSingle();
- if(pe||!p||p.approval_status!=="approved"){$("content").textContent="يجب تسجيل الدخول بحساب معتمد.";return;}profile=p;staff=["admin","servant"].includes(p.role);
+ if(pe||!p||p.approval_status!=="approved"){$("content").textContent="يجب تسجيل الدخول بحساب معتمد.";return;}profile=p;staff=["admin","servant","super_admin"].includes(String(p.role||"").trim().toLowerCase());
  const {data:e,error}=await supabase.from("events").select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url,price,payment_qr_url,seat_booking_enabled,bus_seat_count,bus_type").eq("id",eventId).single();
  if(error){$("content").textContent="تعذر تحميل الرحلة: "+error.message;return;}trip=e;
  const {data:program}=await supabase.from("trip_programs").select("content,visible_to_members").eq("event_id",trip.id).maybeSingle();
@@ -239,6 +239,6 @@ async function review(id,status,note){
  if(error){say("فشل تحديث الحالة: "+error.message);return;}say(status==="approved"?"تم اعتماد الدفع.":"تم رفض الإيصال.");await loadPayments();
 }
 await init();
-</script><script src="./install.js"></script>  <script src="./theme.js?v=25"></script>
+</script><script src="./install.js"></script>  <script src="./theme.js?v=102"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
 </body></html>
