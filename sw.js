@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v124";
+const CACHE_NAME = "shababna-app-v125";
 
 const APP_FILES = [
   "./",
