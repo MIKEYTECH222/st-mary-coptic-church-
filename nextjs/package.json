@@ -2,11 +2,14 @@
   "name": "shababna-nextjs",
   "version": "0.1.0",
   "private": true,
-  "engines": {"node": ">=20.9.0"},
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "prebuild": "node scripts/copy-legacy-assets.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
