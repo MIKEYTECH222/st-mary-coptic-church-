@@ -514,7 +514,7 @@ async function renderCashManager(box){
  if(!payments.length){receipts.append(node("p","muted","لا توجد تحويلات بنكية لهذه الرحلة."));box.append(receipts);return;}
  const grid=node("div","staff-grid");
  for(const p of payments){
-  if(p.payment_method==="cash")continue;
+  if(p.payment_method==="cash"||p.receipt_path==="staff-code://manual-payment")continue;
   const card=node("article","receipt");card.append(node("h3","",p.sender_name||"اسم المرسل غير متاح"),node("p","muted","المبلغ: "+Number(p.amount).toLocaleString("ar-EG")+" جنيه"),node("p","muted","Reference: "+p.reference_number),node("p","muted","التاريخ: "+new Date(p.transfer_at).toLocaleString("ar-EG")),node("strong","",labels[p.status]||p.status),node("p","muted",p.review_note||""));
   try{const url=await signedUrl(p.receipt_path),img=node("img");img.src=url;img.alt="إيصال التحويل";card.append(img);const open=node("a","","فتح صورة الإيصال");open.href=url;open.target="_blank";open.rel="noopener noreferrer";card.append(open);}catch{card.append(node("p","muted","تعذر فتح صورة الإيصال."));}
   if(!["approved","rejected"].includes(p.status)){
