@@ -30,7 +30,7 @@ begin
 
   select * into v_event from public.events e where e.id=p_event_id for update;
   if not found then raise exception 'الرحلة غير موجودة'; end if;
-  if v_role='servant' and not exists (
+  if v_role='servant' and v_event.group_id is not null and not exists (
     select 1 from public.servant_group_assignments a
     where a.servant_id=v_uid and a.group_id=v_event.group_id
   ) then raise exception 'هذه الرحلة ليست ضمن مجموعاتك'; end if;
