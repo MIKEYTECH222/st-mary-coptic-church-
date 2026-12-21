@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-const SITE = "https://mikeytech222.github.io/st-mary-coptic-church-";
 const roleLabels = { admin: "الأدمن", servant: "الخادم", member: "المخدوم" };
 
 const modules = [
@@ -55,7 +54,7 @@ export default async function PortalPage() {
         <div className="section-heading"><h2>خدمات الكنيسة</h2><span>{visibleModules.length} خدمة</span></div>
         <div className="module-grid">
           {visibleModules.map((item) => (
-            <a className="module-card" href={`${SITE}/${item.file}`} key={item.file}>
+            <a className="module-card" href={`/${item.file}`} key={item.file}>
               <span className="module-icon" aria-hidden="true">{item.icon}</span>
               <span className="module-title">{item.title}</span>
               <span className="module-description">{item.description}</span>
