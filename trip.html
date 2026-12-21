@@ -34,7 +34,7 @@ h2{margin-top:0}.section-title{display:flex;align-items:center;gap:10px}.section
 .bus-seat{position:relative;min-width:0;min-height:65px;padding:19px 3px 6px;border-radius:13px 13px 10px 10px;background:linear-gradient(145deg,#176c55,#104a3e);border:1px solid #71d8b366;color:#f5fff9;font-weight:700;font-size:14px;box-shadow:inset 0 -5px 0 #0002,0 3px 7px #0003;display:flex;align-items:center;justify-content:center}
 .bus-seat:before{content:"";position:absolute;top:5px;left:5px;right:5px;height:9px;border-radius:7px 7px 4px 4px;background:#b8d9ce66;border:1px solid #d5eee155}
 .bus-seat:after{content:"";position:absolute;bottom:5px;left:7px;right:7px;height:3px;border-radius:5px;background:#ffffff25}
-.bus-seat.taken{background:linear-gradient(145deg,#873d4b,#562b37);border-color:#df788766;color:#ffe9ec;opacity:1}
+.bus-seat.taken{background:linear-gradient(145deg,#b52f43,#741c30);border-color:#ff8998;color:#fff0f2;opacity:1;cursor:not-allowed;filter:saturate(1.1)}
 .bus-seat.mine{background:linear-gradient(145deg,#a87925,#755018);border-color:#ffda83;color:#fff5d8}
 .bus-seat:disabled{cursor:not-allowed}
 .bus-seat-row .bus-seat:focus-visible{outline:3px solid #d8e8ff;outline-offset:2px}
@@ -62,19 +62,40 @@ h2{margin-top:0}.section-title{display:flex;align-items:center;gap:10px}.section
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id),eventId=new URLSearchParams(location.search).get("id");
-let user=null,profile=null,trip=null,programData=null,staff=false,payments=[],ocrResult=null;
+let user=null,profile=null,trip=null,programData=null,staff=false,payments=[],ocrResult=null,seatChannel=null,seatRefreshTimer=null,seatPollingTimer=null,seatRenderToken=0,seatRefreshBusy=false;
 const bucket="trip-receipts";
 const node=(tag,cls="",txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
 const say=t=>$("message").textContent=t;
 const norm=s=>String(s||"").trim().replace(/\s+/g," ").toLocaleLowerCase("ar");
 const labels={pending:"قيد الفحص",matched:"تم القبول آليًا مبدئيًا – في انتظار التأكيد الفعلي",needs_review:"مراجعة الخادم مطلوبة",rejected:"مرفوض",approved:"تم اعتماد الدفع"};
+function scheduleSeatRefresh(){
+ if(seatRefreshTimer)clearTimeout(seatRefreshTimer);
+ seatRefreshTimer=setTimeout(async()=>{
+  seatRefreshTimer=null;
+  if(seatRefreshBusy||!$("seatBooking")||document.visibilityState!=="visible")return;
+  seatRefreshBusy=true;
+  try{await renderSeatBooking();}catch(error){console.warn("Seat map refresh failed:",error);}
+  finally{seatRefreshBusy=false;}
+ },250);
+}
+function setupSeatRealtime(){
+ if(!trip)return;
+ if(seatChannel)supabase.removeChannel(seatChannel);
+ seatChannel=supabase.channel("trip-seat-reservations-"+trip.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"trip_seat_reservations",filter:"event_id=eq."+trip.id},scheduleSeatRefresh)
+  .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Seat realtime status:",status);});
+ if(seatPollingTimer)clearInterval(seatPollingTimer);
+ seatPollingTimer=setInterval(()=>{
+  if(document.visibilityState==="visible"&&$("seatBooking"))scheduleSeatRefresh();
+ },10000);
+}
 async function init(){
  if(!eventId){$("content").textContent="رابط الرحلة غير صحيح.";return;}
  const {data:{user:u}}=await supabase.auth.getUser();if(!u){location.replace("account.html");return;}user=u;
  const {data:p,error:pe}=await supabase.from("profiles").select("id,full_name,role,approval_status,group_id").eq("id",u.id).maybeSingle();
  if(pe||!p||p.approval_status!=="approved"){$("content").textContent="يجب تسجيل الدخول بحساب معتمد.";return;}profile=p;staff=["admin","servant","super_admin"].includes(String(p.role||"").trim().toLowerCase());
  const {data:e,error}=await supabase.from("events").select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url,price,payment_qr_url,seat_booking_enabled,bus_seat_count,bus_type").eq("id",eventId).single();
- if(error){$("content").textContent="تعذر تحميل الرحلة: "+error.message;return;}trip=e;
+ if(error){$("content").textContent="تعذر تحميل الرحلة: "+error.message;return;}trip=e;setupSeatRealtime();
  const {data:program}=await supabase.from("trip_programs").select("content,visible_to_members").eq("event_id",trip.id).maybeSingle();
  programData=program||null;render();await loadPayments();
 }
@@ -185,6 +206,7 @@ async function submitPayment(e){
 async function signedUrl(path){const {data,error}=await supabase.storage.from(bucket).createSignedUrl(path,3600);if(error)throw error;return data.signedUrl;}
 
 async function renderSeatBooking(){
+ const renderToken=++seatRenderToken;
  const old=$("seatBooking");if(old)old.remove();
  const box=node("section","panel");box.id="seatBooking";
  const approved=payments.some(p=>p.member_id===user.id&&p.status==="approved");
@@ -222,7 +244,8 @@ async function renderSeatBooking(){
  }
  if(!approved&&!staff){box.append(node("p","muted","اختيار الكرسي هيظهر بعد ما الخادم يعتمد دفعك."));$("content").append(box);return;}
  const {data:seats,error}=await supabase.from("trip_seat_reservations").select("id,member_id,seat_number").eq("event_id",trip.id).order("seat_number");
- if(error){box.append(node("p","muted","تعذر تحميل الكراسي: "+error.message));$("content").append(box);return;}
+ if(error){box.append(node("p","muted","تعذر تحميل الكراسي: "+error.message));if(renderToken===seatRenderToken)$("content").append(box);return;}
+ if(renderToken!==seatRenderToken)return;
  const own=seats.find(s=>s.member_id===user.id);
  box.append(node("p","muted",staff?"الأخضر متاح، والأحمر محجوز، والذهبي كرسيك الحالي.":"اختار كرسي واحد من الكراسي المتاحة. الكراسي المحجوزة لا يمكن اختيارها."));
  const legend=node("div","seat-legend");legend.innerHTML='<span>متاح</span><span class="taken">محجوز</span><span class="mine">كرسيك</span>';box.append(legend);
@@ -276,7 +299,7 @@ async function renderSeatBooking(){
  map.append(bus);box.append(map);
  choose.addEventListener("click",()=>{map.style.display=map.style.display==="none"?"block":"none";choose.textContent=map.style.display==="none"?"اختار مكانك في الباص":"إخفاء خريطة الكراسي";});
  if(own)box.append(node("p","muted","كرسيك الحالي: رقم "+own.seat_number+" — تقدر تختار كرسيًا آخر متاحًا لتغييره."));
- $("content").append(box);
+ if(renderToken===seatRenderToken)$("content").append(box);
 }
 
 async function loadPayments(){
@@ -309,6 +332,6 @@ async function review(id,status,note){
  if(error){say("فشل تحديث الحالة: "+error.message);return;}say(status==="approved"?"تم اعتماد الدفع.":"تم رفض الإيصال.");await loadPayments();
 }
 await init();
-</script><script src="./install.js"></script>  <script src="./theme.js?v=103"></script>
+</script><script src="./install.js"></script>  <script src="./theme.js?v=104"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
 </body></html>
