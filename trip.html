@@ -58,7 +58,7 @@ h2{margin-top:0}.section-title{display:flex;align-items:center;gap:10px}.section
 </style>  <link rel="stylesheet" href="./theme.css?v=28">
 </head><body><div class="wrap">
 <nav><strong>🚌 كنيسة العذراء مريم والبابا كيرلس السادس – باغخان | تفاصيل الرحلة</strong><div><a href="./events.html">كل الرحلات</a> <a href="./dashboard.html">الرئيسية</a></div></nav>
-<div id="content"><section class="panel">جاري تحميل تفاصيل الرحلة...</section></div><p id="message" class="message" role="status"></p><footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.21.1</footer></div>
+<div id="content"><section class="panel">جاري تحميل تفاصيل الرحلة...</section></div><p id="message" class="message" role="status"></p><footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.21.2</footer></div>
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id),eventId=new URLSearchParams(location.search).get("id");
@@ -414,7 +414,7 @@ async function loadPayments(){
  if(error){say("تعذر تحميل التحويلات: "+error.message);return;}payments=data||[];
  const mine=$("mine");mine.replaceChildren(node("h2","section-title","حالة تحويلاتي"));const own=payments.filter(p=>p.member_id===user.id);
  if(!own.length)mine.append(node("p","muted","لم ترسل إيصالًا لهذه الرحلة بعد."));
- own.forEach(p=>{const c=node("div","status "+p.status);c.append(node("strong","",labels[p.status]||p.status),node("p","muted","المبلغ: "+Number(p.amount).toLocaleString("ar-EG")+" جنيه • المرجع: "+p.reference_number),node("p","muted",p.review_note||""));mine.append(c);});
+ own.forEach(p=>{const c=node("div","status "+p.status);const statusText=p.payment_method==="cash"&&p.status==="needs_review"?"في انتظار إدخال كود الدفع النقدي":labels[p.status]||p.status;c.append(node("strong","",statusText),node("p","muted","المبلغ: "+Number(p.amount).toLocaleString("ar-EG")+" جنيه • "+(p.payment_method==="cash"?"دفع نقدي":"المرجع: "+p.reference_number)),node("p","muted",p.review_note||""));mine.append(c);});
  if(staff)await renderStaff();
  await renderSeatBooking();
 }
