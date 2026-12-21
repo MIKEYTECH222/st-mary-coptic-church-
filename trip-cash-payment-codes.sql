@@ -68,6 +68,11 @@ begin
     where p.event_id=p_event_id and p.member_id=p_member_id and p.status='approved') then
     raise exception 'تم اعتماد دفع هذا المخدوم بالفعل';
   end if;
+  if exists(select 1 from public.trip_payments p
+    where p.event_id=p_event_id and p.member_id=p_member_id
+      and p.payment_method<>'cash' and p.status in ('pending','matched','needs_review')) then
+    raise exception 'يوجد تحويل بنكي قيد المراجعة لهذا المخدوم؛ راجع التحويل أولًا قبل تسجيل الكاش';
+  end if;
 
   if p_seat_number is not null then
     if not v_event.seat_booking_enabled or p_seat_number<1 or p_seat_number>v_event.bus_seat_count then
