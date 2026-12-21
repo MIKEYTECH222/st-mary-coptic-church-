@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import NotificationBell from "./notification-bell";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export default async function PortalPage() {
           <h1>أهلًا {profile.full_name || "بيك"} 👋</h1>
           <p className="portal-role">حساب {roleLabels[profile.role] || "عضو"}</p>
         </div>
-        <form action="/auth/signout" method="post"><button className="logout-button" type="submit">تسجيل الخروج</button></form>
+        <div className="portal-header-actions"><NotificationBell userId={claimsData.claims.sub} role={profile.role} /><form action="/auth/signout" method="post"><button className="logout-button" type="submit">تسجيل الخروج</button></form></div>
       </header>
       <section className="portal-section">
         <div className="section-heading"><h2>خدمات الكنيسة</h2><span>{visibleModules.length} خدمة</span></div>
