@@ -58,7 +58,7 @@ h2{margin-top:0}.section-title{display:flex;align-items:center;gap:10px}.section
 </style>  <link rel="stylesheet" href="./theme.css?v=28">
 </head><body><div class="wrap">
 <nav><strong>🚌 كنيسة العذراء مريم والبابا كيرلس السادس – باغخان | تفاصيل الرحلة</strong><div><a href="./events.html">كل الرحلات</a> <a href="./dashboard.html">الرئيسية</a></div></nav>
-<div id="content"><section class="panel">جاري تحميل تفاصيل الرحلة...</section></div><p id="message" class="message" role="status"></p></div>
+<div id="content"><section class="panel">جاري تحميل تفاصيل الرحلة...</section></div><p id="message" class="message" role="status"></p><footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.21.1</footer></div>
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id),eventId=new URLSearchParams(location.search).get("id");
@@ -445,7 +445,7 @@ async function renderCashManager(box){
  }else{seatSelect.disabled=true;seatLabel.append(node("small","muted","فعّل حجز الكراسي من إعدادات الأتوبيس أولًا."));}
  seatLabel.append(seatSelect);top.append(memberLabel,seatLabel);section.append(top);
  const issue=node("button","","تسجيل كاش وتوليد كود");issue.type="button";
- const result=node("div","notice");result.style.display="none";
+ const result=node("div","notice");result.id="cashCodeResult";result.style.display="none";
  issue.addEventListener("click",async()=>{
   const memberId=memberSelect.value;if(!memberId){say("اختار المخدوم أولًا.");return;}
   issue.disabled=true;say("جاري تسجيل الدفع النقدي وتوليد الكود...");
@@ -457,7 +457,7 @@ async function renderCashManager(box){
   result.append(node("p","muted","سلّم الكود للمخدوم. صالح لمدة 14 يومًا ويعمل مرة واحدة فقط."));
   if(data.seat_number)result.append(node("p","","تم حجز الكرسي رقم "+data.seat_number+" لهذا المخدوم."));
   const copy=node("button","","نسخ الكود");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(data.code);say("تم نسخ الكود.");}catch{say("انسخ الكود يدويًا.");}});
-  result.append(copy);result.style.display="block";await loadPayments();
+  await loadPayments();const liveResult=$("cashCodeResult");if(liveResult){liveResult.replaceChildren(node("strong","","كود الدفع الخاص بالمخدوم: "+data.code));liveResult.append(node("p","muted","سلّم الكود للمخدوم. صالح لمدة 14 يومًا ويعمل مرة واحدة فقط."));if(data.seat_number)liveResult.append(node("p","","تم حجز الكرسي رقم "+data.seat_number+" لهذا المخدوم."));const liveCopy=node("button","","نسخ الكود");liveCopy.type="button";liveCopy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(data.code);say("تم نسخ الكود.");}catch{say("انسخ الكود يدويًا.");}});liveResult.append(liveCopy);liveResult.style.display="block";}
  });
  section.append(issue,result);
  const tableWrap=node("div","");tableWrap.style.overflowX="auto";
