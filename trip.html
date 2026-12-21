@@ -58,7 +58,7 @@ h2{margin-top:0}.section-title{display:flex;align-items:center;gap:10px}.section
 </style>  <link rel="stylesheet" href="./theme.css?v=28">
 </head><body><div class="wrap">
 <nav><strong>🚌 كنيسة العذراء مريم والبابا كيرلس السادس – باغخان | تفاصيل الرحلة</strong><div><a href="./events.html">كل الرحلات</a> <a href="./dashboard.html">الرئيسية</a></div></nav>
-<div id="content"><section class="panel">جاري تحميل تفاصيل الرحلة...</section></div><p id="message" class="message" role="status"></p><footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.21.2</footer></div>
+<div id="content"><section class="panel">جاري تحميل تفاصيل الرحلة...</section></div><p id="message" class="message" role="status"></p><footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.21.3</footer></div>
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id),eventId=new URLSearchParams(location.search).get("id");
@@ -132,23 +132,22 @@ function paymentForm(){
 
 function cashCodeForm(){
  const form=node("form","status");form.id="cashCodeForm";
- form.append(node("h3","","تأكيد الدفع النقدي بالكود"));
- form.append(node("p","muted","لو الخادم أو الأدمن سلّمك كود دفع نقدي، اكتبه هنا لتأكيد الدفع."));
- const input=node("input");input.type="text";input.placeholder="اكتب كود الدفع";input.autocomplete="off";input.maxLength=20;input.required=true;input.style.textTransform="uppercase";
- const button=node("button","","تأكيد الدفع");button.type="submit";
+ form.append(node("h3","","تأكيد دفعة الرحلة بالكود"));
+ form.append(node("p","muted","بعد ما الخادم يسجل دفعتك ويحدد المبلغ وطريقة الدفع، هيديك كود خاص. اكتبه هنا عشان تتأكد الدفعة ويتحدث إجمالي المدفوع والمتبقي، وتظهر لك لوحة الأوتوبيس."));
+ const input=node("input");input.type="text";input.placeholder="اكتب كود الدفعة";input.autocomplete="off";input.maxLength=20;input.required=true;input.style.textTransform="uppercase";
+ const button=node("button","","تأكيد الدفعة");button.type="submit";
  form.append(input,button);
  form.addEventListener("submit",async ev=>{
   ev.preventDefault();const code=input.value.trim().toUpperCase();if(!code)return;
-  button.disabled=true;say("جاري التحقق من كود الدفع النقدي...");
+  button.disabled=true;say("جاري التحقق من كود الدفعة...");
   const {data,error}=await supabase.rpc("redeem_trip_cash_code",{p_event_id:trip.id,p_code:code});
   button.disabled=false;
   if(error){say(error.message||"الكود غير صحيح.");return;}
-  say(data?.message||"تم تأكيد الدفع نقدًا بنجاح.");
+  say(data?.message||"تم تأكيد الدفعة بنجاح.");
   form.reset();await loadPayments();
  });
  return form;
 }
-
 async function readReceiptOCR(btn){
  const file=$("receiptFile").files[0];if(!file){say("اختار صورة الإيصال الأول.");return;}
  btn.disabled=true;const original=btn.textContent;btn.textContent="جاري قراءة الإيصال...";say("جاري تحليل صورة الإيصال واستخراج حالته وبياناته.");
@@ -230,7 +229,7 @@ async function renderSeatBooking(){
  const renderToken=++seatRenderToken;
  const old=$("seatBooking");if(old)old.remove();
  const box=node("section","panel");box.id="seatBooking";
- const approved=payments.some(p=>p.member_id===user.id&&p.status==="approved");
+ const approved=payments.some(p=>p.member_id===user.id&&p.status==="approved"&&Number(p.amount)>0);
  if(!trip.seat_booking_enabled){
   if(staff){
    box.append(node("h2","section-title","حجز كراسي الأوتوبيس"));
@@ -412,16 +411,31 @@ async function renderSeatBooking(){
 async function loadPayments(){
  const {data,error}=await supabase.from("trip_payments").select("id,event_id,member_id,sender_name,amount,reference_number,transfer_at,receipt_path,status,review_note,payment_method,created_at").eq("event_id",trip.id).order("created_at",{ascending:false});
  if(error){say("تعذر تحميل التحويلات: "+error.message);return;}payments=data||[];
- const mine=$("mine");mine.replaceChildren(node("h2","section-title","حالة تحويلاتي"));const own=payments.filter(p=>p.member_id===user.id);
- if(!own.length)mine.append(node("p","muted","لم ترسل إيصالًا لهذه الرحلة بعد."));
- own.forEach(p=>{const c=node("div","status "+p.status);const statusText=p.payment_method==="cash"&&p.status==="needs_review"?"في انتظار إدخال كود الدفع النقدي":labels[p.status]||p.status;c.append(node("strong","",statusText),node("p","muted","المبلغ: "+Number(p.amount).toLocaleString("ar-EG")+" جنيه • "+(p.payment_method==="cash"?"دفع نقدي":"المرجع: "+p.reference_number)),node("p","muted",p.review_note||""));mine.append(c);});
+ const mine=$("mine");mine.replaceChildren(node("h2","section-title","حالة مدفوعاتي"));
+ const own=payments.filter(p=>p.member_id===user.id);
+ const paid=own.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const outstanding=own.filter(p=>["pending","matched","needs_review"].includes(p.status)).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const remaining=Math.max(0,Number(trip.price||0)-paid);
+ const summary=node("div","notice");
+ summary.append(node("strong","","إجمالي المدفوع: "+paid.toLocaleString("ar-EG")+" جنيه"));
+ summary.append(node("p","muted","المتبقي: "+remaining.toLocaleString("ar-EG")+" جنيه"+(outstanding>0?" • دفعات في انتظار التأكيد: "+outstanding.toLocaleString("ar-EG")+" جنيه":"")));
+ mine.append(summary);
+ if(!own.length)mine.append(node("p","muted","لا توجد دفعات مسجلة لهذه الرحلة حتى الآن."));
+ own.forEach(p=>{
+  const c=node("div","status "+p.status);
+  const method=p.payment_method==="cash"?"كاش":p.payment_method==="instapay"?"InstaPay":"—";
+  const statusText=p.status==="needs_review"&&p.receipt_path==="staff-code://manual-payment"?"في انتظار إدخال كود الدفعة":labels[p.status]||p.status;
+  c.append(node("strong","",statusText),node("p","muted","المبلغ: "+Number(p.amount).toLocaleString("ar-EG")+" جنيه • الطريقة: "+method),node("p","muted",p.review_note||""));
+  mine.append(c);
+ });
  if(staff)await renderStaff();
  await renderSeatBooking();
 }
 
 async function renderCashManager(box){
  const section=node("section","status");section.style.marginTop="14px";
- section.append(node("h3","","سجل الدفع النقدي وحجز المقاعد"));
+ section.append(node("h3","","تسجيل دفعات المخدومين وإصدار الأكواد"));
+ section.append(node("p","muted","تقدر تسجل دفعة كاملة أو جزء من الاشتراك. كل دفعة لها كود مستقل، وبعد إدخال الكود تتضاف للمدفوعات المعتمدة."));
  const groupQuery=supabase.from("profiles").select("id,full_name,group_id,role,approval_status").eq("role","member").eq("approval_status","approved").order("full_name");
  if(trip.group_id!==null)groupQuery.eq("group_id",trip.group_id);
  const {data:members,error:membersError}=await groupQuery;
@@ -433,53 +447,67 @@ async function renderCashManager(box){
  const empty=node("option","","اختار مخدومًا");empty.value="";memberSelect.append(empty);
  memberList.forEach(m=>{const o=node("option","",m.full_name||"بدون اسم");o.value=m.id;memberSelect.append(o);});
  memberLabel.append(memberSelect);
- const seatLabel=node("label","","حجز كرسي (اختياري)");
- const seatSelect=node("select");
- const noSeat=node("option","","من غير حجز كرسي");noSeat.value="";seatSelect.append(noSeat);
- if(trip.seat_booking_enabled){
-  const {data:reserved}=await supabase.from("trip_seat_reservations").select("seat_number,member_id").eq("event_id",trip.id);
-  const occupied=new Set((reserved||[]).map(x=>Number(x.seat_number)));
-  for(let n=1;n<=Number(trip.bus_seat_count||45);n++){
-   if(!occupied.has(n)){const o=node("option","","كرسي رقم "+n);o.value=String(n);seatSelect.append(o);}
-  }
- }else{seatSelect.disabled=true;seatLabel.append(node("small","muted","فعّل حجز الكراسي من إعدادات الأتوبيس أولًا."));}
- seatLabel.append(seatSelect);top.append(memberLabel,seatLabel);section.append(top);
- const issue=node("button","","تسجيل كاش وتوليد كود");issue.type="button";
+ const amountLabel=node("label","","المبلغ المدفوع في الدفعة (جنيه)");
+ const amountInput=node("input");amountInput.type="number";amountInput.min="0.01";amountInput.max=String(Number(trip.price||0));amountInput.step="0.01";amountInput.placeholder="مثال: 50";amountLabel.append(amountInput);
+ const methodLabel=node("label","","طريقة الدفع");
+ const methodSelect=node("select");
+ [["cash","كاش"],["instapay","InstaPay"]].forEach(([v,t])=>{const o=node("option","",t);o.value=v;methodSelect.append(o);});
+ methodLabel.append(methodSelect);
+ top.append(memberLabel,amountLabel,methodLabel);section.append(top);
+ const memberSummary=node("div","notice");memberSummary.textContent="اختار المخدوم لمعرفة إجمالي ما دفعه والمتبقي عليه.";section.append(memberSummary);
+ function updateMemberSummary(){
+  const id=memberSelect.value;
+  if(!id){memberSummary.textContent="اختار المخدوم لمعرفة إجمالي ما دفعه والمتبقي عليه.";return;}
+  const rows=payments.filter(p=>p.member_id===id);
+  const paid=rows.filter(p=>p.status==="approved").reduce((a,p)=>a+Number(p.amount||0),0);
+  const waiting=rows.filter(p=>["pending","matched","needs_review"].includes(p.status)).reduce((a,p)=>a+Number(p.amount||0),0);
+  const remain=Math.max(0,Number(trip.price||0)-paid-waiting);
+  memberSummary.textContent="المعتمد: "+paid.toLocaleString("ar-EG")+" جنيه • قيد التأكيد: "+waiting.toLocaleString("ar-EG")+" جنيه • المتبقي المتاح تسجيله: "+remain.toLocaleString("ar-EG")+" جنيه";
+  amountInput.max=String(remain);
+ }
+ memberSelect.addEventListener("change",updateMemberSummary);
+ const issue=node("button","","تسجيل الدفعة وتوليد كود");issue.type="button";
  const result=node("div","notice");result.id="cashCodeResult";result.style.display="none";
  issue.addEventListener("click",async()=>{
-  const memberId=memberSelect.value;if(!memberId){say("اختار المخدوم أولًا.");return;}
-  issue.disabled=true;say("جاري تسجيل الدفع النقدي وتوليد الكود...");
-  const seat=seatSelect.value?Number(seatSelect.value):null;
-  const {data,error}=await supabase.rpc("issue_trip_cash_code",{p_event_id:trip.id,p_member_id:memberId,p_seat_number:seat});
+  const memberId=memberSelect.value,amount=Number(amountInput.value),method=methodSelect.value;
+  if(!memberId){say("اختار المخدوم أولًا.");return;}
+  if(!Number.isFinite(amount)||amount<=0){say("اكتب مبلغ الدفعة بشكل صحيح.");return;}
+  issue.disabled=true;say("جاري تسجيل الدفعة وتوليد الكود...");
+  const {data,error}=await supabase.rpc("issue_trip_payment_code",{p_event_id:trip.id,p_member_id:memberId,p_amount:amount,p_payment_method:method});
   issue.disabled=false;
-  if(error){say(error.message||"تعذر إنشاء كود الدفع.");return;}
-  result.replaceChildren(node("strong","","كود الدفع الخاص بالمخدوم: "+data.code));
-  result.append(node("p","muted","سلّم الكود للمخدوم. صالح لمدة 14 يومًا ويعمل مرة واحدة فقط."));
-  if(data.seat_number)result.append(node("p","","تم حجز الكرسي رقم "+data.seat_number+" لهذا المخدوم."));
-  const copy=node("button","","نسخ الكود");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(data.code);say("تم نسخ الكود.");}catch{say("انسخ الكود يدويًا.");}});
-  await loadPayments();const liveResult=$("cashCodeResult");if(liveResult){liveResult.replaceChildren(node("strong","","كود الدفع الخاص بالمخدوم: "+data.code));liveResult.append(node("p","muted","سلّم الكود للمخدوم. صالح لمدة 14 يومًا ويعمل مرة واحدة فقط."));if(data.seat_number)liveResult.append(node("p","","تم حجز الكرسي رقم "+data.seat_number+" لهذا المخدوم."));const liveCopy=node("button","","نسخ الكود");liveCopy.type="button";liveCopy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(data.code);say("تم نسخ الكود.");}catch{say("انسخ الكود يدويًا.");}});liveResult.append(liveCopy);liveResult.style.display="block";}
+  if(error){say(error.message||"تعذر إنشاء كود الدفعة.");return;}
+  await loadPayments();
+  const liveResult=$("cashCodeResult");
+  if(liveResult){
+   liveResult.replaceChildren(node("strong","","كود تأكيد الدفعة: "+data.code));
+   liveResult.append(node("p","muted","المخدوم: "+data.member_name+" • المبلغ: "+Number(data.amount).toLocaleString("ar-EG")+" جنيه • الطريقة: "+(method==="cash"?"كاش":"InstaPay")));
+   liveResult.append(node("p","muted","سلّم الكود للمخدوم ليدخله في صفحة الرحلة. الكود صالح 14 يومًا ويُستخدم مرة واحدة."));
+   liveResult.append(node("p","","المتبقي بعد هذه الدفعة: "+Number(data.remaining_after).toLocaleString("ar-EG")+" جنيه."));
+   const copy=node("button","","نسخ الكود");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(data.code);say("تم نسخ الكود.");}catch{say("انسخ الكود يدويًا.");}});
+   liveResult.append(copy);liveResult.style.display="block";
+  }
+  updateMemberSummary();
  });
  section.append(issue,result);
  const tableWrap=node("div","");tableWrap.style.overflowX="auto";
  const table=node("table","");table.style.width="100%";table.style.borderCollapse="collapse";table.style.marginTop="14px";
  const thead=node("thead","");const hr=node("tr","");
- ["اسم المخدوم","حالة الدفع","طريقة الدفع","الكرسي"].forEach(t=>{const th=node("th","",t);th.style.padding="9px";th.style.textAlign="right";th.style.borderBottom="1px solid #ffffff30";hr.append(th);});thead.append(hr);table.append(thead);
+ ["اسم المخدوم","إجمالي المدفوع","المتبقي","آخر طريقة دفع","الكرسي"].forEach(t=>{const th=node("th","",t);th.style.padding="9px";th.style.textAlign="right";th.style.borderBottom="1px solid #ffffff30";hr.append(th);});thead.append(hr);table.append(thead);
  const tbody=node("tbody","");
  const {data:allSeats}=await supabase.from("trip_seat_reservations").select("member_id,seat_number").eq("event_id",trip.id);
- const seatByMember=new Map((allSeats||[]).map(s=>[s.member_id,s.seat_number]));
+ const seatByMember=new Map((allSeats||[]).map(x=>[x.member_id,x.seat_number]));
  for(const m of memberList){
-  const p=payments.find(x=>x.member_id===m.id&&x.status!=="rejected");
-  const paid=!!p&&p.status==="approved";
-  const statusText=paid?"مدفوع":p?.payment_method==="cash"?"في انتظار كود الكاش":p?"قيد المراجعة":"لم يدفع";
-  const methodText=paid?(p.payment_method==="cash"?"كاش":"تحويل"):(p?.payment_method==="cash"?"كاش":"—");
+  const rows=payments.filter(p=>p.member_id===m.id);
+  const paid=rows.filter(p=>p.status==="approved").reduce((a,p)=>a+Number(p.amount||0),0);
+  const remaining=Math.max(0,Number(trip.price||0)-paid);
+  const last=rows.find(p=>p.status==="approved");
   const tr=node("tr","");
-  [m.full_name||"—",statusText,methodText,seatByMember.has(m.id)?"كرسي "+seatByMember.get(m.id):"—"].forEach(v=>{const td=node("td","",v);td.style.padding="9px";td.style.borderBottom="1px solid #ffffff18";tr.append(td);});
+  [m.full_name||"—",paid.toLocaleString("ar-EG")+" جنيه",remaining.toLocaleString("ar-EG")+" جنيه",last?(last.payment_method==="cash"?"كاش":"InstaPay"):"—",seatByMember.has(m.id)?"كرسي "+seatByMember.get(m.id):"—"].forEach(v=>{const td=node("td","",v);td.style.padding="9px";td.style.borderBottom="1px solid #ffffff18";tr.append(td);});
   tbody.append(tr);
  }
- if(!memberList.length){const tr=node("tr","");const td=node("td","muted","لا يوجد مخدومون في المجموعة المحددة.");td.colSpan=4;tr.append(td);tbody.append(tr);}
+ if(!memberList.length){const tr=node("tr","");const td=node("td","muted","لا يوجد مخدومون في المجموعة المحددة.");td.colSpan=5;tr.append(td);tbody.append(tr);}
  table.append(tbody);tableWrap.append(table);section.append(tableWrap);box.append(section);
-}
-async function renderStaff(){
+}async function renderStaff(){
  const box=$("staff");box.replaceChildren(node("h2","section-title","إدارة مدفوعات الرحلة"));
  await renderCashManager(box);
  const receipts=node("section","");receipts.append(node("h3","section-title","مراجعة تحويلات InstaPay"));
