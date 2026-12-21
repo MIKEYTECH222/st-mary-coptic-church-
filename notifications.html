@@ -175,7 +175,7 @@ async function loadNotifications(){
     card.className = "notice"+(n.read_at?" read":"");
 
     const title = document.createElement("strong");
-    title.textContent = n.notification_type === "birthday" ? "🎂 تهنئة بعيد الميلاد" : n.notification_type === "birthday_reminder_7" ? "📅 تذكير بعيد ميلاد بعد أسبوع" : n.notification_type === "birthday_reminder_3" ? "⏰ تذكير بعيد ميلاد بعد 3 أيام" : n.notification_type === "birthday_reminder_week" ? "🎂 عيد ميلاد خلال الأسبوع" : (n.read_at ? "إشعار مقروء" : "🔔 تنبيه جديد");
+    title.textContent = n.notification_type === "trip_seat_change" ? "🚌 طلب تغيير كرسي في الباص" : n.notification_type === "birthday" ? "🎂 تهنئة بعيد الميلاد" : n.notification_type === "birthday_reminder_7" ? "📅 تذكير بعيد ميلاد بعد أسبوع" : n.notification_type === "birthday_reminder_3" ? "⏰ تذكير بعيد ميلاد بعد 3 أيام" : n.notification_type === "birthday_reminder_week" ? "🎂 عيد ميلاد خلال الأسبوع" : (n.read_at ? "إشعار مقروء" : "🔔 تنبيه جديد");
 
     const message = document.createElement("p");
     message.textContent = n.message;
@@ -185,10 +185,10 @@ async function loadNotifications(){
 
     card.append(title,message,date);
 
-    if(n.notification_type==="trip_payment" && n.event_id){
+    if((n.notification_type==="trip_payment" || n.notification_type==="trip_seat_change") && n.event_id){
       const tripLink=document.createElement("a");
       tripLink.href="trip.html?id="+encodeURIComponent(n.event_id);
-      tripLink.textContent="فتح الرحلة ومراجعة الإيصال";
+      tripLink.textContent=n.notification_type==="trip_seat_change"?"فتح الرحلة ومراجعة طلب الكرسي":"فتح الرحلة ومراجعة الإيصال";
       tripLink.style.display="inline-block";
       tripLink.style.marginTop="12px";
       card.append(tripLink);
@@ -234,7 +234,7 @@ $("logout").addEventListener("click",async()=>{
 init();
 </script>
   <script src="./install.js"></script>
-  <script src="./theme.js?v=64"></script>
+  <script src="./theme.js?v=105"></script>
   <script type="module" src="./activity-tracker.js?v=3"></script>
 </body>
 </html>
