@@ -292,14 +292,23 @@ async function renderSeatBooking(){
   box.append(requestsBox);
  }
  let selectedChangeSeat=null;
+ let changeMode=false;
  let requestChangeButton=null;
  if(own&&!staff){
   if(pendingRequest){
    box.append(node("p","notice","طلبك لتغيير الكرسي من رقم "+pendingRequest.current_seat_number+" إلى رقم "+pendingRequest.requested_seat_number+" وصل لحساب المسؤول، ومستني الموافقة. كرسيك الحالي محجوز ليك لحد ما الطلب يتراجع."));
   }else{
    box.append(node("p","muted","كرسيك مثبت. لو محتاج تغيّره، اختار كرسيًا متاحًا لإرسال طلب موافقة للمسؤول؛ مش هيتغير مكانك إلا بعد الموافقة."));
-   requestChangeButton=node("button","","اختار كرسيًا بديلًا أولًا");requestChangeButton.type="button";requestChangeButton.disabled=true;requestChangeButton.style.margin="10px auto";requestChangeButton.style.display="block";
+   requestChangeButton=node("button","","طلب تغيير الكرسي بموافقة المسؤول");requestChangeButton.type="button";requestChangeButton.disabled=false;requestChangeButton.style.margin="10px auto";requestChangeButton.style.display="block";
    requestChangeButton.addEventListener("click",async()=>{
+    if(!changeMode){
+     changeMode=true;selectedChangeSeat=null;
+     requestChangeButton.disabled=true;requestChangeButton.textContent="اختار كرسيًا متاحًا من الخريطة";
+     map.style.display="block";choose.textContent="إخفاء خريطة الكراسي";
+     bus.querySelectorAll(".bus-seat.free").forEach(seat=>seat.disabled=false);
+     say("اختيار الكراسي مقفول. حدد كرسيًا بديلًا من الخريطة لإرسال طلب موافقة لحساب المسؤول.");
+     return;
+    }
     if(!selectedChangeSeat||!own)return;
     requestChangeButton.disabled=true;say("جاري إرسال طلب تغيير الكرسي لحساب المسؤول...");
     const {error}=await supabase.from("trip_seat_change_requests").insert({
@@ -333,14 +342,14 @@ async function renderSeatBooking(){
   const b=node("button","bus-seat "+(mine?"mine":occupied?"taken":"free")+(extraClass?" "+extraClass:""),seatText);
   b.type="button";
   const canReserve=!staff&&!own&&approved&&!occupied;
-  const canRequest=!staff&&!!own&&!pendingRequest&&approved&&!occupied;
+  const canRequest=!staff&&!!own&&!pendingRequest&&approved&&!occupied&&changeMode;
   b.disabled=mine||!!occupied&&!mine||(!canReserve&&!canRequest);
   b.title=mine?"كرسيك الحالي رقم "+number:occupied?"محجوز ومقفل":"الكرسي رقم "+number+" — متاح";
   b.setAttribute("aria-label",b.title);
   b.addEventListener("click",async()=>{
    if(!approved||staff)return;
    if(own){
-    if(pendingRequest||occupied)return;
+    if(pendingRequest||occupied||!changeMode)return;
     selectedChangeSeat=number;
     bus.querySelectorAll(".bus-seat.selected-for-change").forEach(el=>el.classList.remove("selected-for-change"));
     b.classList.add("selected-for-change");
