@@ -1,0 +1,63 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --background: #080b16;
+  --card: rgba(23, 31, 50, .92);
+  --border: rgba(173, 190, 255, .18);
+  --text: #f6f7ff;
+  --muted: #aebbd3;
+}
+html, body { min-height: 100%; margin: 0; }
+body {
+  background:
+    radial-gradient(ellipse at 15% 5%, rgba(63, 91, 155, .28), transparent 42%),
+    radial-gradient(ellipse at 90% 95%, rgba(85, 66, 132, .20), transparent 40%),
+    var(--background);
+  color: var(--text);
+  font-family: Arial, Tahoma, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+button, input { font: inherit; }
+.auth-shell, .portal-shell { min-height: 100svh; display: grid; place-items: center; padding: 24px 16px; }
+.auth-card, .portal-card {
+  width: min(100%, 470px); padding: clamp(22px, 5vw, 34px);
+  border: 1px solid var(--border); border-radius: 26px;
+  background: var(--card); box-shadow: 0 24px 80px #0005;
+}
+.brand-mark {
+  width: 66px; height: 66px; margin: 0 auto 15px; display: grid; place-items: center;
+  border-radius: 22px; border: 1px solid #9db0ff55;
+  background: linear-gradient(145deg, #354b83, #1b2948); color: #fff; font-size: 37px;
+}
+.eyebrow { margin: 0 0 8px; color: #aebfff; font-size: 13px; text-align: center; }
+h1 { margin: 0; font-size: clamp(23px, 5vw, 29px); line-height: 1.55; text-align: center; }
+.subheading { color: var(--muted); text-align: center; line-height: 1.8; margin: 8px 0 24px; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 5px; border-radius: 13px; background: #0c1424; margin: 0 0 20px; }
+.auth-tabs button { border: 0; border-radius: 10px; padding: 11px 8px; color: #b8c5df; background: transparent; cursor: pointer; }
+.auth-tabs button.active { color: white; background: #344979; }
+.auth-form { display: grid; gap: 14px; }
+.auth-form label { display: grid; gap: 8px; color: #dce4f4; font-size: 14px; }
+.auth-form input {
+  width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid #3f4d69;
+  border-radius: 12px; color: white; background: #0c1424; outline: none;
+}
+.auth-form input:focus { border-color: #9cadff; box-shadow: 0 0 0 3px #8298ec25; }
+.primary-button, .google-button, .primary-link {
+  min-height: 48px; border: 0; border-radius: 12px; display: grid; place-items: center;
+  width: 100%; color: white; background: linear-gradient(135deg, #667eea, #4b61bd);
+  cursor: pointer; font-weight: 700; text-decoration: none;
+}
+.primary-button:disabled, .google-button:disabled { opacity: .62; cursor: wait; }
+.google-button { margin-top: 12px; color: #e4eaff; background: #202b42; border: 1px solid #53617c; }
+.status-message { min-height: 25px; color: #ffd36a; line-height: 1.8; font-size: 13px; overflow-wrap: anywhere; }
+.auth-footer { margin-top: 17px; color: #8290aa; text-align: center; font-size: 12px; }
+.portal-card { width: min(100%, 620px); text-align: center; }
+.portal-card .eyebrow { margin-top: 4px; }
+.portal-card p { line-height: 1.9; color: var(--muted); }
+.migration-note { margin: 22px 0; padding: 13px; border: 1px solid var(--border); border-radius: 14px; background: #ffffff08; }
+.primary-link { max-width: 260px; margin: 0 auto; }
+.loading-shell { min-height: 100svh; display: grid; place-items: center; padding: 24px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .auth-card, .portal-card { animation: appear .24s ease-out both; }
+  @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+}
