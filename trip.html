@@ -113,7 +113,7 @@ function render(){
  if(trip.payment_url){const a=node("a","pay","فتح InstaPay / بيانات التحويل");a.href=trip.payment_url;a.target="_blank";a.rel="noopener noreferrer";pay.append(a);}
  const canPay=trip.group_id===null||trip.group_id===profile.group_id;
  if(Number(trip.price)<=0)pay.append(node("p","muted","لم يتم تحديد سعر لهذه الرحلة بعد."));
- else if(canPay)pay.append(paymentForm());
+ else if(canPay){pay.append(paymentForm());if(!staff)pay.append(cashCodeForm());}
  else pay.append(node("p","muted","الاشتراك في هذه الرحلة متاح للمجموعة المحددة فقط."));
  root.append(pay);
  const galleryUrls=Array.isArray(trip.gallery_urls)?trip.gallery_urls:[];if(galleryUrls.length){const sec=node("section","panel");sec.append(node("h2","section-title","صور الرحلة"));const g=node("div","gallery");galleryUrls.forEach(url=>{const im=node("img");im.src=url;im.loading="lazy";im.alt="صورة من الرحلة";g.append(im);});sec.append(g);root.append(sec);}
@@ -129,6 +129,26 @@ function paymentForm(){
  form.append(node("p","muted","ارفع صورة الإيصال بعد Show More. الموقع هيقرأ Total Amount شامل الرسوم واسم المرسل والرقم المرجعي والتاريخ تلقائيًا. لو القراءة غير واضحة، الإيصال هيتحول لمراجعة الخادم بدون ما تكتب أي بيانات."));
  const b=node("button","","إرسال الإيصال للمطابقة");b.type="submit";form.append(b);form.addEventListener("submit",submitPayment);return form;
 }
+
+function cashCodeForm(){
+ const form=node("form","status");form.id="cashCodeForm";
+ form.append(node("h3","","تأكيد الدفع النقدي بالكود"));
+ form.append(node("p","muted","لو الخادم أو الأدمن سلّمك كود دفع نقدي، اكتبه هنا لتأكيد الدفع."));
+ const input=node("input");input.type="text";input.placeholder="اكتب كود الدفع";input.autocomplete="off";input.maxLength=20;input.required=true;input.style.textTransform="uppercase";
+ const button=node("button","","تأكيد الدفع");button.type="submit";
+ form.append(input,button);
+ form.addEventListener("submit",async ev=>{
+  ev.preventDefault();const code=input.value.trim().toUpperCase();if(!code)return;
+  button.disabled=true;say("جاري التحقق من كود الدفع النقدي...");
+  const {data,error}=await supabase.rpc("redeem_trip_cash_code",{p_event_id:trip.id,p_code:code});
+  button.disabled=false;
+  if(error){say(error.message||"الكود غير صحيح.");return;}
+  say(data?.message||"تم تأكيد الدفع نقدًا بنجاح.");
+  form.reset();await loadPayments();
+ });
+ return form;
+}
+
 async function readReceiptOCR(btn){
  const file=$("receiptFile").files[0];if(!file){say("اختار صورة الإيصال الأول.");return;}
  btn.disabled=true;const original=btn.textContent;btn.textContent="جاري قراءة الإيصال...";say("جاري تحليل صورة الإيصال واستخراج حالته وبياناته.");
@@ -390,7 +410,7 @@ async function renderSeatBooking(){
 }
 
 async function loadPayments(){
- const {data,error}=await supabase.from("trip_payments").select("id,event_id,member_id,sender_name,amount,reference_number,transfer_at,receipt_path,status,review_note,created_at").eq("event_id",trip.id).order("created_at",{ascending:false});
+ const {data,error}=await supabase.from("trip_payments").select("id,event_id,member_id,sender_name,amount,reference_number,transfer_at,receipt_path,status,review_note,payment_method,created_at").eq("event_id",trip.id).order("created_at",{ascending:false});
  if(error){say("تعذر تحميل التحويلات: "+error.message);return;}payments=data||[];
  const mine=$("mine");mine.replaceChildren(node("h2","section-title","حالة تحويلاتي"));const own=payments.filter(p=>p.member_id===user.id);
  if(!own.length)mine.append(node("p","muted","لم ترسل إيصالًا لهذه الرحلة بعد."));
@@ -398,11 +418,75 @@ async function loadPayments(){
  if(staff)await renderStaff();
  await renderSeatBooking();
 }
+
+async function renderCashManager(box){
+ const section=node("section","status");section.style.marginTop="14px";
+ section.append(node("h3","","سجل الدفع النقدي وحجز المقاعد"));
+ const groupQuery=supabase.from("profiles").select("id,full_name,group_id,role,approval_status").eq("role","member").eq("approval_status","approved").order("full_name");
+ if(trip.group_id!==null)groupQuery.eq("group_id",trip.group_id);
+ const {data:members,error:membersError}=await groupQuery;
+ if(membersError){section.append(node("p","muted","تعذر تحميل قائمة المخدومين: "+membersError.message));box.append(section);return;}
+ const memberList=members||[];
+ const top=node("div","form-grid");
+ const memberLabel=node("label","","اختار المخدوم");
+ const memberSelect=node("select");memberSelect.required=true;
+ const empty=node("option","","اختار مخدومًا");empty.value="";memberSelect.append(empty);
+ memberList.forEach(m=>{const o=node("option","",m.full_name||"بدون اسم");o.value=m.id;memberSelect.append(o);});
+ memberLabel.append(memberSelect);
+ const seatLabel=node("label","","حجز كرسي (اختياري)");
+ const seatSelect=node("select");
+ const noSeat=node("option","","من غير حجز كرسي");noSeat.value="";seatSelect.append(noSeat);
+ if(trip.seat_booking_enabled){
+  const {data:reserved}=await supabase.from("trip_seat_reservations").select("seat_number,member_id").eq("event_id",trip.id);
+  const occupied=new Set((reserved||[]).map(x=>Number(x.seat_number)));
+  for(let n=1;n<=Number(trip.bus_seat_count||45);n++){
+   if(!occupied.has(n)){const o=node("option","","كرسي رقم "+n);o.value=String(n);seatSelect.append(o);}
+  }
+ }else{seatSelect.disabled=true;seatLabel.append(node("small","muted","فعّل حجز الكراسي من إعدادات الأتوبيس أولًا."));}
+ seatLabel.append(seatSelect);top.append(memberLabel,seatLabel);section.append(top);
+ const issue=node("button","","تسجيل كاش وتوليد كود");issue.type="button";
+ const result=node("div","notice");result.style.display="none";
+ issue.addEventListener("click",async()=>{
+  const memberId=memberSelect.value;if(!memberId){say("اختار المخدوم أولًا.");return;}
+  issue.disabled=true;say("جاري تسجيل الدفع النقدي وتوليد الكود...");
+  const seat=seatSelect.value?Number(seatSelect.value):null;
+  const {data,error}=await supabase.rpc("issue_trip_cash_code",{p_event_id:trip.id,p_member_id:memberId,p_seat_number:seat});
+  issue.disabled=false;
+  if(error){say(error.message||"تعذر إنشاء كود الدفع.");return;}
+  result.replaceChildren(node("strong","","كود الدفع الخاص بالمخدوم: "+data.code));
+  result.append(node("p","muted","سلّم الكود للمخدوم. صالح لمدة 14 يومًا ويعمل مرة واحدة فقط."));
+  if(data.seat_number)result.append(node("p","","تم حجز الكرسي رقم "+data.seat_number+" لهذا المخدوم."));
+  const copy=node("button","","نسخ الكود");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(data.code);say("تم نسخ الكود.");}catch{say("انسخ الكود يدويًا.");}});
+  result.append(copy);result.style.display="block";await loadPayments();
+ });
+ section.append(issue,result);
+ const tableWrap=node("div","");tableWrap.style.overflowX="auto";
+ const table=node("table","");table.style.width="100%";table.style.borderCollapse="collapse";table.style.marginTop="14px";
+ const thead=node("thead","");const hr=node("tr","");
+ ["اسم المخدوم","حالة الدفع","طريقة الدفع","الكرسي"].forEach(t=>{const th=node("th","",t);th.style.padding="9px";th.style.textAlign="right";th.style.borderBottom="1px solid #ffffff30";hr.append(th);});thead.append(hr);table.append(thead);
+ const tbody=node("tbody","");
+ const {data:allSeats}=await supabase.from("trip_seat_reservations").select("member_id,seat_number").eq("event_id",trip.id);
+ const seatByMember=new Map((allSeats||[]).map(s=>[s.member_id,s.seat_number]));
+ for(const m of memberList){
+  const p=payments.find(x=>x.member_id===m.id&&x.status!=="rejected");
+  const paid=!!p&&p.status==="approved";
+  const statusText=paid?"مدفوع":p?.payment_method==="cash"?"في انتظار كود الكاش":p?"قيد المراجعة":"لم يدفع";
+  const methodText=paid?(p.payment_method==="cash"?"كاش":"تحويل"):(p?.payment_method==="cash"?"كاش":"—");
+  const tr=node("tr","");
+  [m.full_name||"—",statusText,methodText,seatByMember.has(m.id)?"كرسي "+seatByMember.get(m.id):"—"].forEach(v=>{const td=node("td","",v);td.style.padding="9px";td.style.borderBottom="1px solid #ffffff18";tr.append(td);});
+  tbody.append(tr);
+ }
+ if(!memberList.length){const tr=node("tr","");const td=node("td","muted","لا يوجد مخدومون في المجموعة المحددة.");td.colSpan=4;tr.append(td);tbody.append(tr);}
+ table.append(tbody);tableWrap.append(table);section.append(tableWrap);box.append(section);
+}
 async function renderStaff(){
- const box=$("staff");box.replaceChildren(node("h2","section-title","مراجعة تحويلات الأعضاء"));
- if(!payments.length){box.append(node("p","muted","لا توجد تحويلات لهذه الرحلة."));return;}
+ const box=$("staff");box.replaceChildren(node("h2","section-title","إدارة مدفوعات الرحلة"));
+ await renderCashManager(box);
+ const receipts=node("section","");receipts.append(node("h3","section-title","مراجعة تحويلات InstaPay"));
+ if(!payments.length){receipts.append(node("p","muted","لا توجد تحويلات بنكية لهذه الرحلة."));box.append(receipts);return;}
  const grid=node("div","staff-grid");
  for(const p of payments){
+  if(p.payment_method==="cash")continue;
   const card=node("article","receipt");card.append(node("h3","",p.sender_name||"اسم المرسل غير متاح"),node("p","muted","المبلغ: "+Number(p.amount).toLocaleString("ar-EG")+" جنيه"),node("p","muted","Reference: "+p.reference_number),node("p","muted","التاريخ: "+new Date(p.transfer_at).toLocaleString("ar-EG")),node("strong","",labels[p.status]||p.status),node("p","muted",p.review_note||""));
   try{const url=await signedUrl(p.receipt_path),img=node("img");img.src=url;img.alt="إيصال التحويل";card.append(img);const open=node("a","","فتح صورة الإيصال");open.href=url;open.target="_blank";open.rel="noopener noreferrer";card.append(open);}catch{card.append(node("p","muted","تعذر فتح صورة الإيصال."));}
   if(!["approved","rejected"].includes(p.status)){
@@ -412,7 +496,10 @@ async function renderStaff(){
    no.addEventListener("click",()=>review(p.id,"rejected",note.value.trim()||"تم رفض الإيصال."));actions.append(yes,no);card.append(note,actions);
   }
   grid.append(card);
- }box.append(grid);
+ }
+ if(!grid.childElementCount)receipts.append(node("p","muted","لا توجد تحويلات بنكية للمراجعة."));
+ else receipts.append(grid);
+ box.append(receipts);
 }
 async function review(id,status,note){
  say("جاري تحديث حالة الدفع...");const {error}=await supabase.from("trip_payments").update({status,review_note:note,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq("id",id);
