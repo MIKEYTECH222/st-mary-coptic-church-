@@ -110,7 +110,7 @@ function render(){
  hb.append(meta,node("p","muted",trip.description||"لا توجد تفاصيل إضافية."));hero.append(hb);root.append(hero);
  if(programData){const pr=node("section","panel");pr.append(node("h2","section-title","البرنامج العام للرحلة"),node("p","muted",programData.content||"لم تتم إضافة برنامج بعد."));root.append(pr);}
  const publicPlan=planItems.filter(x=>x.item_type==="agenda"&&x.visible_to_members);
- if(publicPlan.length){const pr=node("section","panel");pr.append(node("h2","section-title","جدول فقرات الرحلة"));
+ if(publicPlan.length){const pr=node("section","panel");pr.className="panel public-trip-plan";pr.append(node("h2","section-title","جدول فقرات الرحلة"));
   publicPlan.sort((a,b)=>(a.starts_at||"").localeCompare(b.starts_at||"")).forEach(item=>{
    const row=node("div","status");const when=item.starts_at?new Date(item.starts_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"}):"الوقت لم يحدد";
    row.append(node("strong","",item.title),node("p","muted",when+(item.ends_at?" – "+new Date(item.ends_at).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"")+(item.location?" • "+item.location:"")));
@@ -519,6 +519,7 @@ async function renderCashManager(box){
 
 }
 async function renderTripPlanner(box){
+ const previous=box.querySelector("#tripPlanner");if(previous)previous.remove();
  const section=node("section","panel");section.id="tripPlanner";section.style.marginTop="14px";
  section.append(node("h2","section-title","تنظيم الرحلة – Mind Map"));
  section.append(node("p","muted","نظّم الفقرات والمهام في مكان واحد. كل عنصر يمكن ربطه بوقت ومكان وخادم مسؤول، وتقدر تظهر فقرات البرنامج للمخدومين."));
