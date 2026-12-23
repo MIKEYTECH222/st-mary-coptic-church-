@@ -58,11 +58,11 @@ h2{margin-top:0}.section-title{display:flex;align-items:center;gap:10px}.section
 </style>  <link rel="stylesheet" href="./theme.css?v=28">
 </head><body><div class="wrap">
 <nav><strong>🚌 كنيسة العذراء مريم والبابا كيرلس السادس – باغخان | تفاصيل الرحلة</strong><div><a href="./events.html">كل الرحلات</a> <a href="./dashboard.html">الرئيسية</a></div></nav>
-<div id="content"><section class="panel">جاري تحميل تفاصيل الرحلة...</section></div><p id="message" class="message" role="status"></p><footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.21.3</footer></div>
+<div id="content"><section class="panel">جاري تحميل تفاصيل الرحلة...</section></div><p id="message" class="message" role="status"></p><footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.23.1</footer></div>
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id),eventId=new URLSearchParams(location.search).get("id");
-let user=null,profile=null,trip=null,programData=null,staff=false,payments=[],ocrResult=null,seatChannel=null,seatRefreshTimer=null,seatPollingTimer=null,seatRenderToken=0,seatRefreshBusy=false;
+let user=null,profile=null,trip=null,programData=null,planItems=[],staff=false,payments=[],ocrResult=null,seatChannel=null,seatRefreshTimer=null,seatPollingTimer=null,seatRenderToken=0,seatRefreshBusy=false;
 const bucket="trip-receipts";
 const node=(tag,cls="",txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
 const say=t=>$("message").textContent=t;
@@ -98,7 +98,9 @@ async function init(){
  const {data:e,error}=await supabase.from("events").select("id,title,description,location,starts_at,group_id,cover_image_url,gallery_urls,payment_url,price,payment_qr_url,seat_booking_enabled,bus_seat_count,bus_type").eq("id",eventId).single();
  if(error){$("content").textContent="تعذر تحميل الرحلة: "+error.message;return;}trip=e;setupSeatRealtime();
  const {data:program}=await supabase.from("trip_programs").select("content,visible_to_members").eq("event_id",trip.id).maybeSingle();
- programData=program||null;render();await loadPayments();
+ programData=program||null;
+ const {data:planned}=await supabase.from("trip_plan_items").select("id,item_type,category,title,details,starts_at,ends_at,location,assigned_to,status,visible_to_members,sort_order,created_at").eq("event_id",trip.id).order("sort_order").order("starts_at",{ascending:true,nullsFirst:false});
+ planItems=planned||[];render();await loadPayments();
 }
 function render(){
  const root=$("content");root.replaceChildren();
@@ -106,7 +108,14 @@ function render(){
  const hb=node("div","hero-body");hb.append(node("h1","",trip.title||"رحلة"));
  const meta=node("div","meta");[trip.location,trip.starts_at?new Date(trip.starts_at).toLocaleString("ar-EG"):"",Number(trip.price)>0?Number(trip.price).toLocaleString("ar-EG")+" جنيه":""].filter(Boolean).forEach(x=>meta.append(node("span","chip",x)));
  hb.append(meta,node("p","muted",trip.description||"لا توجد تفاصيل إضافية."));hero.append(hb);root.append(hero);
- if(programData){const pr=node("section","panel");pr.append(node("h2","section-title","برنامج الرحلة"),node("p","muted",programData.content||"لم تتم إضافة برنامج بعد."));root.append(pr);}
+ if(programData){const pr=node("section","panel");pr.append(node("h2","section-title","البرنامج العام للرحلة"),node("p","muted",programData.content||"لم تتم إضافة برنامج بعد."));root.append(pr);}
+ const publicPlan=planItems.filter(x=>x.item_type==="agenda"&&x.visible_to_members);
+ if(publicPlan.length){const pr=node("section","panel");pr.append(node("h2","section-title","جدول فقرات الرحلة"));
+  publicPlan.sort((a,b)=>(a.starts_at||"").localeCompare(b.starts_at||"")).forEach(item=>{
+   const row=node("div","status");const when=item.starts_at?new Date(item.starts_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"}):"الوقت لم يحدد";
+   row.append(node("strong","",item.title),node("p","muted",when+(item.ends_at?" – "+new Date(item.ends_at).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"")+(item.location?" • "+item.location:"")));
+   if(item.details)row.append(node("p","muted",item.details));pr.append(row);
+  });root.append(pr);}
  const pay=node("section","panel");pay.append(node("h2","section-title","الاشتراك والدفع"));
  if(Number(trip.price)>0)pay.append(node("p","muted","قيمة الاشتراك: "+Number(trip.price).toLocaleString("ar-EG")+" جنيه"));
  if(trip.payment_qr_url){const qr=node("img","qr");qr.src=trip.payment_qr_url;qr.alt="QR InstaPay";pay.append(qr);}
@@ -507,7 +516,93 @@ async function renderCashManager(box){
  }
  if(!memberList.length){const tr=node("tr","");const td=node("td","muted","لا يوجد مخدومون في المجموعة المحددة.");td.colSpan=5;tr.append(td);tbody.append(tr);}
  table.append(tbody);tableWrap.append(table);section.append(tableWrap);box.append(section);
-}async function renderStaff(){
+
+}
+async function renderTripPlanner(box){
+ const section=node("section","panel");section.id="tripPlanner";section.style.marginTop="14px";
+ section.append(node("h2","section-title","تنظيم الرحلة – Mind Map"));
+ section.append(node("p","muted","نظّم الفقرات والمهام في مكان واحد. كل عنصر يمكن ربطه بوقت ومكان وخادم مسؤول، وتقدر تظهر فقرات البرنامج للمخدومين."));
+ const form=node("form","");form.className="plan-form";form.style.border="1px solid #ffffff20";form.style.borderRadius="16px";form.style.padding="14px";form.style.margin="12px 0";
+ let editingId=null;
+ const grid=node("div","form-grid");
+ const makeField=(title,control)=>{const l=node("label","",title);l.append(control);return l;};
+ const kind=node("select");[["agenda","فقرة في البرنامج"],["task","مهمة تنظيمية"]].forEach(([v,t])=>{const o=node("option","",t);o.value=v;kind.append(o);});
+ const category=node("select");["تنظيم","صلاة","أنشطة","مواصلات","أكل","إقامة","عام"].forEach(v=>{const o=node("option","",v);o.value=v;category.append(o);});
+ const title=node("input");title.required=true;title.maxLength=140;title.placeholder="مثال: التجمع والتحرك";
+ const start=node("input");start.type="datetime-local";
+ const end=node("input");end.type="datetime-local";
+ const location=node("input");location.placeholder="مثال: الكنيسة / القاعة الرئيسية";
+ const assigned=node("select");const empty=node("option","","بدون مسؤول محدد");empty.value="";assigned.append(empty);
+ const status=node("select");[["todo","لم تبدأ"],["doing","جاري التنفيذ"],["done","تمت"]].forEach(([v,t])=>{const o=node("option","",t);o.value=v;status.append(o);});
+ const details=node("textarea");details.rows=3;details.placeholder="التفاصيل والملاحظات والأدوات المطلوبة...";
+ const visibleWrap=node("label","");visibleWrap.style.display="flex";visibleWrap.style.alignItems="center";visibleWrap.style.gap="9px";visibleWrap.style.margin="10px 0";
+ const visible=node("input");visible.type="checkbox";visible.style.width="auto";visible.style.margin="0";
+ visibleWrap.append(visible,node("span","","إظهار الفقرة للمخدومين في صفحة الرحلة"));
+ grid.append(makeField("نوع العنصر",kind),makeField("التصنيف",category),makeField("اسم الفقرة / المهمة",title),makeField("المكان",location),makeField("وقت البداية",start),makeField("وقت النهاية",end),makeField("الخادم المسؤول",assigned),makeField("حالة التنفيذ",status));
+ form.append(grid,makeField("التفاصيل",details),visibleWrap);
+ const actions=node("div","actions");const save=node("button","","حفظ العنصر");save.type="submit";const cancel=node("button","","إلغاء التعديل");cancel.type="button";cancel.style.display="none";
+ cancel.addEventListener("click",()=>{form.reset();editingId=null;save.textContent="حفظ العنصر";cancel.style.display="none";});
+ actions.append(save,cancel);form.append(actions);
+ const message=node("p","message");form.addEventListener("submit",async ev=>{
+  ev.preventDefault();if(!title.value.trim()){title.focus();return;}
+  if(start.value&&end.value&&new Date(end.value)<new Date(start.value)){message.textContent="وقت النهاية لازم يكون بعد وقت البداية.";return;}
+  const payload={event_id:trip.id,item_type:kind.value,category:category.value,title:title.value.trim(),details:details.value.trim(),starts_at:start.value?new Date(start.value).toISOString():null,ends_at:end.value?new Date(end.value).toISOString():null,location:location.value.trim(),assigned_to:assigned.value||null,status:status.value,visible_to_members:kind.value==="agenda"&&visible.checked,updated_at:new Date().toISOString()};
+  save.disabled=true;message.textContent="جاري الحفظ...";
+  let result;
+  if(editingId)result=await supabase.from("trip_plan_items").update(payload).eq("id",editingId);
+  else result=await supabase.from("trip_plan_items").insert({...payload,created_by:user.id});
+  save.disabled=false;
+  if(result.error){message.textContent="تعذر الحفظ: "+result.error.message;return;}
+  form.reset();editingId=null;save.textContent="حفظ العنصر";cancel.style.display="none";message.textContent="تم حفظ العنصر.";
+  const {data,error}=await supabase.from("trip_plan_items").select("id,item_type,category,title,details,starts_at,ends_at,location,assigned_to,status,visible_to_members,sort_order,created_at").eq("event_id",trip.id).order("sort_order").order("starts_at",{ascending:true,nullsFirst:false});
+  if(!error)planItems=data||[];
+  renderTripPlanner(box);
+  const pub=document.querySelector("#content");if(pub){const old=pub.querySelector(".public-trip-plan");if(old)old.remove();const items=planItems.filter(x=>x.item_type==="agenda"&&x.visible_to_members);if(items.length){const p=node("section","panel");p.className="panel public-trip-plan";p.append(node("h2","section-title","جدول فقرات الرحلة"));items.forEach(x=>{const r=node("div","status");r.append(node("strong","",x.title),node("p","muted",(x.starts_at?new Date(x.starts_at).toLocaleString("ar-EG"):"الوقت لم يحدد")+(x.location?" • "+x.location:"")));if(x.details)r.append(node("p","muted",x.details));p.append(r);});pub.append(p);}}
+ });
+ section.append(form,message);
+ const {data:servants}=await supabase.from("profiles").select("id,full_name,role").eq("approval_status","approved").in("role",["servant","admin","super_admin"]).order("full_name");
+ (servants||[]).forEach(p=>{const o=node("option","",p.full_name||"خادم");o.value=p.id;assigned.append(o);});
+ const mapTitle=node("h3","","خريطة الفقرات والمهام");section.append(mapTitle);
+ const map=node("div","plan-map");map.style.display="grid";map.style.gridTemplateColumns="repeat(auto-fit,minmax(210px,1fr))";map.style.gap="10px";
+ const categories=["تنظيم","صلاة","أنشطة","مواصلات","أكل","إقامة","عام"];
+ categories.forEach(cat=>{
+  const items=planItems.filter(x=>x.category===cat);if(!items.length)return;
+  const branch=node("div","status");branch.style.border="1px solid #8299e655";branch.style.borderRadius="15px";branch.append(node("strong","",cat+" • "+items.length));
+  items.forEach(item=>{
+   const card=node("div","plan-item");card.style.background="#ffffff08";card.style.borderRadius="11px";card.style.padding="10px";card.style.marginTop="8px";
+   const time=item.starts_at?new Date(item.starts_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"}):"بدون موعد";
+   card.append(node("strong","",item.title),node("p","muted",(item.item_type==="task"?"مهمة":"فقرة")+" • "+time+(item.location?" • "+item.location:"")));
+   if(item.details)card.append(node("p","muted",item.details));
+   const who=(servants||[]).find(p=>p.id===item.assigned_to);if(who)card.append(node("p","muted","المسؤول: "+who.full_name));
+   const stateLabel={todo:"لم تبدأ",doing:"جاري التنفيذ",done:"تمت"}[item.status]||"لم تبدأ";card.append(node("span","chip",stateLabel+(item.visible_to_members&&item.item_type==="agenda"?" • ظاهرة للمخدومين":"")));
+   const btns=node("div","actions");const edit=node("button","","تعديل");edit.type="button";edit.addEventListener("click",()=>{
+    editingId=item.id;kind.value=item.item_type;category.value=item.category;title.value=item.title;location.value=item.location||"";
+    start.value=item.starts_at?new Date(item.starts_at).toISOString().slice(0,16):"";
+    end.value=item.ends_at?new Date(item.ends_at).toISOString().slice(0,16):"";
+    assigned.value=item.assigned_to||"";status.value=item.status;details.value=item.details||"";visible.checked=!!item.visible_to_members;
+    save.textContent="حفظ التعديلات";cancel.style.display="inline-block";form.scrollIntoView({behavior:"smooth",block:"start"});
+   });
+   const del=node("button","","حذف");del.type="button";del.addEventListener("click",async()=>{
+    if(!confirm("متأكد إنك عايز تحذف العنصر: "+item.title+"؟"))return;
+    del.disabled=true;const {error}=await supabase.from("trip_plan_items").delete().eq("id",item.id);
+    if(error){message.textContent="تعذر الحذف: "+error.message;del.disabled=false;return;}
+    const {data}=await supabase.from("trip_plan_items").select("id,item_type,category,title,details,starts_at,ends_at,location,assigned_to,status,visible_to_members,sort_order,created_at").eq("event_id",trip.id).order("sort_order").order("starts_at",{ascending:true,nullsFirst:false});planItems=data||[];renderTripPlanner(box);
+   });
+   btns.append(edit,del);card.append(btns);branch.append(card);
+  });map.append(branch);
+ });
+ if(!map.childElementCount)map.append(node("p","muted","لسه مفيش فقرات أو مهام. ابدأ بإضافة أول عنصر من النموذج."));
+ section.append(map);
+ const timelineTitle=node("h3","","الجدول الزمني");section.append(timelineTitle);
+ const timeline=node("div","plan-timeline");
+ [...planItems].filter(x=>x.starts_at).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)).forEach(item=>{
+  const row=node("div","status");row.append(node("strong","",new Date(item.starts_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"})+" — "+item.title),node("p","muted",(item.location||"المكان غير محدد")+" • "+(item.item_type==="task"?"مهمة":"فقرة")));timeline.append(row);
+ });
+ if(!timeline.childElementCount)timeline.append(node("p","muted","أضف مواعيد للفقرات علشان يظهر ترتيبها هنا."));
+ section.append(timeline);
+ box.append(section);
+}
+async function renderStaff(){
  const box=$("staff");box.replaceChildren(node("h2","section-title","إدارة مدفوعات الرحلة"));
  await renderCashManager(box);
  const receipts=node("section","");receipts.append(node("h3","section-title","مراجعة تحويلات InstaPay"));
