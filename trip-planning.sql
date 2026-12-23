@@ -25,8 +25,8 @@ drop policy if exists "trip plan read for staff and visible members" on public.t
 create policy "trip plan read for staff and visible members" on public.trip_plan_items for select to authenticated using (
   (public.is_approved_member() and public."current_role"() in ('admin','super_admin'))
   or (public.is_approved_member() and public."current_role"()='servant' and exists (
-    select 1 from public.events e join public.servant_group_assignments s on s.group_id=e.group_id
-    where e.id=trip_plan_items.event_id and s.servant_id=(select auth.uid())
+    select 1 from public.events e left join public.servant_group_assignments s on s.group_id=e.group_id and s.servant_id=(select auth.uid())
+    where e.id=trip_plan_items.event_id and (e.group_id is null or s.servant_id is not null)
   ))
   or (public.is_approved_member() and visible_to_members and exists (
     select 1 from public.events e join public.profiles p on p.id=(select auth.uid())
@@ -38,8 +38,8 @@ drop policy if exists "trip plan staff insert" on public.trip_plan_items;
 create policy "trip plan staff insert" on public.trip_plan_items for insert to authenticated with check (
   (public.is_approved_member() and public."current_role"() in ('admin','super_admin'))
   or (public.is_approved_member() and public."current_role"()='servant' and exists (
-    select 1 from public.events e join public.servant_group_assignments s on s.group_id=e.group_id
-    where e.id=trip_plan_items.event_id and s.servant_id=(select auth.uid())
+    select 1 from public.events e left join public.servant_group_assignments s on s.group_id=e.group_id and s.servant_id=(select auth.uid())
+    where e.id=trip_plan_items.event_id and (e.group_id is null or s.servant_id is not null)
   ))
 );
 
@@ -48,15 +48,15 @@ create policy "trip plan staff update" on public.trip_plan_items for update to a
 using (
   (public.is_approved_member() and public."current_role"() in ('admin','super_admin'))
   or (public.is_approved_member() and public."current_role"()='servant' and exists (
-    select 1 from public.events e join public.servant_group_assignments s on s.group_id=e.group_id
-    where e.id=trip_plan_items.event_id and s.servant_id=(select auth.uid())
+    select 1 from public.events e left join public.servant_group_assignments s on s.group_id=e.group_id and s.servant_id=(select auth.uid())
+    where e.id=trip_plan_items.event_id and (e.group_id is null or s.servant_id is not null)
   ))
 )
 with check (
   (public.is_approved_member() and public."current_role"() in ('admin','super_admin'))
   or (public.is_approved_member() and public."current_role"()='servant' and exists (
-    select 1 from public.events e join public.servant_group_assignments s on s.group_id=e.group_id
-    where e.id=trip_plan_items.event_id and s.servant_id=(select auth.uid())
+    select 1 from public.events e left join public.servant_group_assignments s on s.group_id=e.group_id and s.servant_id=(select auth.uid())
+    where e.id=trip_plan_items.event_id and (e.group_id is null or s.servant_id is not null)
   ))
 );
 
@@ -64,7 +64,7 @@ drop policy if exists "trip plan staff delete" on public.trip_plan_items;
 create policy "trip plan staff delete" on public.trip_plan_items for delete to authenticated using (
   (public.is_approved_member() and public."current_role"() in ('admin','super_admin'))
   or (public.is_approved_member() and public."current_role"()='servant' and exists (
-    select 1 from public.events e join public.servant_group_assignments s on s.group_id=e.group_id
-    where e.id=trip_plan_items.event_id and s.servant_id=(select auth.uid())
+    select 1 from public.events e left join public.servant_group_assignments s on s.group_id=e.group_id and s.servant_id=(select auth.uid())
+    where e.id=trip_plan_items.event_id and (e.group_id is null or s.servant_id is not null)
   ))
 );
