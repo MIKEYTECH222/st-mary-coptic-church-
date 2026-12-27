@@ -48,11 +48,13 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 </div>
 <div class="qitem" style="margin-top:10px">
 <strong>أنواع الأسئلة المطلوبة</strong>
+<p class="muted">الاختيارات الافتراضية تركّز على فهم الأحداث والشخصيات وتسلسل الوقائع، وليست على حفظ نص الآية.</p>
 <div class="grid" style="margin-top:8px">
-<label><input type="checkbox" data-auto-qtype value="mcq" checked style="width:auto"> اختر من بين القوسين</label>
-<label><input type="checkbox" data-auto-qtype value="multi_fill" checked style="width:auto"> أكمل الآية واكتب مرجعها</label>
-<label><input type="checkbox" data-auto-qtype value="matching" checked style="width:auto"> وصل المرجع بالعبارة</label>
-<label><input type="checkbox" data-auto-qtype value="ordering" checked style="width:auto"> رتّب العبارات</label>
+<label><input type="checkbox" data-auto-qtype value="event_mcq" checked style="width:auto"> ماذا حدث بعد الموقف؟ (فهم الأحداث)</label>
+<label><input type="checkbox" data-auto-qtype value="actor_mcq" checked style="width:auto"> من قام بالفعل أو قال العبارة؟</label>
+<label><input type="checkbox" data-auto-qtype value="matching" checked style="width:auto"> صِل الحدث بالمرجع</label>
+<label><input type="checkbox" data-auto-qtype value="ordering" checked style="width:auto"> رتّب الأحداث حسب تسلسلها</label>
+<label><input type="checkbox" data-auto-qtype value="multi_fill" style="width:auto"> أكمل الآية واحفظها (اختياري)</label>
 </div>
 </div>
 <button type="button" id="generateBibleExam" class="primary">توليد الأسئلة وإضافتها للمراجعة</button>
@@ -343,29 +345,109 @@ function autoBibleExcerpt(record,maxLength=105){
  const text=String(record.text||"").trim();
  return text.length>maxLength?text.slice(0,maxLength).replace(/\s+\S*$/,"")+"…":text;
 }
-function autoBibleMakeMcq(records,used){
- const candidates=autoBibleShuffle(records.filter(record=>!used.has(record.ref)));
- const allWords=[];
- records.forEach(record=>autoBibleWords(record.text).forEach(word=>{if(autoBibleUsableWord(word))allWords.push(word);}));
- const poolUnique=new Map();
- allWords.forEach(word=>{const key=autoBibleNormalize(word);if(!poolUnique.has(key))poolUnique.set(key,word);});
- for(const record of candidates){
-  const words=autoBibleWords(record.text);
-  const valid=autoBibleShuffle(words.filter((word,index)=>autoBibleUsableWord(word)&&words.findIndex(other=>autoBibleNormalize(other)===autoBibleNormalize(word))===index));
-  for(const answer of valid){
-   const key=autoBibleNormalize(answer);
-   const prefix=key.startsWith("ال")?"ال":(["و","ف","ب","ل","ك"].find(value=>key.startsWith(value)&&key.length>value.length+2)||"");
-   const samePrefix=[...poolUnique.entries()].filter(([otherKey])=>otherKey!==key&&prefix&&otherKey.startsWith(prefix)&&Math.abs(otherKey.length-key.length)<=2).map(([,word])=>word);
-   const sameLength=[...poolUnique.entries()].filter(([otherKey])=>otherKey!==key&&otherKey.length===key.length).map(([,word])=>word);
-   let distractors=samePrefix.length>=3?samePrefix:(sameLength.length>=3?sameLength:[...poolUnique.entries()].filter(([otherKey,word])=>otherKey!==key&&Math.abs(autoBibleNormalize(word).length-key.length)<=2).map(([,word])=>word));
-   if(distractors.length<3)distractors=[...poolUnique.entries()].filter(([otherKey])=>otherKey!==key).map(([,word])=>word);
-   distractors=autoBibleShuffle([...new Map(distractors.map(word=>[autoBibleNormalize(word),word])).values()]).slice(0,3);
-   if(distractors.length<3)continue;
-   const options=autoBibleShuffle([answer,...distractors]);
-   const questionText="أكمل الكلمة الناقصة من الآية ("+record.ref+"):\n"+record.text.replace(answer,"____");
-   used.add(record.ref);
-   return {question_type:"mcq",ui_type:"mcq",section_title:"اختر من بين القوسين:",question_text:questionText,options,correct_option:options.indexOf(answer),max_points:1};
+
+const autoBibleEventVerbs=[
+ "خلق","عمل","صنع","قال","دعا","جعل","فصل","وضع","اخذ","أخذ","اوقع","أوقع","نفخ","بنى","اخرج","أخرج","اعطي","أعطى",
+ "اكل","أكل","شرب","دخل","خرج","ارسل","أرسل","بارك","قدس","استراح","سال","سأل","اجاب","أجاب","سمي","سمى","ضرب","راي","رأى",
+ "سمع","اقام","أقام","مات","ولد","ترك","طرد","احضر","أحضر","غلب","انتصر","سجد","هرب","فتح","اغلق","أغلق","اخبر","أخبر",
+ "تكلم","صرخ","مشى","سار","نزل","صعد","رجع","عاد","ملك","حكم","خاف","آمن","امن","اعترف","اختار","اجتمع","انقسم",
+ "أمر","امر","طلب","سكن","عاش","بكى","فرح","حزن","ذبح","قدم","رفع","بنوا","سمعوا","رأوا","أخذت","أكلت","أعطت"
+].map(autoBibleNormalize);
+const autoBibleCharacterNames=[
+ "المرأة السامرية","الرب الإله","يوسف النجار","يوحنا المعمدان","يسوع المسيح","الروح القدس",
+ "إبراهيم","ابراهيم","أبرام","ابرام","إسحاق","اسحاق","يعقوب","يوسف","موسى","هارون","فرعون","يشوع",
+ "صموئيل","داود","جليات","سليمان","إيليا","اليشع","أليشع","دانيال","مردخاي","أستير","استير",
+ "راحاب","شمشون","جدعون","راعوث","بوعز","يونان","نوح","سارة","لوط","آدم","ادم","حواء","المرأة","الحية",
+ "الله","الرب","المسيح","يسوع","بطرس","اندراوس","أندراوس","توما","بولس","برنابا","مريم","مرثا","لعازر",
+ "زكا","هيرودس","بيلاطس","الملاك","المجوس","نيقوديموس","الشعب","التلاميذ","الفريسيون","الكتبة"
+].sort((a,b)=>b.length-a.length);
+function autoBibleHasEventVerb(text){
+ const normalized=autoBibleNormalize(text);
+ return autoBibleEventVerbs.some(verb=>verb.length>1&&normalized.includes(verb));
+}
+function autoBibleIsEventRecord(record){
+ const text=String(record?.text||"").trim();
+ return text.length>=22&&autoBibleWords(text).length>=5&&autoBibleHasEventVerb(text);
+}
+function autoBibleEventLabel(record,maxLength=130){
+ let text=String(record?.text||"").trim().replace(/^[،؛:«»"'()\s]+/,"");
+ if(text.length>maxLength)text=text.slice(0,maxLength).replace(/\s+\S*$/,"")+"…";
+ return text;
+}
+function autoBibleEventRecords(records){
+ return autoBibleShuffle(records.filter(autoBibleIsEventRecord));
+}
+function autoBibleMakeEventMcq(records,used){
+ const grouped=new Map();
+ records.forEach(record=>{
+  if(!grouped.has(record.chapter))grouped.set(record.chapter,[]);
+  grouped.get(record.chapter).push(record);
+ });
+ const pairs=[];
+ grouped.forEach(list=>{
+  list.sort((a,b)=>a.verse-b.verse);
+  for(let i=1;i<list.length;i++){
+   const context=list[i-1],event=list[i];
+   if(event.verse===context.verse+1&&!used.has(event.ref)&&autoBibleIsEventRecord(event)&&String(context.text||"").trim().length>=18){
+    pairs.push({context,event});
+   }
   }
+ });
+ if(!pairs.length)return null;
+ const pool=records.filter(record=>autoBibleIsEventRecord(record));
+ for(const pair of autoBibleShuffle(pairs)){
+  const correct=autoBibleEventLabel(pair.event,135);
+  const distractors=autoBibleShuffle(pool.filter(record=>record.ref!==pair.event.ref&&record.ref!==pair.context.ref)
+    .map(record=>autoBibleEventLabel(record,135))
+    .filter(value=>value!==correct));
+  const unique=[...new Set(distractors)].slice(0,3);
+  if(unique.length<3)continue;
+  const options=autoBibleShuffle([correct,...unique]);
+  used.add(pair.event.ref);
+  return {
+   question_type:"mcq",ui_type:"mcq",section_title:"فهم أحداث الإصحاح:",
+   question_text:"بعد الموقف التالي في أحداث الإصحاح "+pair.context.chapter+"، ماذا حدث بعد ذلك؟\n«"+autoBibleExcerpt(pair.context,105)+"»",
+   options,correct_option:options.indexOf(correct),max_points:2
+  };
+ }
+ return null;
+}
+function autoBibleFindActor(record){
+ const normalized=autoBibleNormalize(record.text);
+ const matches=[];
+ for(const name of autoBibleCharacterNames){
+  const target=autoBibleNormalize(name);
+  const index=normalized.indexOf(target);
+  if(index<0)continue;
+  const nearby=normalized.slice(Math.max(0,index-42),Math.min(normalized.length,index+target.length+55));
+  if(autoBibleHasEventVerb(nearby))matches.push({name,index,length:target.length});
+ }
+ matches.sort((a,b)=>a.index-b.index||b.length-a.length);
+ return matches[0]?.name||null;
+}
+function autoBibleMaskActor(text,actor){
+ const target=[...autoBibleNormalize(actor)].map(char=>char==="ا"?"[اأإآٱ]":char).join("[\\u064B-\\u065F\\u0670\\u0640]*");
+ try{return String(text).replace(new RegExp(target), "____");}catch{return String(text);}
+}
+function autoBibleMakeActorMcq(records,used){
+ const candidates=autoBibleShuffle(records.filter(record=>!used.has(record.ref)&&autoBibleIsEventRecord(record)&&autoBibleFindActor(record)));
+ for(const record of candidates){
+  const actor=autoBibleFindActor(record);
+  if(!actor)continue;
+  const otherActors=autoBibleShuffle([...new Set([
+   ...records.map(autoBibleFindActor).filter(Boolean),
+   ...autoBibleCharacterNames
+  ].filter(name=>name&&autoBibleNormalize(name)!==autoBibleNormalize(actor)))]);
+  const distractors=otherActors.slice(0,3);
+  if(distractors.length<3)continue;
+  const options=autoBibleShuffle([actor,...distractors]);
+  const masked=autoBibleMaskActor(record.text,actor);
+  used.add(record.ref);
+  return {
+   question_type:"mcq",ui_type:"mcq",section_title:"من الشخصية التي قامت بالفعل؟",
+   question_text:"اقرأ الموقف التالي، ثم اختر الشخصية التي قامت بالفعل:\n"+masked+"\n(المرجع: "+record.ref+")",
+   options,correct_option:options.indexOf(actor),max_points:2
+  };
  }
  return null;
 }
@@ -387,33 +469,50 @@ function autoBibleMakeMultiFill(records,used){
  return null;
 }
 function autoBibleMakeMatching(records,used){
- const available=autoBibleShuffle(records.filter(record=>!used.has(record.ref)));
- if(available.length<3)return null;
- const selected=available.slice(0,3);
- const pairs=selected.map(record=>[record.ref,autoBibleExcerpt(record,115)]);
- selected.forEach(record=>used.add(record.ref));
- return {question_type:"essay",ui_type:"matching",section_title:"وصل بين المرجع والعبارة:",question_text:"صِل كل مرجع بالعبارة التي وردت فيه.",options:{subtype:"matching",pairs},expected_answer:JSON.stringify(pairs),max_points:pairs.length};
+ const available=autoBibleShuffle(records.filter(record=>!used.has(record.ref)&&autoBibleIsEventRecord(record)));
+ const selected=[],seen=new Set();
+ for(const record of available){
+  const event=autoBibleEventLabel(record,110);
+  if(!event||seen.has(event))continue;
+  selected.push([event,record.ref]);seen.add(event);
+  if(selected.length===3)break;
+ }
+ if(selected.length<3)return null;
+ selected.forEach(pair=>{
+  const record=records.find(item=>item.ref===pair[1]);
+  if(record)used.add(record.ref);
+ });
+ return {
+  question_type:"essay",ui_type:"matching",section_title:"صِل الحدث بالمرجع الذي يتحدث عنه:",
+  question_text:"صِل كل حدث بالإصحاح والعدد الذي ورد فيه.",
+  options:{subtype:"matching",pairs:selected},expected_answer:JSON.stringify(selected),max_points:selected.length
+ };
 }
 function autoBibleMakeOrdering(records,used){
- const byChapter=new Map();
- records.filter(record=>!used.has(record.ref)).forEach(record=>{
-  if(!byChapter.has(record.chapter))byChapter.set(record.chapter,[]);
-  byChapter.get(record.chapter).push(record);
+ const grouped=new Map();
+ records.filter(record=>!used.has(record.ref)&&autoBibleIsEventRecord(record)).forEach(record=>{
+  if(!grouped.has(record.chapter))grouped.set(record.chapter,[]);
+  grouped.get(record.chapter).push(record);
  });
  const groups=[];
- byChapter.forEach(list=>{
+ grouped.forEach(list=>{
   list.sort((a,b)=>a.verse-b.verse);
-  for(let i=0;i<=list.length-3;i++){
-   const group=list.slice(i,i+3);
-   if(group[1].verse===group[0].verse+1&&group[2].verse===group[1].verse+1)groups.push(group);
-  }
+  if(list.length>=3)groups.push(list);
  });
  if(!groups.length)return null;
- const selected=autoBibleShuffle(groups)[0];
- const correctItems=selected.map(record=>autoBibleExcerpt(record,115));
+ const chosenGroup=autoBibleShuffle(groups)[0];
+ const selected=chosenGroup.slice(0,Math.min(4,chosenGroup.length));
+ if(selected.length<3)return null;
+ const correctItems=selected.map(record=>autoBibleEventLabel(record,115));
  selected.forEach(record=>used.add(record.ref));
- return {question_type:"essay",ui_type:"ordering",section_title:"رتّب العبارات حسب تسلسلها:",question_text:"رتّب العبارات بحسب تسلسلها في الإصحاح.",options:{subtype:"ordering",items:autoBibleShuffle(correctItems)},expected_answer:JSON.stringify(correctItems),max_points:correctItems.length};
+ return {
+  question_type:"essay",ui_type:"ordering",section_title:"رتّب الأحداث حسب تسلسلها:",
+  question_text:"رتّب الأحداث التالية حسب ترتيب وقوعها في الإصحاح.",
+  options:{subtype:"ordering",items:autoBibleShuffle(correctItems)},
+  expected_answer:JSON.stringify(correctItems),max_points:selected.length
+ };
 }
+
 function initializeAutoBibleGenerator(){
  const bookSelect=$("autoBibleBook");
  bookSelect.replaceChildren();
@@ -446,17 +545,12 @@ async function generateAutoBibleExam(){
  button.disabled=true;autoBibleStatus("جاري تكوين الأسئلة من نص الآيات...");
  try{
   const used=new Set(),generated=[];
-  const makers={mcq:autoBibleMakeMcq,multi_fill:autoBibleMakeMultiFill,matching:autoBibleMakeMatching,ordering:autoBibleMakeOrdering};
+  const makers={event_mcq:autoBibleMakeEventMcq,actor_mcq:autoBibleMakeActorMcq,multi_fill:autoBibleMakeMultiFill,matching:autoBibleMakeMatching,ordering:autoBibleMakeOrdering};
   let cursor=0,attempts=0;
-  while(generated.length<requested&&attempts<requested*selectedTypes.length*3){
+  while(generated.length<requested&&attempts<requested*selectedTypes.length*6){
    const type=selectedTypes[cursor%selectedTypes.length];cursor++;attempts++;
    const question=makers[type]?.(records,used);
    if(question)generated.push(question);
-   else if(selectedTypes.every(candidate=>{
-    if(candidate==="matching")return records.filter(record=>!used.has(record.ref)).length<3;
-    if(candidate==="ordering")return !records.some(record=>!used.has(record.ref)&&records.some(other=>other.chapter===record.chapter&&other.verse===record.verse+1&&!used.has(other.ref)));
-    return records.every(record=>used.has(record.ref));
-   }))break;
   }
   if(!generated.length){autoBibleStatus("لم أقدر أستخرج أسئلة كافية من النطاق. اختار إصحاحات أكتر أو أنواع أسئلة مختلفة.");return;}
   questions.push(...generated);
@@ -464,7 +558,7 @@ async function generateAutoBibleExam(){
   const title=$("quizTitle");
   if(!title.value.trim())title.value="امتحان سفر "+bookName+" - الإصحاحات "+startChapter+" إلى "+endChapter;
   const descriptions=$("quizDescription");
-  if(!descriptions.value.trim())descriptions.value="امتحان تلقائي من نص الكتاب المقدس بترجمة فان دايك.";
+  if(!descriptions.value.trim())descriptions.value="امتحان تلقائي لفهم أحداث وشخصيات الكتاب المقدس من نص فان دايك.";
   const shortfall=generated.length<requested?"؛ تم إنشاء "+generated.length+" فقط لأن بعض الأنواع تحتاج عددًا أكبر من الآيات أو تسلسلًا متاحًا.":"";
   autoBibleStatus("تم إنشاء "+generated.length+" سؤال وإضافتهم لقائمة المراجعة. راجع الأسئلة واحذف غير المناسب قبل الحفظ أو النشر"+shortfall);
   say("تمت إضافة "+generated.length+" سؤال تلقائيًا. راجع القائمة قبل حفظ الامتحان.");
@@ -959,5 +1053,5 @@ await init();
 <script src="./install.js"></script>
   <script src="./theme.js?v=54"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
-<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.6</footer>
+<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.7</footer>
 </body></html>
