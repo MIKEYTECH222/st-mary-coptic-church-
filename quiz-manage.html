@@ -474,7 +474,7 @@ function autoBibleMakeActorMcq(records,used){
   used.add(record.ref);
   return {
    question_type:"mcq",ui_type:"mcq",section_title:"من الشخصية التي قامت بالفعل؟",
-   question_text:"اقرأ الموقف التالي، ثم اختر الشخصية التي قامت بالفعل:\n"+masked+"\n(المرجع: "+record.ref+")",
+   question_text:"في ضوء سياق الأحداث، من الشخصية التي قامت بالفعل أو قالت العبارة؟\n"+context+"الموقف: "+masked+"\n(المرجع: "+record.ref+")",
    options,correct_option:options.indexOf(actor),max_points:2
   };
  }
