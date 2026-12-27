@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة الأسر | خدمة مدارس الأحد</title>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./theme.css?v=29">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:18px}header,.panel,.family{background:#141d31;border:1px solid #ffffff1c;border-radius:20px;padding:18px;margin-bottom:15px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+a,button{border:1px solid #ffffff25;border-radius:12px;padding:10px 14px;background:#304779;color:#fff;text-decoration:none;cursor:pointer;font:inherit}
+button:disabled{opacity:.5}select,input{width:100%;padding:11px;border-radius:10px;border:1px solid #46536d;background:#0c1424;color:white;margin-top:7px}
+label{display:block;color:#cbd6ee;font-size:14px;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.family h2{margin:0 0 8px}.muted{color:#aebbd3;line-height:1.8}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.chip{display:inline-block;border-radius:30px;padding:6px 10px;background:#ffffff12;color:#cbd7f1;font-size:12px}
+.class-list{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.class-pill{padding:7px 10px;background:#ffffff10;border-radius:10px;font-size:13px}
+.request{padding:13px;border:1px solid #ffffff1b;border-radius:14px;margin:10px 0;background:#0e1728}.request select{margin:8px 0}
+#status{color:#ffd36a;min-height:24px;line-height:1.7}.hidden{display:none!important}
+@media(max-width:600px){.wrap{padding:10px}.row{display:grid;grid-template-columns:1fr}.family{padding:14px}}
+</style></head>
+<body><div class="wrap">
+<header><strong>👨‍👩‍👧‍👦 إدارة أسر مدارس الأحد</strong><div class="row"><a href="./admin.html">لوحة الإدارة</a><a href="./servant.html">لوحة الخادم</a></div></header>
+<section class="panel"><h1>الأسر والفصول</h1><p class="muted">كل أسرة لها خدامها ورابط تقديم خاص بها. طلبات الانضمام لا تُقبل إلا من خدام الأسرة أو حساب الإدارة الأساسي.</p><p id="status">جاري التحقق من الحساب...</p></section>
+<section id="families" class="grid"></section>
+<section id="requests" class="panel"><h2>طلبات الانضمام</h2><p class="muted">طلبات الأسر المسندة لحسابك هتظهر هنا.</p><div id="requestList">جاري التحميل...</div></section>
+</div>
+<script type="module">
+import {supabase} from "./supabase.js";
+const OWNER="d21bc153-bb7f-4683-85a6-ee623b304be4", $=id=>document.getElementById(id);
+let user=null,owner=false,groups=[],servants=[];
+const say=t=>$("status").textContent=t;
+const el=(tag,cls="",txt="")=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
+const safeUrl=token=>new URL("./family-join.html?token="+encodeURIComponent(token),location.href).href;
+async function init(){
+ const {data:{user:u},error}=await supabase.auth.getUser();if(error||!u){location.replace("account.html");return;}user=u;owner=u.id===OWNER;
+ const {data:p,error:pe}=await supabase.from("profiles").select("role,approval_status").eq("id",u.id).maybeSingle();
+ if(pe||!p||p.approval_status!=="approved"||(!owner&&p.role!=="servant")){say("الصفحة متاحة لحساب الإدارة الأساسي وخدام الأسر المعتمدين فقط.");return;}
+ if(owner){
+  const s=await supabase.rpc("list_family_admin_servants");if(s.error){say("تعذر تحميل الخدام: "+s.error.message);return;}servants=s.data||[];
+ }
+ await loadFamilies();
+ await loadRequests();
+ say(owner?"أنت داخل بصلاحية إدارة كل الأسر.":"تم تحميل الأسر المسندة لحسابك.");
+}
+async function loadFamilies(){
+ let q=supabase.from("ministry_families").select("id,name,slug,theme_mode,join_token").order("name");
+ const {data,error}=await q;if(error){say("تعذر تحميل الأسر: "+error.message);return;}const list=$("families");list.replaceChildren();
+ for(const f of data||[]){
+  const card=el("article","family"),head=el("div","row");head.append(el("h2","",f.name),el("span","chip",f.theme_mode==="cartoon"?"ستايل كرتوني":"ستايل هادئ"));card.append(head);
+  const g=await supabase.from("ministry_groups").select("id,name").eq("family_id",f.id).order("name");
+  if(g.error){card.append(el("p","muted","تعذر تحميل الفصول: "+g.error.message));}else{const cl=el("div","class-list");(g.data||[]).forEach(c=>cl.append(el("span","class-pill","📘 "+c.name)));if(!(g.data||[]).length)cl.append(el("span","muted","لسه مفيش فصول مضافة."));card.append(cl);}
+  if(owner){
+   const link=el("input");link.readOnly=true;link.value=safeUrl(f.join_token);link.setAttribute("aria-label","رابط الانضمام للأسرة");
+   const copy=el("button","","نسخ رابط التقديم");copy.onclick=async()=>{try{await navigator.clipboard.writeText(link.value);say("تم نسخ رابط أسرة "+f.name);}catch{link.select();say("انسخ الرابط المحدد يدويًا.");}};card.append(link,copy);
+   const controls=el("div","row");
+   const theme=el("select");theme.add(new Option("شكل كرتوني","cartoon"));theme.add(new Option("شكل هادئ","modern"));theme.value=f.theme_mode;
+   const saveTheme=el("button","","حفظ الشكل");saveTheme.onclick=async()=>{const r=await supabase.from("ministry_families").update({theme_mode:theme.value}).eq("id",f.id);if(r.error)say("تعذر حفظ الشكل: "+r.error.message);else{say("تم تحديث شكل "+f.name);await loadFamilies();}};
+   controls.append(theme,saveTheme);card.append(controls);
+   const classRow=el("div","row"),className=el("input");className.placeholder="اسم فصل جديد";const addClass=el("button","","إضافة فصل");addClass.onclick=async()=>{if(!className.value.trim()){say("اكتب اسم الفصل.");return;}const r=await supabase.from("ministry_groups").insert({name:className.value.trim(),family_id:f.id});if(r.error)say("تعذر إضافة الفصل: "+r.error.message);else{say("تم إضافة الفصل.");await loadFamilies();}};classRow.append(className,addClass);card.append(classRow);
+   const servantSelect=el("select");servantSelect.add(new Option("اختار خادم لإضافته للأسرة",""));servants.forEach(s=>servantSelect.add(new Option((s.full_name||"خادم")+" · "+s.email,s.id)));
+   const addServant=el("button","","إسناد الخادم");addServant.onclick=async()=>{if(!servantSelect.value){say("اختار خادم الأول.");return;}const r=await supabase.rpc("set_family_servant",{p_family_id:f.id,p_servant_id:servantSelect.value,p_enabled:true});if(r.error)say("تعذر الإسناد: "+r.error.message);else say("تم إسناد الخادم للأسرة.");};
+   card.append(servantSelect,addServant);
+   const preview=el("a","","معاينة شكل الأسرة");preview.href="./family.html?family="+encodeURIComponent(f.id);card.append(preview);
+  }else{
+   const preview=el("a","","فتح صفحة الأسرة");preview.href="./family.html?family="+encodeURIComponent(f.id);card.append(preview);
+  }
+  list.append(card);
+ }
+}
+async function loadRequests(){
+ const {data,error}=await supabase.from("family_join_requests").select("id,family_id,member_id,status,requested_at,member:profiles!family_join_requests_member_id_fkey(full_name)").eq("status","pending").order("requested_at",{ascending:false});
+ const list=$("requestList");list.replaceChildren();if(error){list.textContent="تعذر تحميل الطلبات: "+error.message;return;}if(!data?.length){list.textContent="مفيش طلبات معلقة حاليًا.";return;}
+ for(const r of data){
+  const card=el("div","request"),fam=await supabase.from("ministry_families").select("name").eq("id",r.family_id).maybeSingle();
+  card.append(el("strong","",(r.member?.full_name||"مخدوم")+" — "+(fam.data?.name||"الأسرة")));
+  const classes=await supabase.from("ministry_groups").select("id,name").eq("family_id",r.family_id).order("name");
+  const select=el("select");select.add(new Option("اختار الفصل عند القبول",""));(classes.data||[]).forEach(c=>select.add(new Option(c.name,c.id)));card.append(select);
+  const actions=el("div","row"),approve=el("button","","قبول الطلب"),reject=el("button","","رفض الطلب");
+  approve.onclick=async()=>{if(!select.value){say("اختار فصل المخدوم الأول.");return;}approve.disabled=true;const x=await supabase.rpc("review_family_join_request",{p_request_id:r.id,p_class_id:select.value,p_decision:"approved"});if(x.error){say("تعذر قبول الطلب: "+x.error.message);approve.disabled=false;}else{say("تم قبول المخدوم وإضافته للفصل.");await loadRequests();}};
+  reject.onclick=async()=>{reject.disabled=true;const x=await supabase.rpc("review_family_join_request",{p_request_id:r.id,p_class_id:null,p_decision:"rejected"});if(x.error){say("تعذر رفض الطلب: "+x.error.message);reject.disabled=false;}else{say("تم رفض الطلب.");await loadRequests();}};
+  actions.append(approve,reject);card.append(actions);list.append(card);
+ }
+}
+await init();
+</script>
+<script src="./install.js"></script><script src="./theme.js?v=64"></script>
+</body></html>
