@@ -412,18 +412,31 @@ function autoBibleMakeEventMcq(records,used){
  }
  return null;
 }
-function autoBibleFindActor(record){
- const normalized=autoBibleNormalize(record.text);
+function autoBibleFindActorInText(text){
+ const normalized=autoBibleNormalize(text);
  const matches=[];
  for(const name of autoBibleCharacterNames){
   const target=autoBibleNormalize(name);
   const index=normalized.indexOf(target);
   if(index<0)continue;
+  const before=normalized.slice(Math.max(0,index-28),index).trimEnd();
+  if(/(?:^|\s)(?:ل|الى|من|عن|على|مع)$/.test(before)||/(?:ل|الى)$/.test(before))continue;
   const nearby=normalized.slice(Math.max(0,index-42),Math.min(normalized.length,index+target.length+55));
   if(autoBibleHasEventVerb(nearby))matches.push({name,index,length:target.length});
  }
  matches.sort((a,b)=>a.index-b.index||b.length-a.length);
  return matches[0]?.name||null;
+}
+function autoBibleFindActor(record,records=[]){
+ const direct=autoBibleFindActorInText(record.text);
+ if(direct)return direct;
+ const previous=records.filter(item=>item.chapter===record.chapter&&item.verse<record.verse)
+  .sort((a,b)=>b.verse-a.verse).slice(0,4);
+ for(const item of previous){
+  const inferred=autoBibleFindActorInText(item.text);
+  if(inferred)return inferred;
+ }
+ return null;
 }
 function autoBibleCanonicalActor(name){
  const key=autoBibleNormalize(name);
@@ -441,13 +454,13 @@ function autoBibleMaskActor(text,actor){
  try{return String(text).replace(new RegExp(target), "____");}catch{return String(text);}
 }
 function autoBibleMakeActorMcq(records,used){
- const candidates=autoBibleShuffle(records.filter(record=>!used.has(record.ref)&&autoBibleIsEventRecord(record)&&autoBibleFindActor(record)));
+ const candidates=autoBibleShuffle(records.filter(record=>!used.has(record.ref)&&autoBibleIsEventRecord(record)&&autoBibleFindActor(record,records)));
  for(const record of candidates){
-  const rawActor=autoBibleFindActor(record);
+  const rawActor=autoBibleFindActor(record,records);
   if(!rawActor)continue;
   const actor=autoBibleCanonicalActor(rawActor);
   const distractorMap=new Map();
-  [...records.map(autoBibleFindActor).filter(Boolean),...autoBibleCharacterNames].forEach(name=>{
+  [...records.map(item=>autoBibleFindActor(item,records)).filter(Boolean),...autoBibleCharacterNames].forEach(name=>{
    const canonical=autoBibleCanonicalActor(name);
    const key=autoBibleNormalize(canonical);
    if(key&&key!==autoBibleNormalize(actor)&&!distractorMap.has(key))distractorMap.set(key,canonical);
@@ -455,7 +468,9 @@ function autoBibleMakeActorMcq(records,used){
   const distractors=autoBibleShuffle([...distractorMap.values()]).slice(0,3);
   if(distractors.length<3)continue;
   const options=autoBibleShuffle([actor,...distractors]);
+  const previous=records.filter(item=>item.chapter===record.chapter&&item.verse<record.verse).sort((a,b)=>b.verse-a.verse)[0];
   const masked=autoBibleMaskActor(record.text,rawActor);
+  const context=previous?("السياق السابق: "+autoBibleMaskActor(autoBibleExcerpt(previous,100),rawActor)+"\n"):"";
   used.add(record.ref);
   return {
    question_type:"mcq",ui_type:"mcq",section_title:"من الشخصية التي قامت بالفعل؟",
