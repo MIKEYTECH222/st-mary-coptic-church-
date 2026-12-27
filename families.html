@@ -61,7 +61,9 @@ async function loadFamilies(){
    card.append(servantSelect,addServant);
    const preview=el("a","","معاينة شكل الأسرة");preview.href="./family.html?family="+encodeURIComponent(f.id);card.append(preview);
   }else{
-   const preview=el("a","","فتح صفحة الأسرة");preview.href="./family.html?family="+encodeURIComponent(f.id);card.append(preview);
+   const link=el("input");link.readOnly=true;link.value=safeUrl(f.join_token);link.setAttribute("aria-label","رابط الانضمام للأسرة");
+   const copy=el("button","","نسخ رابط التقديم");copy.onclick=async()=>{try{await navigator.clipboard.writeText(link.value);say("تم نسخ رابط أسرة "+f.name);}catch{link.select();say("انسخ الرابط المحدد يدويًا.");}};
+   const preview=el("a","","فتح صفحة الأسرة");preview.href="./family.html?family="+encodeURIComponent(f.id);card.append(link,copy,preview);
   }
   list.append(card);
  }
