@@ -327,7 +327,10 @@ function autoBibleMakeMcq(records,used){
   const valid=autoBibleShuffle(words.filter((word,index)=>autoBibleUsableWord(word)&&words.findIndex(other=>autoBibleNormalize(other)===autoBibleNormalize(word))===index));
   for(const answer of valid){
    const key=autoBibleNormalize(answer);
-   let distractors=[...poolUnique.entries()].filter(([otherKey,word])=>otherKey!==key&&Math.abs(autoBibleNormalize(word).length-key.length)<=2).map(([,word])=>word);
+   const prefix=key.startsWith("ال")?"ال":(["و","ف","ب","ل","ك"].find(value=>key.startsWith(value)&&key.length>value.length+2)||"");
+   const samePrefix=[...poolUnique.entries()].filter(([otherKey])=>otherKey!==key&&prefix&&otherKey.startsWith(prefix)&&Math.abs(otherKey.length-key.length)<=2).map(([,word])=>word);
+   const sameLength=[...poolUnique.entries()].filter(([otherKey])=>otherKey!==key&&otherKey.length===key.length).map(([,word])=>word);
+   let distractors=samePrefix.length>=3?samePrefix:(sameLength.length>=3?sameLength:[...poolUnique.entries()].filter(([otherKey,word])=>otherKey!==key&&Math.abs(autoBibleNormalize(word).length-key.length)<=2).map(([,word])=>word));
    if(distractors.length<3)distractors=[...poolUnique.entries()].filter(([otherKey])=>otherKey!==key).map(([,word])=>word);
    distractors=autoBibleShuffle([...new Map(distractors.map(word=>[autoBibleNormalize(word),word])).values()]).slice(0,3);
    if(distractors.length<3)continue;
