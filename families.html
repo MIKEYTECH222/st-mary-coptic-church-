@@ -59,6 +59,17 @@ async function loadFamilies(){
    const servantSelect=el("select");servantSelect.add(new Option("اختار خادم لإضافته للأسرة",""));servants.forEach(s=>servantSelect.add(new Option((s.full_name||"خادم")+" · "+s.email,s.id)));
    const addServant=el("button","","إسناد الخادم");addServant.onclick=async()=>{if(!servantSelect.value){say("اختار خادم الأول.");return;}const r=await supabase.rpc("set_family_servant",{p_family_id:f.id,p_servant_id:servantSelect.value,p_enabled:true});if(r.error)say("تعذر الإسناد: "+r.error.message);else say("تم إسناد الخادم للأسرة.");};
    card.append(servantSelect,addServant);
+   const assigned=await supabase.from("family_servant_assignments").select("servant_id").eq("family_id",f.id);
+   const assignedWrap=el("div","class-list");
+   (assigned.data||[]).forEach(a=>{
+    const servant=servants.find(x=>x.id===a.servant_id);
+    const tag=el("span","class-pill",(servant?.full_name||"خادم"));
+    const remove=el("button","","إزالة");
+    remove.onclick=async()=>{remove.disabled=true;const x=await supabase.rpc("set_family_servant",{p_family_id:f.id,p_servant_id:a.servant_id,p_enabled:false});if(x.error){say("تعذر إزالة الخادم: "+x.error.message);remove.disabled=false;}else{say("تم إزالة الخادم من الأسرة.");await loadFamilies();}};
+    tag.append(remove);assignedWrap.append(tag);
+   });
+   if(!(assigned.data||[]).length)assignedWrap.append(el("span","muted","لم يتم إسناد خدام للأسرة بعد."));
+   card.append(assignedWrap);
    const preview=el("a","","معاينة شكل الأسرة");preview.href="./family.html?family="+encodeURIComponent(f.id);card.append(preview);
   }else{
    const link=el("input");link.readOnly=true;link.value=safeUrl(f.join_token);link.setAttribute("aria-label","رابط الانضمام للأسرة");
