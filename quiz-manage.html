@@ -36,9 +36,13 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <label>السفر
 <select id="autoBibleBook"></select>
 </label>
-<label>عدد الأسئلة
-<input id="autoBibleCount" type="number" min="1" max="60" value="10">
+<label>عدد الأسئلة الرئيسية
+<input id="autoBibleMainCount" type="number" min="1" max="20" value="5">
 </label>
+<label>عدد الأسئلة الفرعية تحت كل سؤال رئيسي
+<input id="autoBibleSubCount" type="number" min="1" max="10" value="2">
+</label>
+<p class="muted" style="grid-column:1/-1">إجمالي الأسئلة الفرعية = عدد الأسئلة الرئيسية × عدد الأسئلة الفرعية. الحد الأقصى 60 سؤالًا فرعيًا.</p>
 <label>من إصحاح
 <select id="autoBibleStart"></select>
 </label>
@@ -558,23 +562,32 @@ async function generateAutoBibleExam(){
  const button=$("generateBibleExam");
  if(!autoBibleCurrentData){autoBibleStatus("استنى لحد ما نص السفر يتحمّل.");return;}
  const startChapter=Number($("autoBibleStart").value),endChapter=Number($("autoBibleEnd").value);
- const requested=Number($("autoBibleCount").value);
+ const mainCount=Number($("autoBibleMainCount").value),subCount=Number($("autoBibleSubCount").value);
+ const requested=mainCount*subCount;
  const selectedTypes=[...document.querySelectorAll("[data-auto-qtype]:checked")].map(input=>input.value);
  if(!Number.isInteger(startChapter)||!Number.isInteger(endChapter)||startChapter<1||endChapter<startChapter){autoBibleStatus("حدد نطاق إصحاحات صحيح.");return;}
- if(!Number.isInteger(requested)||requested<1||requested>60){autoBibleStatus("عدد الأسئلة يجب أن يكون من 1 إلى 60.");return;}
+ if(!Number.isInteger(mainCount)||mainCount<1||mainCount>20||!Number.isInteger(subCount)||subCount<1||subCount>10||requested>60){autoBibleStatus("حدد عددًا صحيحًا؛ الحد الأقصى 20 سؤالًا رئيسيًا و10 فروع لكل سؤال وبإجمالي 60 فرعًا.");return;}
  if(!selectedTypes.length){autoBibleStatus("اختار نوع سؤال واحد على الأقل.");return;}
  const code=$("autoBibleBook").value,bookName=autoBibleBookNames[code]||"الكتاب المقدس";
  const records=autoBibleMakeRecords(autoBibleCurrentData,startChapter,endChapter);
  if(records.length<3){autoBibleStatus("النطاق المختار لا يحتوي على آيات كافية لإنشاء الأسئلة.");return;}
- button.disabled=true;autoBibleStatus("جاري تكوين الأسئلة من نص الآيات...");
+ button.disabled=true;autoBibleStatus("جاري تكوين الأسئلة الرئيسية والفرعية...");
  try{
   const used=new Set(),generated=[];
   const makers={event_mcq:autoBibleMakeEventMcq,actor_mcq:autoBibleMakeActorMcq,multi_fill:autoBibleMakeMultiFill,matching:autoBibleMakeMatching,ordering:autoBibleMakeOrdering};
   let cursor=0,attempts=0;
-  while(generated.length<requested&&attempts<requested*selectedTypes.length*6){
-   const type=selectedTypes[cursor%selectedTypes.length];cursor++;attempts++;
-   const question=makers[type]?.(records,used);
-   if(question)generated.push(question);
+  for(let main=1;main<=mainCount;main++){
+   let made=0;
+   while(made<subCount&&attempts<requested*selectedTypes.length*8){
+    const type=selectedTypes[cursor%selectedTypes.length];cursor++;attempts++;
+    const question=makers[type]?.(records,used);
+    if(!question)continue;
+    question.section_title="السؤال الرئيسي "+main;
+    question.main_question_number=main;
+    question.sub_question_number=made+1;
+    generated.push(question);made++;
+   }
+   if(made<subCount)break;
   }
   if(!generated.length){autoBibleStatus("لم أقدر أستخرج أسئلة كافية من النطاق. اختار إصحاحات أكتر أو أنواع أسئلة مختلفة.");return;}
   questions.push(...generated);
@@ -583,15 +596,13 @@ async function generateAutoBibleExam(){
   if(!title.value.trim())title.value="امتحان سفر "+bookName+" - الإصحاحات "+startChapter+" إلى "+endChapter;
   const descriptions=$("quizDescription");
   if(!descriptions.value.trim())descriptions.value="امتحان تلقائي لفهم أحداث وشخصيات الكتاب المقدس من نص فان دايك.";
-  const shortfall=generated.length<requested?"؛ تم إنشاء "+generated.length+" فقط لأن بعض الأنواع تحتاج عددًا أكبر من الآيات أو تسلسلًا متاحًا.":"";
-  autoBibleStatus("تم إنشاء "+generated.length+" سؤال وإضافتهم لقائمة المراجعة. راجع الأسئلة واحذف غير المناسب قبل الحفظ أو النشر"+shortfall);
-  say("تمت إضافة "+generated.length+" سؤال تلقائيًا. راجع القائمة قبل حفظ الامتحان.");
+  const shortfall=generated.length<requested?"؛ تم إنشاء "+generated.length+" من "+requested+" سؤالًا فرعيًا فقط لأن بعض الأنواع تحتاج آيات أو تسلسلًا أكثر.":"";
+  autoBibleStatus("تم إنشاء "+Math.ceil(generated.length/subCount)+" سؤال رئيسي و"+generated.length+" سؤال فرعي وإضافتهم للمراجعة. راجع الأسئلة قبل الحفظ أو النشر"+shortfall);
+  say("تمت إضافة "+generated.length+" سؤال فرعي تحت "+Math.ceil(generated.length/subCount)+" سؤال رئيسي.");
  }catch(error){
   console.error("Automatic Bible quiz generation failed:",error);
   autoBibleStatus("حصل خطأ أثناء تكوين الأسئلة: "+(error?.message||"خطأ غير معروف"));
- }finally{
-  button.disabled=false;
- }
+ }finally{button.disabled=false;}
 }
 
 
@@ -676,7 +687,7 @@ function exportQuestionHtml(question,index,includeAnswers){
  }
  const typeLabel=({mcq:"اختيار من متعدد",essay:"سؤال كتابي",fill:"أكمل",multi_fill:"أكمل الآية والمرجع",matching:"وصل",ordering:"رتّب"}[type]||"سؤال");
  return '<article class="question"><div class="q-meta">السؤال '+(index+1)+' • '+typeLabel+' • '+(question.max_points||1)+' درجة</div>'+
-  (question.section_title?'<div class="section-title">'+exportText(question.section_title)+'</div>':"")+
+  (question.section_title?"")+
   '<div class="question-title">'+exportText(title)+'</div>'+body+'</article>';
 }
 function buildQuizExportHtml(includeAnswers,source=null){
@@ -685,13 +696,30 @@ function buildQuizExportHtml(includeAnswers,source=null){
  const description=source?.description??$("quizDescription").value.trim();
  const groupName=(source?.groupName ?? $("groupId").selectedOptions[0]?.textContent ?? "");
  const safeTitle=exportEscape(title);
- const questionsHtml=exportQuestions.map((question,index)=>exportQuestionHtml(question,index,includeAnswers)).join("");
- return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>'+safeTitle+'</title><style>'+
-  '@page{size:A4;margin:17mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#182033;line-height:1.9;font-size:14px;direction:rtl}.paper-head{text-align:center;border-bottom:2px solid #263b64;padding-bottom:14px;margin-bottom:18px}.church{font-size:14px;font-weight:bold;color:#384c72}.paper-head h1{font-size:23px;margin:8px 0 2px}.subtitle{color:#58657c}.student-info{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 20px}.line{border-bottom:1px dotted #687386;display:inline-block;min-width:170px;height:22px}.question{break-inside:avoid;border:1px solid #d9dfeb;border-radius:9px;padding:12px 14px;margin:12px 0}.q-meta{font-size:11px;color:#596780;margin-bottom:5px}.section-title{font-weight:bold;color:#263e70;margin:7px 0}.question-title{font-size:15px;font-weight:bold;line-height:2;margin:4px 0}.choices{margin:8px 0;padding-right:28px}.choices li{margin:5px 0;padding-right:4px}.written-answer{margin-top:14px;line-height:2.5}.matching{width:100%;border-collapse:collapse;margin-top:8px}.matching th,.matching td{border:1px solid #c9d2e2;padding:7px;text-align:right;vertical-align:top}.matching th{background:#eef2fa}.match-options{line-height:2}.ordering{padding-right:30px}.ordering li{margin:7px 0;padding:6px;border-bottom:1px dashed #d5dce8}.answer{background:#eff7ef;border-right:4px solid #47945b;padding:8px 10px;margin:10px 0;color:#244f2c}.correct{color:#18783d;font-size:12px}.question-image img{max-width:100%;max-height:260px;object-fit:contain;display:block;margin:8px auto}.paper-foot{border-top:1px solid #d5dce8;padding-top:9px;margin-top:22px;font-size:10px;color:#6b7485;text-align:center}.muted{color:#627086}'+
+ const groups=[],groupMap=new Map();
+ exportQuestions.forEach((question,index)=>{
+  const key=question.section_title||"";
+  if(!groupMap.has(key)){const entry={title:key,items:[]};groupMap.set(key,entry);groups.push(entry);}
+  groupMap.get(key).items.push({question,index});
+ });
+ let number=0;
+ const questionsHtml=groups.map((group,groupIndex)=>{
+  const heading=group.title?'<h2 class="main-question">'+exportText(group.title)+'</h2>':"";
+  const subtotal=group.items.reduce((sum,item)=>sum+Number(item.question.max_points||1),0);
+  const body=group.items.map(item=>{
+   number++;
+   const q={...item.question,section_title:""};
+   return exportQuestionHtml(q,number,includeAnswers).replace('السؤال '+number+' •','('+number+') •');
+  }).join("");
+  return '<section class="question-group">'+heading+body+'</section>';
+ }).join("");
+ const total=exportQuestions.reduce((sum,q)=>sum+Number(q.max_points||1),0);
+ return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+'</title><style>'+
+  '@page{size:A4;margin:15mm 16mm 17mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#172033;line-height:1.85;font-size:13px;direction:rtl;margin:0}.paper-head{text-align:center;border:2px solid #263b64;border-radius:8px;padding:12px 16px;margin-bottom:15px}.church{font-size:13px;font-weight:bold;color:#384c72}.paper-head h1{font-size:22px;margin:6px 0}.subtitle{color:#58657c;font-size:12px}.exam-strip{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #cbd3df;padding:8px 2px;margin-bottom:12px;font-weight:bold}.student-info{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;border:1px solid #d9dfeb;border-radius:7px;padding:12px;margin:12px 0 17px}.line{border-bottom:1px dotted #687386;display:inline-block;min-width:125px;height:22px}.instructions{background:#f4f6fa;border-right:3px solid #536b99;padding:8px 12px;margin:12px 0}.main-question{font-size:15px;color:#243c6b;background:#edf1f8;border-right:4px solid #334f80;padding:8px 12px;margin:17px 0 8px;break-after:avoid}.question{break-inside:avoid;border-bottom:1px solid #d9dfeb;padding:9px 8px 12px;margin:5px 0}.q-meta{font-size:10px;color:#596780;margin-bottom:3px}.question-title{font-size:14px;font-weight:bold;line-height:1.9;margin:4px 0}.choices{margin:6px 0;padding-right:26px}.choices li{margin:4px 0;padding-right:4px}.written-answer{margin-top:10px;line-height:2.6}.matching{width:100%;border-collapse:collapse;margin-top:8px}.matching th,.matching td{border:1px solid #c9d2e2;padding:7px;text-align:right;vertical-align:top}.matching th{background:#eef2fa}.match-options{line-height:2}.ordering{padding-right:28px}.ordering li{margin:5px 0;padding:5px;border-bottom:1px dashed #d5dce8}.answer{background:#eff7ef;border-right:4px solid #47945b;padding:8px 10px;margin:9px 0;color:#244f2c}.correct{color:#18783d;font-size:11px}.question-image img{max-width:100%;max-height:240px;object-fit:contain;display:block;margin:8px auto}.paper-foot{border-top:1px solid #d5dce8;padding-top:8px;margin-top:20px;font-size:10px;color:#6b7485;text-align:center}.muted{color:#627086}@media print{.question-group{break-inside:auto}.main-question{break-after:avoid}.question{break-inside:avoid}}'+
   '</style></head><body><header class="paper-head"><div class="church">كنيسة العذراء مريم والبابا كيرلس السادس – باغخان</div><h1>'+safeTitle+(includeAnswers?' — نموذج الإجابة':'')+'</h1><div class="subtitle">'+exportEscape(description||"امتحان في الكتاب المقدس")+'</div></header>'+
-  (includeAnswers?'':'<div class="student-info"><div>الاسم: <span class="line"></span></div><div>الفصل: <span class="line"></span></div><div>التاريخ: <span class="line"></span></div><div>الدرجة: <span class="line"></span></div></div>')+
-  (groupName&&groupName!=="كل المجموعات"?'<p class="muted">المجموعة: '+exportEscape(groupName)+'</p>':"")+
-  questionsHtml+'<footer class="paper-foot">خدمة الشباب • '+(includeAnswers?'نموذج إجابة للخادم':'ورقة امتحان للمخدوم')+'</footer></body></html>';
+  '<div class="exam-strip"><span>'+(groupName&&groupName!=="كل المجموعات"?'المجموعة: '+exportEscape(groupName):'امتحان مدارس الأحد')+'</span><span>عدد الأسئلة: '+exportQuestions.length+'</span><span>الدرجة النهائية: '+total+'</span></div>'+
+  (includeAnswers?'':'<div class="student-info"><div>اسم الطالب: <span class="line"></span></div><div>الفصل: <span class="line"></span></div><div>التاريخ: <span class="line"></span></div><div>الدرجة: <span class="line"></span></div></div><div class="instructions">أجب عن جميع الأسئلة بخط واضح. اقرأ كل سؤال جيدًا قبل الإجابة، وراجع إجاباتك قبل التسليم.</div>')+
+  questionsHtml+'<footer class="paper-foot">خدمة الشباب • '+(includeAnswers?'نموذج إجابة للخادم — للاستخدام الداخلي':'ورقة امتحان — بالتوفيق والنجاح')+'</footer></body></html>';
 }
 
 function downloadQuizWord(includeAnswers,source=null,statusId="quizExportStatus"){
@@ -1077,5 +1105,5 @@ await init();
 <script src="./install.js"></script>
   <script src="./theme.js?v=54"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
-<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.7</footer>
+<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.28.1</footer>
 </body></html>
