@@ -316,7 +316,7 @@ function autoBibleExcerpt(record,maxLength=105){
  const text=String(record.text||"").trim();
  return text.length>maxLength?text.slice(0,maxLength).replace(/\s+\S*$/,"")+"…":text;
 }
-function autoBibleMakeMcq(records,bookName,used){
+function autoBibleMakeMcq(records,used){
  const candidates=autoBibleShuffle(records.filter(record=>!used.has(record.ref)));
  const allWords=[];
  records.forEach(record=>autoBibleWords(record.text).forEach(word=>{if(autoBibleUsableWord(word))allWords.push(word);}));
