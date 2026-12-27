@@ -15,10 +15,10 @@ async function init(){
  if(!familyId){$("status").textContent="لم يتم ربط الفصل بأسرة بعد.";return;}
  if(params.has("family")&&!owner){const allowed=await supabase.from("ministry_families").select("id").eq("id",familyId).maybeSingle();if(allowed.error||!allowed.data){$("status").textContent="معاينة الأسر متاحة لحساب الإدارة الأساسي فقط.";return;}}
  const {data:f,error}=await supabase.from("ministry_families").select("id,name,theme_mode").eq("id",familyId).maybeSingle();if(error||!f){$("status").textContent="تعذر تحميل الأسرة: "+(error?.message||"");return;}
- const kids=f.theme_mode==="cartoon";document.body.classList.toggle("kids",kids);$("mascot").textContent=kids?"🧸🌈":"⛪";$("subtitle").textContent=kids?"يلا نلعب ونتعلم ونكبر في محبة ربنا":"كنيسة العذراء مريم والبابا كيرلس السادس";$("familyName").textContent=f.name;$("welcome").textContent=kids?"أهلاً بأبطال أسرتنا الصغيرة! ⭐":"أهلاً بيكم في أسرتنا. مع بعض نكبر في الإيمان والمحبة.";
+ const previewTheme=params.get("theme");const kids=owner&&["cartoon","modern"].includes(previewTheme)?previewTheme==="cartoon":f.theme_mode==="cartoon";document.body.classList.toggle("kids",kids);$("mascot").textContent=kids?"🧸🌈":"⛪";$("subtitle").textContent=kids?"يلا نلعب ونتعلم ونكبر في محبة ربنا":"كنيسة العذراء مريم والبابا كيرلس السادس";$("familyName").textContent=f.name;$("welcome").textContent=kids?"أهلاً بأبطال أسرتنا الصغيرة! ⭐":"أهلاً بيكم في أسرتنا. مع بعض نكبر في الإيمان والمحبة.";
  const {data:gs,error:ge}=await supabase.from("ministry_groups").select("id,name").eq("family_id",f.id).order("name");const root=$("classes");root.replaceChildren();if(ge){root.textContent=ge.message;return;}if(!gs?.length){root.textContent="سيتم إضافة الفصول قريبًا.";return;}gs.forEach(g=>{const c=document.createElement("article");c.className="class";const t=document.createElement("strong");t.textContent=(kids?"🌟 ":"📘 ")+g.name;c.append(t);const d=document.createElement("p");d.className="muted";d.textContent=kids?"فصلنا الجميل، نتعلم ونصلي ونفرح مع بعض.":"تابع أخبار وأنشطة الفصل مع خدامه.";c.append(d);root.append(c);});
- $("status").textContent=owner?"وضع معاينة الإدارة — تقدر ترجع لإدارة الأسر وتبدّل شكلها.":"دي صفحة أسرتك.";
+ $("status").textContent=owner?(previewTheme&&["cartoon","modern"].includes(previewTheme)?"معاينة مؤقتة للشكل "+(kids?"الكرتوني":"الهادئ")+" — لم يتم تغيير الشكل المحفوظ.":"وضع معاينة الإدارة — تقدر ترجع لإدارة الأسر وتبدّل شكلها."):"دي صفحة أسرتك.";
 }
 await init();
-</script><footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.1</footer>
+</script><footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.2</footer>
 </body></html>
