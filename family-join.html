@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>طلب الانضمام لأسرة مدارس الأحد</title><link rel="stylesheet" href="./theme.css?v=29">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 20% 10%,#34477c,#111a30 55%,#080b16);color:#fff;font-family:Arial,Tahoma,sans-serif}.card{width:min(100%,520px);padding:28px;border:1px solid #ffffff25;border-radius:26px;background:#17233bea;box-shadow:0 25px 70px #0006;text-align:center}.emoji{font-size:58px}p{color:#c7d4ef;line-height:1.9}button,a{display:inline-block;border:0;border-radius:13px;padding:13px 18px;background:#7c91ee;color:#fff;text-decoration:none;font:inherit;cursor:pointer;margin:5px}#status{min-height:28px;color:#ffda83;line-height:1.8}</style></head>
+<body><main class="card"><div class="emoji">🎒</div><h1>أهلاً بيك في مدارس الأحد</h1><h2 id="familyName">جاري معرفة الأسرة...</h2><p>بعد تسجيل الدخول، ابعت طلب الانضمام. خدام الأسرة هيراجعوا الطلب ويحددوا الفصل المناسب ليك.</p><div id="actions"></div><p id="status"></p></main>
+<script type="module">
+import {supabase} from "./supabase.js";
+const $=id=>document.getElementById(id),token=new URLSearchParams(location.search).get("token");
+const say=t=>$("status").textContent=t;
+async function init(){
+ if(!token){$("familyName").textContent="رابط غير صحيح";say("اطلب رابط جديد من خدام الأسرة.");return;}
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user){const a=document.createElement("a");a.href="./account.html";a.textContent="تسجيل الدخول أو إنشاء حساب";$("actions").append(a);say("سجّل الدخول أو أنشئ حسابك أولاً، ثم افتح الرابط مرة أخرى.");return;}
+ const {data:family,error}=await supabase.rpc("get_family_by_join_token",{p_join_token:token});
+ if(error||!family?.length){$("familyName").textContent="الرابط غير متاح";say(error?.message||"تأكد من رابط الأسرة.");return;}
+ $("familyName").textContent="أسرة "+family[0].name;
+ const btn=document.createElement("button");btn.textContent="إرسال طلب الانضمام";
+ btn.onclick=async()=>{btn.disabled=true;say("جاري إرسال الطلب...");const r=await supabase.rpc("submit_family_join_request",{p_join_token:token});if(r.error){say(r.error.message);btn.disabled=false;}else{say("وصل طلبك لخدام الأسرة. هيوصلك القبول بعد المراجعة.");btn.remove();}};
+ $("actions").append(btn);
+}
+await init();
+</script></body></html>
