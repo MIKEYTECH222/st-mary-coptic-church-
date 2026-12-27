@@ -271,9 +271,10 @@ function autoBibleNormalize(word){
 function autoBibleWords(text){
  return [...String(text||"").matchAll(/[\u0621-\u064A\u0671-\u06D3][\u0621-\u064A\u0671-\u06D3\u064B-\u065F\u0670\u0640]*/g)].map(match=>match[0]);
 }
+const autoBibleNormalizedStopWords=new Set([...autoBibleStopWords].map(autoBibleNormalize));
 function autoBibleUsableWord(word){
  const normalized=autoBibleNormalize(word);
- return normalized.length>=3&&!autoBibleStopWords.has(normalized)&&!/^و+$/.test(normalized);
+ return normalized.length>=3&&!autoBibleNormalizedStopWords.has(normalized)&&!/^و+$/.test(normalized);
 }
 async function loadAutoBibleBook(){
  const code=$("autoBibleBook").value;
