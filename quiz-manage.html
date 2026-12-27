@@ -428,15 +428,9 @@ function autoBibleFindActorInText(text){
  return matches[0]?.name||null;
 }
 function autoBibleFindActor(record,records=[]){
- const direct=autoBibleFindActorInText(record.text);
- if(direct)return direct;
- const previous=records.filter(item=>item.chapter===record.chapter&&item.verse<record.verse)
-  .sort((a,b)=>b.verse-a.verse).slice(0,4);
- for(const item of previous){
-  const inferred=autoBibleFindActorInText(item.text);
-  if(inferred)return inferred;
- }
- return null;
+ // Only use an actor explicitly tied to an action in this verse.
+ // Do not infer a speaker/subject from an earlier verse: the story may have changed speaker.
+ return autoBibleFindActorInText(record.text);
 }
 function autoBibleCanonicalActor(name){
  const key=autoBibleNormalize(name);
