@@ -468,9 +468,10 @@ function autoBibleMakeActorMcq(records,used){
   const distractors=autoBibleShuffle([...distractorMap.values()]).slice(0,3);
   if(distractors.length<3)continue;
   const options=autoBibleShuffle([actor,...distractors]);
-  const previous=records.filter(item=>item.chapter===record.chapter&&item.verse<record.verse).sort((a,b)=>b.verse-a.verse)[0];
+  const contextRecords=records.filter(item=>item.chapter===record.chapter&&item.verse<record.verse)
+   .sort((a,b)=>a.verse-b.verse).slice(-3);
   const masked=autoBibleMaskActor(record.text,rawActor);
-  const context=previous?("السياق السابق: "+autoBibleMaskActor(autoBibleExcerpt(previous,100),rawActor)+"\n"):"";
+  const context=contextRecords.map(item=>"السياق: "+autoBibleMaskActor(autoBibleExcerpt(item,90),rawActor)).join("\n");
   used.add(record.ref);
   return {
    question_type:"mcq",ui_type:"mcq",section_title:"من الشخصية التي قامت بالفعل؟",
