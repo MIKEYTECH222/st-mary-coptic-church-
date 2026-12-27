@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أسرتي | مدارس الأحد</title><link rel="stylesheet" href="./theme.css?v=29">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b1222;color:#f7f8ff;font-family:Arial,Tahoma,sans-serif}.wrap{max-width:1000px;margin:auto;padding:20px}.hero,.panel{border:1px solid #ffffff20;border-radius:26px;padding:24px;margin-bottom:16px;background:#17233bea}.hero{text-align:center;background:linear-gradient(135deg,#344a82,#1b2948)}h1{font-size:clamp(27px,5vw,42px);margin:8px 0}.muted{color:#c4d1ed;line-height:1.9}.classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.class{padding:18px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1c}.class strong{display:block;margin-bottom:8px}.cartoon body{}body.kids{background:radial-gradient(circle at 10% 5%,#ffdc8b,#ffeecb 35%,#c9edff 75%,#d9f8e9);color:#4b365b}.kids .hero{background:linear-gradient(135deg,#ff9eb8,#ffd77e 55%,#8dd8ef);border:3px solid #fff;box-shadow:0 12px 0 #d5b2e9,0 22px 35px #805a4b30;color:#54395e}.kids .panel,.kids .class{background:#ffffffd9;border:2px solid #fff;color:#583f67;box-shadow:0 8px 0 #d8c8ef}.kids .muted{color:#705f82}.kids .class{border-radius:24px}.mascot{font-size:54px;filter:drop-shadow(0 5px 0 #ffffff90)}a{display:inline-block;padding:11px 15px;border-radius:12px;background:#526bb1;color:white;text-decoration:none;margin:4px}.kids a{background:#ff8eaa;color:#583f67;font-weight:bold;box-shadow:0 4px 0 #d56e95}#status{line-height:1.8;color:#ffd36a}
+</style></head><body><div class="wrap"><section class="hero"><div class="mascot" id="mascot">⛪</div><p id="subtitle">مدارس الأحد</p><h1 id="familyName">جاري التحميل...</h1><p class="muted" id="welcome">كلنا أسرة واحدة ❤️</p></section><section class="panel"><h2>فصول الأسرة</h2><div id="classes" class="classes"></div></section><section class="panel"><a href="./dashboard.html">العودة للرئيسية</a><p id="status"></p></section></div>
+<script type="module">
+import {supabase} from "./supabase.js";
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+async function init(){
+ const {data:{user},error:ae}=await supabase.auth.getUser();if(ae||!user){location.replace("account.html");return;}
+ const {data:p,error}=await supabase.from("profiles").select("role,approval_status,group_id").eq("id",user.id).maybeSingle();if(error||!p||p.approval_status!=="approved"){$("status").textContent="الحساب غير معتمد.";return;}
+ let familyId=params.get("family");
+ const owner=user.id==="d21bc153-bb7f-4683-85a6-ee623b304be4";
+ if(!familyId){if(!p.group_id){$("status").textContent="لسه حسابك مش مرتبط بفصل. اطلب من خدام الأسرة مراجعة بياناتك.";return;}const g=await supabase.from("ministry_groups").select("family_id").eq("id",p.group_id).maybeSingle();familyId=g.data?.family_id;}
+ if(!familyId){$("status").textContent="لم يتم ربط الفصل بأسرة بعد.";return;}
+ if(params.has("family")&&!owner){const allowed=await supabase.from("ministry_families").select("id").eq("id",familyId).maybeSingle();if(allowed.error||!allowed.data){$("status").textContent="معاينة الأسر متاحة لحساب الإدارة الأساسي فقط.";return;}}
+ const {data:f,error}=await supabase.from("ministry_families").select("id,name,theme_mode").eq("id",familyId).maybeSingle();if(error||!f){$("status").textContent="تعذر تحميل الأسرة: "+(error?.message||"");return;}
+ const kids=f.theme_mode==="cartoon";document.body.classList.toggle("kids",kids);$("mascot").textContent=kids?"🧸🌈":"⛪";$("subtitle").textContent=kids?"يلا نلعب ونتعلم ونكبر في محبة ربنا":"كنيسة العذراء مريم والبابا كيرلس السادس";$("familyName").textContent=f.name;$("welcome").textContent=kids?"أهلاً بأبطال أسرتنا الصغيرة! ⭐":"أهلاً بيكم في أسرتنا. مع بعض نكبر في الإيمان والمحبة.";
+ const {data:gs,error:ge}=await supabase.from("ministry_groups").select("id,name").eq("family_id",f.id).order("name");const root=$("classes");root.replaceChildren();if(ge){root.textContent=ge.message;return;}if(!gs?.length){root.textContent="سيتم إضافة الفصول قريبًا.";return;}gs.forEach(g=>{const c=document.createElement("article");c.className="class";const t=document.createElement("strong");t.textContent=(kids?"🌟 ":"📘 ")+g.name;c.append(t);const d=document.createElement("p");d.className="muted";d.textContent=kids?"فصلنا الجميل، نتعلم ونصلي ونفرح مع بعض.":"تابع أخبار وأنشطة الفصل مع خدامه.";c.append(d);root.append(c);});
+ $("status").textContent=owner?"وضع معاينة الإدارة — تقدر ترجع لإدارة الأسر وتبدّل شكلها.":"دي صفحة أسرتك.";
+}
+await init();
+</script></body></html>
