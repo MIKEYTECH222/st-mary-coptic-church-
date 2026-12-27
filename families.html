@@ -40,6 +40,7 @@ async function init(){
  }
  await loadFamilies();
  await loadRequests();
+ if(owner) await loadClassification();
  say(owner?"أنت داخل بصلاحية إدارة كل الأسر.":"تم تحميل الأسر المسندة لحسابك.");
 }
 async function loadFamilies(){
