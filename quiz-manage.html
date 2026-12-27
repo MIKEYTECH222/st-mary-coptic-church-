@@ -687,7 +687,7 @@ function exportQuestionHtml(question,index,includeAnswers){
  }
  const typeLabel=({mcq:"اختيار من متعدد",essay:"سؤال كتابي",fill:"أكمل",multi_fill:"أكمل الآية والمرجع",matching:"وصل",ordering:"رتّب"}[type]||"سؤال");
  return '<article class="question"><div class="q-meta">السؤال '+(index+1)+' • '+typeLabel+' • '+(question.max_points||1)+' درجة</div>'+
-  (question.section_title?"")+
+
   '<div class="question-title">'+exportText(title)+'</div>'+body+'</article>';
 }
 function buildQuizExportHtml(includeAnswers,source=null){
