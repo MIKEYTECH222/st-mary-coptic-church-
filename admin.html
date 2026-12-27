@@ -144,6 +144,13 @@ main{margin-top:18px}
 <a href="suggestions.html">مراجعة المقترحات</a>
 </article>
 
+<article class="card" id="superAdminFamiliesCard" hidden>
+<span class="emoji">👨‍👩‍👧‍👦</span>
+<h3>إدارة أسر مدارس الأحد</h3>
+<p>إدارة الأسر والفصول، روابط الانضمام، خدام كل أسرة، ومعاينة الشكل الكرتوني والهادئ.</p>
+<a href="families.html">فتح إدارة الأسر</a>
+</article>
+
 <article class="card" id="superAdminSeasonalCard" hidden>
 <span class="emoji">❄️</span>
 <h3>إعدادات الزينة الموسمية</h3>
@@ -275,7 +282,7 @@ async function init(){
   return;
  }
 
- document.getElementById("superAdminSeasonalCard").hidden=user.id!==SUPER_ADMIN_ID;
+ document.getElementById("superAdminSeasonalCard").hidden=user.id!==SUPER_ADMIN_ID;\n document.getElementById("superAdminFamiliesCard").hidden=user.id!==SUPER_ADMIN_ID;
 
  const{data:p,error}=await supabase
   .from("profiles")
@@ -288,7 +295,7 @@ async function init(){
   return;
  }
 
- if(p.approval_status!=="approved"||p.role!=="admin"){
+ if(p.approval_status!=="approved"||(p.role!=="admin"&&user.id!==SUPER_ADMIN_ID)){
   status.textContent="ليس لديك صلاحية الأدمن.";
   location.replace("dashboard.html");
   return;
