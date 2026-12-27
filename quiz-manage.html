@@ -425,6 +425,17 @@ function autoBibleFindActor(record){
  matches.sort((a,b)=>a.index-b.index||b.length-a.length);
  return matches[0]?.name||null;
 }
+function autoBibleCanonicalActor(name){
+ const key=autoBibleNormalize(name);
+ if(["الله","الرب","الرب الاله"].includes(key))return "الرب الإله";
+ if(["ابرام","ابراهيم"].includes(key))return "إبراهيم";
+ if(["ادم"].includes(key))return "آدم";
+ if(["يسوع","المسيح","يسوع المسيح"].includes(key))return "يسوع المسيح";
+ if(["استير"].includes(key))return "أستير";
+ if(["اليشع"].includes(key))return "أليشع";
+ if(["اندراوس"].includes(key))return "أندراوس";
+ return name;
+}
 function autoBibleMaskActor(text,actor){
  const target=[...autoBibleNormalize(actor)].map(char=>char==="ا"?"[اأإآٱ]":char).join("[\\u064B-\\u065F\\u0670\\u0640]*");
  try{return String(text).replace(new RegExp(target), "____");}catch{return String(text);}
@@ -432,16 +443,19 @@ function autoBibleMaskActor(text,actor){
 function autoBibleMakeActorMcq(records,used){
  const candidates=autoBibleShuffle(records.filter(record=>!used.has(record.ref)&&autoBibleIsEventRecord(record)&&autoBibleFindActor(record)));
  for(const record of candidates){
-  const actor=autoBibleFindActor(record);
-  if(!actor)continue;
-  const otherActors=autoBibleShuffle([...new Set([
-   ...records.map(autoBibleFindActor).filter(Boolean),
-   ...autoBibleCharacterNames
-  ].filter(name=>name&&autoBibleNormalize(name)!==autoBibleNormalize(actor)))]);
-  const distractors=otherActors.slice(0,3);
+  const rawActor=autoBibleFindActor(record);
+  if(!rawActor)continue;
+  const actor=autoBibleCanonicalActor(rawActor);
+  const distractorMap=new Map();
+  [...records.map(autoBibleFindActor).filter(Boolean),...autoBibleCharacterNames].forEach(name=>{
+   const canonical=autoBibleCanonicalActor(name);
+   const key=autoBibleNormalize(canonical);
+   if(key&&key!==autoBibleNormalize(actor)&&!distractorMap.has(key))distractorMap.set(key,canonical);
+  });
+  const distractors=autoBibleShuffle([...distractorMap.values()]).slice(0,3);
   if(distractors.length<3)continue;
   const options=autoBibleShuffle([actor,...distractors]);
-  const masked=autoBibleMaskActor(record.text,actor);
+  const masked=autoBibleMaskActor(record.text,rawActor);
   used.add(record.ref);
   return {
    question_type:"mcq",ui_type:"mcq",section_title:"من الشخصية التي قامت بالفعل؟",
