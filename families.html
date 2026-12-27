@@ -72,7 +72,7 @@ async function loadFamilies(){
    });
    if(!(assigned.data||[]).length)assignedWrap.append(el("span","muted","لم يتم إسناد خدام للأسرة بعد."));
    card.append(assignedWrap);
-   const preview=el("a","","معاينة الشكل الحالي");preview.href="./family.html?family="+encodeURIComponent(f.id);card.append(preview);const cartoonPreview=el("a","","تجربة الشكل الكرتوني");cartoonPreview.href="./family.html?family="+encodeURIComponent(f.id)+"&theme=cartoon";card.append(cartoonPreview);const modernPreview=el("a","","تجربة الشكل الهادئ");modernPreview.href="./family.html?family="+encodeURIComponent(f.id)+"&theme=modern";card.append(modernPreview);
+   const preview=el("a","","معاينة الشكل الحالي");preview.href="./family.html?family="+encodeURIComponent(f.id)+"&preview=1";preview.textContent="معاينة الصفحة الرئيسية للأسرة";card.append(preview);const cartoonPreview=el("a","","تجربة الشكل الكرتوني");cartoonPreview.href="./family.html?family="+encodeURIComponent(f.id)+"&theme=cartoon";card.append(cartoonPreview);const modernPreview=el("a","","تجربة الشكل الهادئ");modernPreview.href="./family.html?family="+encodeURIComponent(f.id)+"&theme=modern";card.append(modernPreview);
   }else{
    const link=el("input");link.readOnly=true;link.value=safeUrl(f.join_token);link.setAttribute("aria-label","رابط الانضمام للأسرة");
    const copy=el("button","","نسخ رابط التقديم");copy.onclick=async()=>{try{await navigator.clipboard.writeText(link.value);say("تم نسخ رابط أسرة "+f.name);}catch{link.select();say("انسخ الرابط المحدد يدويًا.");}};
@@ -123,5 +123,5 @@ async function loadRequests(){
 await init();
 </script>
 <script src="./install.js"></script><script src="./theme.js?v=64"></script>
-<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.2</footer>
+<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.3</footer>
 </body></html>
