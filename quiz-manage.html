@@ -130,6 +130,19 @@ label{display:block;color:#cbd5e1;font-size:14px}textarea{min-height:85px}
 <h3>📋 أسئلة الامتحان المحدد</h3>
 <p class="muted">اختار أي سؤال لتعديله. التعديل يشمل نص السؤال والإجابة النموذجية والدرجة، واختيارات أسئلة الاختيار من متعدد.</p>
 <div id="managedQuestionsList" class="muted">اختار امتحانًا لعرض الأسئلة.</div>
+
+<div id="savedQuizExportPanel" class="qitem" style="margin-top:16px;display:none">
+<h3>📥 تنزيل الامتحان المحفوظ</h3>
+<p class="muted">تقدر تنزّل الامتحان بعد حفظه في الموقع. ورقة الأسئلة منفصلة عن نموذج الإجابة.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button id="savedDownloadExamWord" class="primary" type="button">تحميل ورقة الامتحان Word</button>
+<button id="savedDownloadAnswerWord" type="button">تحميل نموذج الإجابة Word</button>
+<button id="savedPrintExamPdf" type="button">طباعة / حفظ الامتحان PDF</button>
+<button id="savedPrintAnswerPdf" type="button">طباعة / حفظ الإجابة PDF</button>
+</div>
+<p id="savedQuizExportStatus" class="muted" role="status"></p>
+</div>
+
 </div>
 <div id="editQuestionPanel" class="qcard" style="display:none;margin-top:16px">
 <h3>✏️ تعديل السؤال</h3>
@@ -483,8 +496,8 @@ function exportParse(value,fallback){
  if(typeof value!=="string")return value??fallback;
  try{return JSON.parse(value);}catch{return fallback;}
 }
-function exportFileBaseName(){
- const raw=$("quizTitle").value.trim()||"امتحان الكتاب المقدس";
+function exportFileBaseName(titleOverride=null){
+ const raw=String(titleOverride||$("quizTitle").value.trim()||"امتحان الكتاب المقدس");
  return raw.replace(/[\\/:*?"<>|]/g,"-").replace(/\s+/g," ").slice(0,90)||"امتحان الكتاب المقدس";
 }
 function exportQuestionHtml(question,index,includeAnswers){
@@ -561,31 +574,63 @@ function buildQuizExportHtml(includeAnswers){
   (groupName&&groupName!=="كل المجموعات"?'<p class="muted">المجموعة: '+exportEscape(groupName)+'</p>':"")+
   questionsHtml+'<footer class="paper-foot">خدمة الشباب • '+(includeAnswers?'نموذج إجابة للخادم':'ورقة امتحان للمخدوم')+'</footer></body></html>';
 }
-function downloadQuizWord(includeAnswers){
- if(!questions.length){$("quizExportStatus").textContent="أضف أسئلة أولًا.";return;}
- const html=buildQuizExportHtml(includeAnswers);
+
+function downloadQuizWord(includeAnswers,source=null,statusId="quizExportStatus"){
+ const exportQuestions=Array.isArray(source?.questions)?source.questions:questions;
+ const status=$(statusId);
+ if(!exportQuestions.length){if(status)status.textContent="لا توجد أسئلة لتنزيلها.";return;}
+ const html=buildQuizExportHtml(includeAnswers,source);
  const blob=new Blob(["\ufeff",html],{type:"application/msword;charset=utf-8"});
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
- link.href=url;link.download=exportFileBaseName()+(includeAnswers?"-نموذج-الإجابة":"-ورقة-الامتحان")+".doc";
+ link.href=url;link.download=exportFileBaseName(source?.title)+(includeAnswers?"-نموذج-الإجابة":"-ورقة-الامتحان")+".doc";
  document.body.append(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1500);
- $("quizExportStatus").textContent=includeAnswers?"تم تجهيز ملف نموذج الإجابة بصيغة Word.":"تم تجهيز ورقة الامتحان بصيغة Word.";
+ if(status)status.textContent=includeAnswers?"تم تجهيز ملف نموذج الإجابة بصيغة Word.":"تم تجهيز ورقة الامتحان بصيغة Word.";
 }
-function printQuizDocument(includeAnswers){
- if(!questions.length){$("quizExportStatus").textContent="أضف أسئلة أولًا.";return;}
+function printQuizDocument(includeAnswers,source=null,statusId="quizExportStatus"){
+ const exportQuestions=Array.isArray(source?.questions)?source.questions:questions;
+ const status=$(statusId);
+ if(!exportQuestions.length){if(status)status.textContent="لا توجد أسئلة للطباعة.";return;}
  const printWindow=window.open("","_blank");
- if(!printWindow){$("quizExportStatus").textContent="اسمح بفتح النوافذ المنبثقة عشان تقدر تحفظ PDF.";return;}
+ if(!printWindow){if(status)status.textContent="اسمح بفتح النوافذ المنبثقة عشان تقدر تحفظ PDF.";return;}
  printWindow.document.open();
- printWindow.document.write(buildQuizExportHtml(includeAnswers).replace("</body>","<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));<\/script></body>"));
+ printWindow.document.write(buildQuizExportHtml(includeAnswers,source).replace("</body>","<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));<\/script></body>"));
  printWindow.document.close();
- $("quizExportStatus").textContent="اختار Save as PDF / حفظ كملف PDF من نافذة الطباعة.";
+ if(status)status.textContent="اختار Save as PDF / حفظ كملف PDF من نافذة الطباعة.";
+}
+function getSavedQuizExportData(){
+ const quizId=$("managedQuizSelect").value;
+ const quiz=managedQuizzes.find(item=>item.id===quizId);
+ if(!quiz||!managedQuestions.length)return null;
+ return {
+  title:quiz.title||"امتحان الكتاب المقدس",
+  description:quiz.description||"",
+  groupName:quiz.group_name||"",
+  questions:managedQuestions.map(question=>({
+   ...question,
+   ui_type:question.options?.subtype||(question.question_type==="mcq"?"mcq":"essay")
+  }))
+ };
+}
+function runSavedQuizExport(action,includeAnswers){
+ const source=getSavedQuizExportData();
+ if(!source){
+  $("savedQuizExportStatus").textContent="اختار امتحانًا محفوظًا وانتظر تحميل أسئلته أولًا.";
+  return;
+ }
+ if(action==="word")downloadQuizWord(includeAnswers,source,"savedQuizExportStatus");
+ else printQuizDocument(includeAnswers,source,"savedQuizExportStatus");
 }
 function setupQuizExport(){
  $("downloadExamWord").addEventListener("click",()=>downloadQuizWord(false));
  $("downloadAnswerWord").addEventListener("click",()=>downloadQuizWord(true));
  $("printExamPdf").addEventListener("click",()=>printQuizDocument(false));
  $("printAnswerPdf").addEventListener("click",()=>printQuizDocument(true));
+ $("savedDownloadExamWord").addEventListener("click",()=>runSavedQuizExport("word",false));
+ $("savedDownloadAnswerWord").addEventListener("click",()=>runSavedQuizExport("word",true));
+ $("savedPrintExamPdf").addEventListener("click",()=>runSavedQuizExport("pdf",false));
+ $("savedPrintAnswerPdf").addEventListener("click",()=>runSavedQuizExport("pdf",true));
 }
 
 function renderQuestions(){
@@ -760,11 +805,18 @@ function questionTypeName(q){
  const st=q.options?.subtype;
  return ({mcq:"اختيار من متعدد",fill:"أكمل",multi_fill:"أكمل الفراغات",matching:"وصل",ordering:"ترتيب",grid_word:"اكتشف الكلمة",long_text:"سؤال كتابي"}[st]||({mcq:"اختيار من متعدد",essay:"مقالي"}[q.question_type]||"سؤال"));
 }
+
+let managedQuestionLoadToken=0;
 async function loadManagedQuestions(){
- const quizId=$("managedQuizSelect").value,box=$("managedQuestionsList");
+ const requestToken=++managedQuestionLoadToken;
+ const quizId=$("managedQuizSelect").value,box=$("managedQuestionsList"),exportPanel=$("savedQuizExportPanel");
+ managedQuestions=[];
+ exportPanel.style.display="none";
+ $("savedQuizExportStatus").textContent="";
  if(!quizId){box.textContent="اختار امتحانًا لعرض الأسئلة.";return;}
  box.textContent="جاري تحميل الأسئلة...";
  const {data,error}=await supabase.rpc("admin_list_quiz_questions",{p_quiz_id:quizId});
+ if(requestToken!==managedQuestionLoadToken||quizId!==$("managedQuizSelect").value)return;
  if(error){box.textContent="تعذر تحميل الأسئلة: "+error.message;return;}
  managedQuestions=Array.isArray(data)?data:[];
  box.replaceChildren();
@@ -777,6 +829,8 @@ async function loadManagedQuestions(){
   edit.addEventListener("click",()=>openQuestionEditor(q));
   card.append(title,meta,edit);box.append(card);
  });
+ exportPanel.style.display=profile?.role==="admin"?"block":"none";
+ $("savedQuizExportStatus").textContent="الامتحان المحفوظ جاهز للتنزيل.";
 }
 function openQuestionEditor(q){
  editingQuestion=q;
@@ -904,5 +958,5 @@ await init();
 <script src="./install.js"></script>
   <script src="./theme.js?v=54"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
-<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.5</footer>
+<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.6</footer>
 </body></html>
