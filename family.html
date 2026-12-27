@@ -1,24 +1,78 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أسرتي | مدارس الأحد</title><link rel="stylesheet" href="./theme.css?v=29">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الرئيسية | أسرة مدارس الأحد</title>
+<link rel="stylesheet" href="./theme.css?v=30">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b1222;color:#f7f8ff;font-family:Arial,Tahoma,sans-serif}.wrap{max-width:1000px;margin:auto;padding:20px}.hero,.panel{border:1px solid #ffffff20;border-radius:26px;padding:24px;margin-bottom:16px;background:#17233bea}.hero{text-align:center;background:linear-gradient(135deg,#344a82,#1b2948)}h1{font-size:clamp(27px,5vw,42px);margin:8px 0}.muted{color:#c4d1ed;line-height:1.9}.classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.class{padding:18px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1c}.class strong{display:block;margin-bottom:8px}.cartoon body{}body.kids{background:radial-gradient(circle at 10% 5%,#ffdc8b,#ffeecb 35%,#c9edff 75%,#d9f8e9);color:#4b365b}.kids .hero{background:linear-gradient(135deg,#ff9eb8,#ffd77e 55%,#8dd8ef);border:3px solid #fff;box-shadow:0 12px 0 #d5b2e9,0 22px 35px #805a4b30;color:#54395e}.kids .panel,.kids .class{background:#ffffffd9;border:2px solid #fff;color:#583f67;box-shadow:0 8px 0 #d8c8ef}.kids .muted{color:#705f82}.kids .class{border-radius:24px}.mascot{font-size:54px;filter:drop-shadow(0 5px 0 #ffffff90)}a{display:inline-block;padding:11px 15px;border-radius:12px;background:#526bb1;color:white;text-decoration:none;margin:4px}.kids a{background:#ff8eaa;color:#583f67;font-weight:bold;box-shadow:0 4px 0 #d56e95}#status{line-height:1.8;color:#ffd36a}
-</style></head><body><div class="wrap"><section class="hero"><div class="mascot" id="mascot">⛪</div><p id="subtitle">مدارس الأحد</p><h1 id="familyName">جاري التحميل...</h1><p class="muted" id="welcome">كلنا أسرة واحدة ❤️</p></section><section class="panel"><h2>فصول الأسرة</h2><div id="classes" class="classes"></div></section><section class="panel"><a href="./dashboard.html">العودة للرئيسية</a><p id="status"></p></section></div>
+*{box-sizing:border-box}:root{--bg:#080d1b;--panel:#17233bea;--text:#f7f8ff;--muted:#c4d1ed;--accent:#9eafff;--border:#ffffff20}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#26345e 0%,transparent 42%),radial-gradient(ellipse at 90% 18%,#17294a 0%,transparent 38%),var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#080d1bed;backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:13px max(16px,calc((100% - 1120px)/2);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header a,.action{display:inline-block;padding:10px 14px;border-radius:12px;background:#40578e;color:white;text-decoration:none;border:0;font:inherit;cursor:pointer}
+main{width:min(1120px,calc(100% - 28px));margin:24px auto 40px}
+.hero{padding:32px;border:1px solid var(--border);border-radius:28px;background:linear-gradient(125deg,#344a82,#1b2948);text-align:center;box-shadow:0 18px 50px #0003}
+.mascot{font-size:58px;line-height:1.3}.eyebrow{color:#c9d6ff;margin:8px 0}.hero h1{font-size:clamp(28px,5vw,44px);margin:8px 0}.hero p{color:#d7e0fa;line-height:1.9;margin:8px auto;max-width:720px}
+.preview{display:none;margin:0 0 18px;padding:13px 16px;border:1px solid #e5bd67;border-radius:14px;background:#49391f;color:#ffe6a8;line-height:1.8}
+.section-title{margin:28px 2px 14px;font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+.tile,.class-card{display:block;padding:20px;border:1px solid var(--border);border-radius:20px;background:var(--panel);color:var(--text);text-decoration:none;min-height:145px;transition:.2s}
+.tile:hover{transform:translateY(-4px);border-color:var(--accent);background:#26375feF}.emoji{display:block;font-size:30px;margin-bottom:10px}.tile h3{margin:0 0 8px;color:#c4ceff}.tile p,.class-card p{margin:0;color:var(--muted);line-height:1.8;font-size:14px}
+.class-card{min-height:auto}.class-card strong{display:block;margin-bottom:8px;font-size:17px}
+#status{padding:12px 15px;border:1px solid var(--border);border-radius:13px;color:var(--muted);line-height:1.8;margin-top:20px}
+body.kids{--bg:#fff0d4;--panel:#ffffffdf;--text:#553b65;--muted:#75627f;--border:#ffffff;--accent:#ff9fba;background:radial-gradient(circle at 10% 5%,#ffdc8b,#ffeecb 35%,#c9edff 75%,#d9f8e9);color:var(--text)}
+.kids header{background:#fff1d9ed;border-color:#ffffff}.kids header a,.kids .action{background:#ff8eaa;color:#583f67;font-weight:bold}
+.kids .hero{background:linear-gradient(135deg,#ff9eb8,#ffd77e 55%,#8dd8ef);border:3px solid #fff;box-shadow:0 12px 0 #d5b2e9,0 22px 35px #805a4b30;color:#54395e}
+.kids .hero p,.kids .eyebrow{color:#70516f}.kids .tile,.kids .class-card{background:#ffffffd9;border:2px solid #fff;color:#583f67;box-shadow:0 8px 0 #d8c8ef;border-radius:24px}.kids .tile h3{color:#815b8b}.kids .tile p,.kids .class-card p{color:#705f82}.kids #status{color:#705f82;border-color:#fff}
+@media(max-width:560px){.hero{padding:23px 16px}header{padding:12px}.grid{grid-template-columns:1fr}.tile{min-height:auto}}
+</style>
+</head>
+<body>
+<header><strong>✝️ مدارس الأحد | <span id="headerFamily">أسرتنا</span></strong><a id="backLink" href="./dashboard.html">العودة للرئيسية</a></header>
+<main>
+<div id="previewBanner" class="preview">أنت في وضع معاينة الإدارة: دي الصفحة الرئيسية الفعلية للأسرة بالشكل اللي هيظهر لأعضائها. المعاينة لا تغيّر حسابك أو صلاحياتك.</div>
+<section class="hero"><div class="mascot" id="mascot">⛪</div><p class="eyebrow" id="subtitle">كنيسة العذراء مريم والبابا كيرلس السادس</p><h1 id="familyName">جاري تحميل الأسرة...</h1><p id="welcome">كلنا أسرة واحدة ❤️</p></section>
+<h2 class="section-title">أقسام الأسرة</h2>
+<section class="grid">
+<a class="tile" href="./bible.html"><span class="emoji">✝️</span><h3>الكتاب المقدس</h3><p>اقرأ الكتاب المقدس وتابع رحلتك في الكلمة.</p></a>
+<a class="tile" href="./agpeya.html"><span class="emoji">📖</span><h3>الأجبية</h3><p>صلوات السواعي والصلوات اليومية.</p></a>
+<a class="tile" href="./spiritual-journal.html"><span class="emoji">🌿</span><h3>نوتتي الروحية</h3><p>تابع صلواتك وتأملاتك وتقدمك الروحي.</p></a>
+<a class="tile" href="./lessons.html"><span class="emoji">📚</span><h3>الدروس</h3><p>المحتوى والدروس التعليمية المتاحة.</p></a>
+<a class="tile" href="./quizzes.html"><span class="emoji">📝</span><h3>الامتحانات</h3><p>حل الاختبارات المتاحة وتابع نتائجك.</p></a>
+<a class="tile" href="./goals.html"><span class="emoji">🎯</span><h3>أهداف الخدمة</h3><p>تابع أهداف مجموعتك وسجّل إنجازك.</p></a>
+<a class="tile" href="./liturgy-times.html"><span class="emoji">⛪</span><h3>مواعيد القداسات</h3><p>اعرف مواعيد القداسات والخدمات الكنسية.</p></a>
+<a class="tile" href="./events.html"><span class="emoji">🚌</span><h3>الرحلات والخروجات</h3><p>تابع الرحلات والأنشطة القادمة.</p></a>
+<a class="tile" href="./chat.html?tab=questions"><span class="emoji">💬</span><h3>صندوق الأسئلة</h3><p>اسأل خدام الأسرة وتابع الردود.</p></a>
+<a class="tile" href="./chat.html"><span class="emoji">🗨️</span><h3>المحادثات</h3><p>تواصل مع خدامك داخل الموقع.</p></a>
+<a class="tile" href="./profile.html"><span class="emoji">👤</span><h3>ملفي الشخصي</h3><p>راجع بياناتك وحسابك.</p></a>
+</section>
+<h2 class="section-title">فصول الأسرة</h2><section id="classes" class="grid"></section>
+<p id="status">جاري تحميل بيانات الأسرة...</p>
+</main>
+<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.3</footer>
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 async function init(){
  const {data:{user},error:ae}=await supabase.auth.getUser();if(ae||!user){location.replace("account.html");return;}
- const {data:p,error}=await supabase.from("profiles").select("role,approval_status,group_id").eq("id",user.id).maybeSingle();if(error||!p||p.approval_status!=="approved"){$("status").textContent="الحساب غير معتمد.";return;}
+ const {data:p,error}=await supabase.from("profiles").select("role,approval_status,group_id").eq("id",user.id).maybeSingle();
+ if(error||!p||p.approval_status!=="approved"){$("status").textContent="الحساب غير معتمد.";return;}
+ const owner=user.id==="d21bc153-bb7f-4683-85a6-ee623b304be4",preview=params.get("preview")==="1";
  let familyId=params.get("family");
- const owner=user.id==="d21bc153-bb7f-4683-85a6-ee623b304be4";
- if(!familyId){if(!p.group_id){$("status").textContent="لسه حسابك مش مرتبط بفصل. اطلب من خدام الأسرة مراجعة بياناتك.";return;}const g=await supabase.from("ministry_groups").select("family_id").eq("id",p.group_id).maybeSingle();familyId=g.data?.family_id;}
+ if(!familyId){if(!p.group_id){$("status").textContent="حسابك غير مرتبط بفصل حتى الآن.";return;}const g=await supabase.from("ministry_groups").select("family_id").eq("id",p.group_id).maybeSingle();familyId=g.data?.family_id;}
  if(!familyId){$("status").textContent="لم يتم ربط الفصل بأسرة بعد.";return;}
- if(params.has("family")&&!owner){const allowed=await supabase.from("ministry_families").select("id").eq("id",familyId).maybeSingle();if(allowed.error||!allowed.data){$("status").textContent="معاينة الأسر متاحة لحساب الإدارة الأساسي فقط.";return;}}
- const {data:f,error}=await supabase.from("ministry_families").select("id,name,theme_mode").eq("id",familyId).maybeSingle();if(error||!f){$("status").textContent="تعذر تحميل الأسرة: "+(error?.message||"");return;}
- const previewTheme=params.get("theme");const kids=owner&&["cartoon","modern"].includes(previewTheme)?previewTheme==="cartoon":f.theme_mode==="cartoon";document.body.classList.toggle("kids",kids);$("mascot").textContent=kids?"🧸🌈":"⛪";$("subtitle").textContent=kids?"يلا نلعب ونتعلم ونكبر في محبة ربنا":"كنيسة العذراء مريم والبابا كيرلس السادس";$("familyName").textContent=f.name;$("welcome").textContent=kids?"أهلاً بأبطال أسرتنا الصغيرة! ⭐":"أهلاً بيكم في أسرتنا. مع بعض نكبر في الإيمان والمحبة.";
- const {data:gs,error:ge}=await supabase.from("ministry_groups").select("id,name").eq("family_id",f.id).order("name");const root=$("classes");root.replaceChildren();if(ge){root.textContent=ge.message;return;}if(!gs?.length){root.textContent="سيتم إضافة الفصول قريبًا.";return;}gs.forEach(g=>{const c=document.createElement("article");c.className="class";const t=document.createElement("strong");t.textContent=(kids?"🌟 ":"📘 ")+g.name;c.append(t);const d=document.createElement("p");d.className="muted";d.textContent=kids?"فصلنا الجميل، نتعلم ونصلي ونفرح مع بعض.":"تابع أخبار وأنشطة الفصل مع خدامه.";c.append(d);root.append(c);});
- $("status").textContent=owner?(previewTheme&&["cartoon","modern"].includes(previewTheme)?"معاينة مؤقتة للشكل "+(kids?"الكرتوني":"الهادئ")+" — لم يتم تغيير الشكل المحفوظ.":"وضع معاينة الإدارة — تقدر ترجع لإدارة الأسر وتبدّل شكلها."):"دي صفحة أسرتك.";
+ if((params.has("family")||preview)&&!owner){$("status").textContent="معاينة الأسر متاحة لحساب الإدارة الأساسي فقط.";return;}
+ const {data:f,error}=await supabase.from("ministry_families").select("id,name,theme_mode").eq("id",familyId).maybeSingle();
+ if(error||!f){$("status").textContent="تعذر تحميل الأسرة: "+(error?.message||"");return;}
+ const theme=params.get("theme"),kids=owner&&["cartoon","modern"].includes(theme)?theme==="cartoon":f.theme_mode==="cartoon";
+ document.body.classList.toggle("kids",kids);$("mascot").textContent=kids?"🧸🌈":"⛪";$("subtitle").textContent=kids?"يلا نلعب ونتعلم ونكبر في محبة ربنا":"كنيسة العذراء مريم والبابا كيرلس السادس – باغخان";
+ $("familyName").textContent=f.name;$("headerFamily").textContent=f.name;$("welcome").textContent=kids?"أهلاً بأبطال أسرتنا الصغيرة! ⭐":"أهلاً بيكم في أسرتنا. مع بعض نكبر في الإيمان والمحبة.";
+ if(owner){$("previewBanner").style.display="block";$("backLink").href="./families.html";$("backLink").textContent="العودة لإدارة الأسر";}
+ const {data:gs,error:ge}=await supabase.from("ministry_groups").select("id,name").eq("family_id",f.id).order("name");
+ const root=$("classes");root.replaceChildren();if(ge){$("status").textContent="تعذر تحميل الفصول: "+ge.message;return;}
+ if(!gs?.length){root.textContent="لسه مفيش فصول مضافة للأسرة.";return;}
+ gs.forEach(g=>{const c=document.createElement("article");c.className="class-card";const t=document.createElement("strong");t.textContent=(kids?"🌟 ":"📘 ")+g.name;c.append(t);const d=document.createElement("p");d.textContent=kids?"فصلنا الجميل، نتعلم ونصلي ونفرح مع بعض.":"تابع أخبار وأنشطة الفصل مع خدامه.";c.append(d);root.append(c);});
+ $("status").textContent=owner?"وضع المعاينة — أنت تشاهد الصفحة الرئيسية للأسرة دون تغيير حسابك.":"دي الصفحة الرئيسية لأسرتك.";
 }
 await init();
-</script><footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.2</footer>
+</script>
+<script src="./install.js"></script><script src="./theme.js?v=65"></script>
 </body></html>
