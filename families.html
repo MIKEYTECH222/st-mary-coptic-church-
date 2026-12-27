@@ -21,12 +21,13 @@ label{display:block;color:#cbd6ee;font-size:14px;margin:8px 0}.grid{display:grid
 <header><strong>👨‍👩‍👧‍👦 إدارة أسر مدارس الأحد</strong><div class="row"><a href="./admin.html">لوحة الإدارة</a><a href="./servant.html">لوحة الخادم</a></div></header>
 <section class="panel"><h1>الأسر والفصول</h1><p class="muted">كل أسرة لها خدامها ورابط تقديم خاص بها. طلبات الانضمام لا تُقبل إلا من خدام الأسرة أو حساب الإدارة الأساسي.</p><p id="status">جاري التحقق من الحساب...</p></section>
 <section id="families" class="grid"></section>
-<section id="requests" class="panel"><h2>طلبات الانضمام</h2><p class="muted">طلبات الأسر المسندة لحسابك هتظهر هنا.</p><div id="requestList">جاري التحميل...</div></section>
+<section id="requests" class="panel"><h2>طلبات الانضمام</h2><p class="muted">طلبات الأسر المسندة لحسابك هتظهر هنا. تقدر تقبل الطلب وتحدد الفصل المناسب.</p><div id="requestList">جاري التحميل...</div></section>
+<section id="classification" class="panel hidden"><h2>تصنيف المخدومين</h2><p class="muted">كل مخدوم يظهر تحت أسرته والفصل التابع لها. استخدم التصنيفين لتصفية القائمة.</p><div class="row"><label>الأسرة<select id="familyFilter"><option value="">كل الأسر</option></select></label><label>الفصل<select id="classFilter"><option value="">كل الفصول</option></select></label></div><div id="memberRoster">جاري تحميل المخدومين...</div></section>
 </div>
 <script type="module">
 import {supabase} from "./supabase.js";
 const OWNER="d21bc153-bb7f-4683-85a6-ee623b304be4", $=id=>document.getElementById(id);
-let user=null,owner=false,groups=[],servants=[];
+let user=null,owner=false,groups=[],servants=[],familyRows=[];
 const say=t=>$("status").textContent=t;
 const el=(tag,cls="",txt="")=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const safeUrl=token=>new URL("./family-join.html?token="+encodeURIComponent(token),location.href).href;
@@ -70,7 +71,7 @@ async function loadFamilies(){
    });
    if(!(assigned.data||[]).length)assignedWrap.append(el("span","muted","لم يتم إسناد خدام للأسرة بعد."));
    card.append(assignedWrap);
-   const preview=el("a","","معاينة شكل الأسرة");preview.href="./family.html?family="+encodeURIComponent(f.id);card.append(preview);
+   const preview=el("a","","معاينة الشكل الحالي");preview.href="./family.html?family="+encodeURIComponent(f.id);card.append(preview);const cartoonPreview=el("a","","تجربة الشكل الكرتوني");cartoonPreview.href="./family.html?family="+encodeURIComponent(f.id)+"&theme=cartoon";card.append(cartoonPreview);const modernPreview=el("a","","تجربة الشكل الهادئ");modernPreview.href="./family.html?family="+encodeURIComponent(f.id)+"&theme=modern";card.append(modernPreview);
   }else{
    const link=el("input");link.readOnly=true;link.value=safeUrl(f.join_token);link.setAttribute("aria-label","رابط الانضمام للأسرة");
    const copy=el("button","","نسخ رابط التقديم");copy.onclick=async()=>{try{await navigator.clipboard.writeText(link.value);say("تم نسخ رابط أسرة "+f.name);}catch{link.select();say("انسخ الرابط المحدد يدويًا.");}};
@@ -78,6 +79,31 @@ async function loadFamilies(){
   }
   list.append(card);
  }
+}
+async function loadClassification(){
+ $("classification").classList.remove("hidden");
+ const [fs,gs,ps]=await Promise.all([
+  supabase.from("ministry_families").select("id,name").order("name"),
+  supabase.from("ministry_groups").select("id,name,family_id").order("name"),
+  supabase.from("profiles").select("id,full_name,approval_status,group_id").eq("role","member").order("full_name")
+ ]);
+ if(fs.error||gs.error||ps.error){$("memberRoster").textContent="تعذر تحميل التصنيف: "+(fs.error?.message||gs.error?.message||ps.error?.message);return;}
+ familyRows=fs.data||[];groups=gs.data||[];
+ const ff=$("familyFilter"),cf=$("classFilter");
+ ff.replaceChildren(new Option("كل الأسر",""));familyRows.forEach(f=>ff.add(new Option(f.name,f.id)));
+ const fillClasses=()=>{const familyId=ff.value;cf.replaceChildren(new Option("كل الفصول",""));groups.filter(g=>!familyId||g.family_id===familyId).forEach(g=>cf.add(new Option(g.name,g.id)));};
+ ff.onchange=()=>{fillClasses();renderRoster(ps.data||[]);};cf.onchange=()=>renderRoster(ps.data||[]);
+ fillClasses();renderRoster(ps.data||[]);
+}
+function renderRoster(profiles){
+ const familyFilter=$("familyFilter").value,classFilter=$("classFilter").value,root=$("memberRoster");root.replaceChildren();
+ const rows=(profiles||[]).map(p=>{const g=groups.find(x=>x.id===p.group_id),f=familyRows.find(x=>x.id===g?.family_id);return {p,g,f};})
+ .filter(x=>(!familyFilter||x.f?.id===familyFilter)&&(!classFilter||x.g?.id===classFilter));
+ const count=el("p","muted","عدد المخدومين: "+rows.length);root.append(count);
+ if(!rows.length){root.append(el("p","muted","لا يوجد مخدومون في التصنيف المحدد."));return;}
+ const list=el("div","grid");
+ rows.forEach(({p,g,f})=>{const card=el("article","request");card.append(el("strong","",p.full_name||"مخدوم"));card.append(el("p","muted","الأسرة: "+(f?.name||"غير مصنف")));card.append(el("p","muted","الفصل: "+(g?.name||"غير مصنف")));list.append(card);});
+ root.append(list);
 }
 async function loadRequests(){
  const {data,error}=await supabase.from("family_join_requests").select("id,family_id,member_id,status,requested_at,member:profiles!family_join_requests_member_id_fkey(full_name)").eq("status","pending").order("requested_at",{ascending:false});
@@ -96,5 +122,5 @@ async function loadRequests(){
 await init();
 </script>
 <script src="./install.js"></script><script src="./theme.js?v=64"></script>
-<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.1</footer>
+<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.2</footer>
 </body></html>
