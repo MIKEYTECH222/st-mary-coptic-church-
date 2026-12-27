@@ -561,12 +561,13 @@ function exportQuestionHtml(question,index,includeAnswers){
   (question.section_title?'<div class="section-title">'+exportText(question.section_title)+'</div>':"")+
   '<div class="question-title">'+exportText(title)+'</div>'+body+'</article>';
 }
-function buildQuizExportHtml(includeAnswers){
- const title=$("quizTitle").value.trim()||"امتحان الكتاب المقدس";
- const description=$("quizDescription").value.trim();
- const groupName=$("groupId").selectedOptions[0]?.textContent||"";
+function buildQuizExportHtml(includeAnswers,source=null){
+ const exportQuestions=Array.isArray(source?.questions)?source.questions:questions;
+ const title=source?.title||$("quizTitle").value.trim()||"امتحان الكتاب المقدس";
+ const description=source?.description??$("quizDescription").value.trim();
+ const groupName=(source?.groupName ?? $("groupId").selectedOptions[0]?.textContent ?? "");
  const safeTitle=exportEscape(title);
- const questionsHtml=questions.map((question,index)=>exportQuestionHtml(question,index,includeAnswers)).join("");
+ const questionsHtml=exportQuestions.map((question,index)=>exportQuestionHtml(question,index,includeAnswers)).join("");
  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>'+safeTitle+'</title><style>'+
   '@page{size:A4;margin:17mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#182033;line-height:1.9;font-size:14px;direction:rtl}.paper-head{text-align:center;border-bottom:2px solid #263b64;padding-bottom:14px;margin-bottom:18px}.church{font-size:14px;font-weight:bold;color:#384c72}.paper-head h1{font-size:23px;margin:8px 0 2px}.subtitle{color:#58657c}.student-info{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 20px}.line{border-bottom:1px dotted #687386;display:inline-block;min-width:170px;height:22px}.question{break-inside:avoid;border:1px solid #d9dfeb;border-radius:9px;padding:12px 14px;margin:12px 0}.q-meta{font-size:11px;color:#596780;margin-bottom:5px}.section-title{font-weight:bold;color:#263e70;margin:7px 0}.question-title{font-size:15px;font-weight:bold;line-height:2;margin:4px 0}.choices{margin:8px 0;padding-right:28px}.choices li{margin:5px 0;padding-right:4px}.written-answer{margin-top:14px;line-height:2.5}.matching{width:100%;border-collapse:collapse;margin-top:8px}.matching th,.matching td{border:1px solid #c9d2e2;padding:7px;text-align:right;vertical-align:top}.matching th{background:#eef2fa}.match-options{line-height:2}.ordering{padding-right:30px}.ordering li{margin:7px 0;padding:6px;border-bottom:1px dashed #d5dce8}.answer{background:#eff7ef;border-right:4px solid #47945b;padding:8px 10px;margin:10px 0;color:#244f2c}.correct{color:#18783d;font-size:12px}.question-image img{max-width:100%;max-height:260px;object-fit:contain;display:block;margin:8px auto}.paper-foot{border-top:1px solid #d5dce8;padding-top:9px;margin-top:22px;font-size:10px;color:#6b7485;text-align:center}.muted{color:#627086}'+
   '</style></head><body><header class="paper-head"><div class="church">كنيسة العذراء مريم والبابا كيرلس السادس – باغخان</div><h1>'+safeTitle+(includeAnswers?' — نموذج الإجابة':'')+'</h1><div class="subtitle">'+exportEscape(description||"امتحان في الكتاب المقدس")+'</div></header>'+
