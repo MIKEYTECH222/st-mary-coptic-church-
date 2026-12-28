@@ -111,7 +111,7 @@ function renderPresence(rows){
  if(!rows.length){setEmpty(box,"لا توجد جلسات محفوظة لهذا الحساب حتى الآن.");return}
  const current=presenceStatus(rows);const badge=node("span","badge "+current.kind,current.title+" • "+current.detail);box.append(badge);
  rows.slice(0,12).forEach(r=>{
-  const live=!r.ended_at&&Date.now()-new Date(r.last_seen_at).getTime()<75000;
+  const live=!r.ended_at&&Date.now()-new Date(r.last_seen_at).getTime()<120000;
   const card=node("div","entry");
   const heading=node("div","row");
   heading.append(node("strong","",r.page_path||"صفحة غير معروفة"),node("span","pill",live?(r.is_visible?(r.is_focused?"مركّز عليه الآن":"ظاهر دون تركيز"):"مفتوح بالخلفية"):"جلسة منتهية/قديمة"));
@@ -143,6 +143,10 @@ function renderEvents(rows){
   card.append(head);
   const line=node("small","",time(e.created_at)+" • الصفحة: "+(e.page_path||"—"));
   card.append(line);
+  if(e.actor_id&&e.user_id&&e.actor_id!==e.user_id){
+   const actor=accounts.find(a=>a.id===e.actor_id);
+   card.append(node("small","","تم بواسطة: "+(actor?.full_name||"حساب آخر")));
+  }
   const details=eventDetails(e);if(details)card.append(node("small","",details));
   box.append(card);
  });
@@ -154,7 +158,7 @@ async function loadOlderEvents(){
  eventLoading=true;renderEvents(eventRows);
  try{
   const {data,error}=await supabase.from("user_activity_events")
-   .select("id,event_type,event_label,page_path,entity_type,entity_id,metadata,created_at")
+   .select("id,user_id,actor_id,event_type,event_label,page_path,entity_type,entity_id,metadata,created_at")
    .eq("user_id",selectedId).order("created_at",{ascending:false}).order("id",{ascending:false})
    .range(eventOffset,eventOffset+EVENT_PAGE_SIZE-1);
   if(error)throw error;
@@ -227,11 +231,13 @@ async function loadSelected(){
  try{
   const id=selectedId;
   const account=accounts.find(a=>a.id===id);if(!account)return;
-  const [{data:events,error:ee},{data:presence,error:pe}]=await Promise.all([
-   supabase.from("user_activity_events").select("id,event_type,event_label,page_path,entity_type,entity_id,metadata,created_at").eq("user_id",id).order("created_at",{ascending:false}).order("id",{ascending:false}).range(0,EVENT_PAGE_SIZE-1),
-   supabase.from("user_activity_presence").select("session_id,page_path,is_visible,is_focused,last_seen_at,started_at,ended_at,updated_at").eq("user_id",id).order("last_seen_at",{ascending:false}).limit(20)
+  const [{data:events,error:ee},{data:presence,error:pe},{data:currentProfile,error:ce}]=await Promise.all([
+   supabase.from("user_activity_events").select("id,user_id,actor_id,event_type,event_label,page_path,entity_type,entity_id,metadata,created_at").eq("user_id",id).order("created_at",{ascending:false}).order("id",{ascending:false}).range(0,EVENT_PAGE_SIZE-1),
+   supabase.from("user_activity_presence").select("session_id,page_path,is_visible,is_focused,last_seen_at,started_at,ended_at,updated_at").eq("user_id",id).order("last_seen_at",{ascending:false}).limit(20),
+   supabase.from("profiles").select("points").eq("id",id).maybeSingle()
   ]);
-  if(ee)throw ee;if(pe)throw pe;
+  if(ee)throw ee;if(pe)throw pe;if(ce)throw ce;
+  if(currentProfile){const index=accounts.findIndex(a=>a.id===id);if(index>=0)accounts[index].points=currentProfile.points;}
   if(id!==selectedId)return;
   const latest=events||[];
   if(eventAccountId!==id){
@@ -248,7 +254,7 @@ async function loadSelected(){
   $("eventCount").textContent=ev.length;
   $("lastSeen").textContent=ev.length?"آخر حدث: "+ago(ev[0].created_at):"لا يوجد سجل بعد";
   const pointsCount=await renderPoints(id);
-  $("pointsMeta").textContent=pointsCount+" عملية في آخر 100 عملية";
+  $("pointsMeta").textContent=pointsCount+" عملية محمّلة";
   renderPresence(pr);renderEvents(ev);
   $("updatedAt").textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG");
   showStatus("تم تحديث بيانات الحساب: "+(account.full_name||"بدون اسم"));
