@@ -34,50 +34,71 @@ p{color:#b9c5dc;line-height:1.8}a,button{padding:10px 15px;border:0;border-radiu
 <h2>كل العمليات</h2><button id="refresh" type="button">تحديث السجل</button>
 </div>
 <div id="history"><p>جاري تحميل سجل النقاط...</p></div>
+<button id="loadOlder" type="button" style="display:none;margin-top:12px">تحميل عمليات أقدم</button>
 <p id="status" role="status"></p>
 </section>
 </main>
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id);
+const PAGE_SIZE=100;
 const fmtDate=value=>value?new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"—";
-let userId=null;
+let userId=null,loadedRows=[],offset=0,hasMore=false,loading=false;
+let profileData=null;
 function empty(text){$("history").replaceChildren();const p=document.createElement("p");p.textContent=text;p.style.color="#aebbd3";$("history").append(p)}
-async function load(){
- $("refresh").disabled=true;$("status").textContent="جاري تحديث السجل...";
+function render(){
+ const box=$("history");box.replaceChildren();
+ if(!loadedRows.length)empty("لسه مفيش عمليات نقاط مسجلة على حسابك.");
+ else loadedRows.forEach(item=>{
+  const row=document.createElement("div");row.className="entry";
+  const left=document.createElement("div");
+  const amount=document.createElement("strong");amount.className="amount "+(Number(item.amount)>=0?"positive":"negative");
+  amount.textContent=(Number(item.amount)>0?"+":"")+item.amount+" نقطة";
+  const reason=document.createElement("div");reason.textContent=item.reason||"بدون سبب";reason.style.marginTop="5px";
+  const date=document.createElement("div");date.className="muted";date.textContent=fmtDate(item.created_at);
+  left.append(amount,reason,date);row.append(left);box.append(row);
+ });
+ const earned=loadedRows.filter(x=>Number(x.amount)>0).reduce((sum,x)=>sum+Number(x.amount),0);
+ const deducted=loadedRows.filter(x=>Number(x.amount)<0).reduce((sum,x)=>sum+Math.abs(Number(x.amount)),0);
+ $("earned").textContent=earned+" نقطة";
+ $("deducted").textContent=deducted+" نقطة";
+ $("loadOlder").style.display=hasMore?"inline-block":"none";
+ $("loadOlder").disabled=loading;
+}
+async function loadPage(reset=false){
+ if(loading)return;
+ if(reset){loadedRows=[];offset=0;hasMore=false;}
+ loading=true;$("refresh").disabled=true;$("status").textContent=reset?"جاري تحديث السجل...":"جاري تحميل عمليات أقدم...";
  try{
-  const {data:{user},error:authError}=await supabase.auth.getUser();
-  if(authError||!user){location.replace("./account.html");return}
-  userId=user.id;
-  const {data:profile,error:profileError}=await supabase.from("profiles").select("full_name,role,approval_status,points").eq("id",user.id).maybeSingle();
-  if(profileError)throw profileError;
-  if(!profile||profile.approval_status!=="approved"){location.replace("./account.html");return}
-  $("name").textContent="سجل نقاط "+(profile.full_name||"حسابي");
-  $("back").href=profile.role==="admin"?"./admin.html":profile.role==="servant"?"./servant.html":"./dashboard.html";
-  $("balance").textContent=(profile.points??0)+" نقطة";
-  const {data,error}=await supabase.from("point_transactions").select("amount,reason,created_at").eq("member_id",user.id).order("created_at",{ascending:false}).limit(500);
+  const {data,error}=await supabase.from("point_transactions")
+   .select("amount,reason,created_at").eq("member_id",userId)
+   .order("created_at",{ascending:false}).order("id",{ascending:false})
+   .range(offset,offset+PAGE_SIZE-1);
   if(error)throw error;
   const rows=data||[];
-  const earned=rows.filter(x=>Number(x.amount)>0).reduce((sum,x)=>sum+Number(x.amount),0);
-  const deducted=rows.filter(x=>Number(x.amount)<0).reduce((sum,x)=>sum+Math.abs(Number(x.amount)),0);
-  $("earned").textContent=earned+" نقطة";$("deducted").textContent=deducted+" نقطة";
-  const box=$("history");box.replaceChildren();
-  if(!rows.length){empty("لسه مفيش عمليات نقاط مسجلة على حسابك.");}
-  else rows.forEach(item=>{
-   const row=document.createElement("div");row.className="entry";
-   const left=document.createElement("div");
-   const amount=document.createElement("strong");amount.className="amount "+(Number(item.amount)>=0?"positive":"negative");
-   amount.textContent=(Number(item.amount)>0?"+":"")+item.amount+" نقطة";
-   const reason=document.createElement("div");reason.textContent=item.reason||"بدون سبب";reason.style.marginTop="5px";
-   const date=document.createElement("div");date.className="muted";date.textContent=fmtDate(item.created_at);
-   left.append(amount,reason,date);row.append(left);box.append(row);
-  });
-  $("status").textContent="تم تحميل "+rows.length+" عملية من سجل النقاط.";
- }catch(error){$("status").textContent="تعذر تحميل السجل: "+(error?.message||error);$("status").style.color="#ff9eaa"}
- finally{$("refresh").disabled=false}
+  loadedRows.push(...rows);offset=loadedRows.length;hasMore=rows.length===PAGE_SIZE;
+  render();
+  $("status").textContent="تم تحميل "+loadedRows.length+" عملية"+(hasMore?"، وتقدر تكمل تحميل العمليات الأقدم.":" من سجل النقاط.");
+ }catch(error){
+  $("status").textContent="تعذر تحميل السجل: "+(error?.message||error);$("status").style.color="#ff9eaa";
+ }finally{loading=false;$("refresh").disabled=false;render();}
 }
-$("refresh").addEventListener("click",load);
-await load();
+async function init(){
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user){location.replace("./account.html");return}
+ userId=user.id;
+ const {data:profile,error:profileError}=await supabase.from("profiles").select("full_name,role,approval_status,points").eq("id",user.id).maybeSingle();
+ if(profileError)throw profileError;
+ if(!profile||profile.approval_status!=="approved"){location.replace("./account.html");return}
+ profileData=profile;
+ $("name").textContent="سجل نقاط "+(profile.full_name||"حسابي");
+ $("back").href=profile.role==="admin"?"./admin.html":profile.role==="servant"?"./servant.html":"./dashboard.html";
+ $("balance").textContent=(profile.points??0)+" نقطة";
+ await loadPage(true);
+}
+$("refresh").addEventListener("click",()=>void loadPage(true));
+$("loadOlder").addEventListener("click",()=>void loadPage(false));
+await init();
 </script>
 <script src="./install.js"></script>
 <script src="./theme.js?v=54"></script>
