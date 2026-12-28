@@ -170,9 +170,13 @@ import { supabase } from "./supabase.js";
     accessToken = session.access_token || accessToken;
     if (!isSame) {
       leaving = false;
-      if (isNewSignIn) await record("LOGIN", "تسجيل الدخول");
-      await record("SITE_OPEN", "فتح الموقع");
-      await record("TAB_OPEN", "فتح تاب جديد", { entry_page: pagePath() });
+      let openedForThisTab = false;
+      try { openedForThisTab = sessionStorage.getItem(SESSION_KEY + "-opened-user") === user.id; } catch (_) {}
+      if (!openedForThisTab) {
+        await record("SITE_OPEN", "فتح الموقع");
+        await record("TAB_OPEN", "فتح تاب جديد", { entry_page: pagePath() });
+        try { sessionStorage.setItem(SESSION_KEY + "-opened-user", user.id); } catch (_) {}
+      }
       const nav = performance.getEntriesByType?.("navigation")?.[0];
       const referrer = (() => {
         try {
@@ -198,6 +202,7 @@ import { supabase } from "./supabase.js";
     } else if (event === "SIGNED_OUT") {
       currentUser = null;
       accessToken = null;
+      try { sessionStorage.removeItem(SESSION_KEY + "-opened-user"); } catch (_) {}
       if (heartbeatTimer) clearInterval(heartbeatTimer);
       heartbeatTimer = null;
     }
