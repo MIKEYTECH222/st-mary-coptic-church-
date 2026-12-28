@@ -120,6 +120,8 @@ main{margin-top:18px}
 <a href="points.html">فتح النقاط</a>
 </article>
 
+<article class="card"><span class="emoji">🧾</span><h3>سجل نقاطي</h3><p>راجع كل إضافات وخصومات النقاط المسجلة على حسابك.</p><a href="points-history.html">فتح سجل النقاط</a></article>
+
 <article class="card">
 <span class="emoji">🛡️</span>
 <h3>إدارة الخدام والصلاحيات</h3>
@@ -149,6 +151,13 @@ main{margin-top:18px}
 <h3>إدارة أسر مدارس الأحد</h3>
 <p>إدارة الأسر والفصول، روابط الانضمام، خدام كل أسرة، ومعاينة الشكل الكرتوني والهادئ.</p>
 <a href="families.html">فتح إدارة الأسر</a>
+</article>
+
+<article class="card" id="superAdminActivityCard" hidden>
+<span class="emoji">📊</span>
+<h3>متابعة نشاط كل الحسابات</h3>
+<p>تابع فتح الموقع والتابات والصفحات والمؤقتات والنوتة والامتحانات وعمليات النقاط والحالة الحالية لكل حساب.</p>
+<a href="activity.html">فتح Activity Tracker</a>
 </article>
 
 <article class="card" id="superAdminSeasonalCard" hidden>
@@ -283,6 +292,7 @@ async function init(){
  }
 
  document.getElementById("superAdminSeasonalCard").hidden=user.id!==SUPER_ADMIN_ID;\n document.getElementById("superAdminFamiliesCard").hidden=user.id!==SUPER_ADMIN_ID;
+ document.getElementById("superAdminActivityCard").hidden=user.id!==SUPER_ADMIN_ID;
 
  const{data:p,error}=await supabase
   .from("profiles")
@@ -319,6 +329,6 @@ await init();
 <script src="./install.js"></script>
   <script src="./theme.js?v=34"></script>
   <script type="module" src="./activity-tracker.js?v=1"></script>
-<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.27.1</footer>
+<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.28.2</footer>
 </body>
 </html>
