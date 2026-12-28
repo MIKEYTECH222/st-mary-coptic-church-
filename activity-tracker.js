@@ -16,14 +16,14 @@ import { supabase } from "./supabase.js";
     try { return crypto.randomUUID(); }
     catch (_) { return "tab-" + Date.now() + "-" + Math.random().toString(36).slice(2); }
   };
-  const sessionId = (() => {
+  let sessionId = (() => {
     try {
       let value = sessionStorage.getItem(SESSION_KEY);
       if (!value) { value = randomId(); sessionStorage.setItem(SESSION_KEY, value); }
       return value;
     } catch (_) { return randomId(); }
   })();
-  const sessionStartedAt = (() => {
+  let sessionStartedAt = (() => {
     try {
       const key = SESSION_KEY + "-started";
       let value = sessionStorage.getItem(key);
@@ -38,6 +38,38 @@ import { supabase } from "./supabase.js";
   let leaving = false;
   let navigationInProgress = false;
   let visibilityState = document.visibilityState === "visible";
+  let tabIdentityChannel = null;
+
+  async function ensureUniqueTabSession() {
+    if (typeof BroadcastChannel !== "function") return;
+    try {
+      tabIdentityChannel = new BroadcastChannel("shababna-activity-tabs-v1");
+      const requestId = randomId();
+      let collision = false;
+      tabIdentityChannel.addEventListener("message", event => {
+        const message = event.data || {};
+        if (message.type === "probe" && message.tab_id === sessionId && message.request_id !== requestId) {
+          tabIdentityChannel.postMessage({ type: "collision", request_id: message.request_id });
+        } else if (message.type === "collision" && message.request_id === requestId) {
+          collision = true;
+        }
+      });
+      tabIdentityChannel.postMessage({ type: "probe", tab_id: sessionId, request_id: requestId });
+      await new Promise(resolve => setTimeout(resolve, 160));
+      if (collision) {
+        sessionId = randomId();
+        sessionStartedAt = now();
+        try {
+          sessionStorage.setItem(SESSION_KEY, sessionId);
+          sessionStorage.setItem(SESSION_KEY + "-started", sessionStartedAt);
+          sessionStorage.removeItem(SESSION_KEY + "-opened-user");
+        } catch (_) {}
+      }
+    } catch (error) {
+      try { tabIdentityChannel?.close(); } catch (_) {}
+      tabIdentityChannel = null;
+    }
+  }
 
   function readQueue() {
     try {
@@ -196,18 +228,7 @@ import { supabase } from "./supabase.js";
     heartbeatTimer = setInterval(() => { void updatePresence(false); }, HEARTBEAT_MS);
   }
 
-  supabase.auth.onAuthStateChange((event, session) => {
-    if (session?.user) {
-      accessToken = session.access_token || accessToken;
-      Promise.resolve().then(() => beginForSession(session, event === "SIGNED_IN"));
-    } else if (event === "SIGNED_OUT") {
-      currentUser = null;
-      accessToken = null;
-      try { sessionStorage.removeItem(SESSION_KEY + "-opened-user"); } catch (_) {}
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
-      heartbeatTimer = null;
-    }
-  });
+
 
   document.addEventListener("visibilitychange", () => {
     const visible = document.visibilityState === "visible";
@@ -304,8 +325,22 @@ import { supabase } from "./supabase.js";
 
   window.addEventListener("online", () => { void flushQueue(); void updatePresence(false); });
 
-  supabase.auth.getSession().then(({ data, error }) => {
-    if (error) return;
-    if (data?.session?.user) void beginForSession(data.session, false);
-  }).catch(error => console.warn("Activity tracker could not start:", error?.message || error));
+  async function initializeTracking() {
+    await ensureUniqueTabSession();
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
+        accessToken = session.access_token || accessToken;
+        Promise.resolve().then(() => beginForSession(session, event === "SIGNED_IN"));
+      } else if (event === "SIGNED_OUT") {
+        currentUser = null;
+        accessToken = null;
+        try { sessionStorage.removeItem(SESSION_KEY + "-opened-user"); } catch (_) {}
+        if (heartbeatTimer) clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
+    });
+    const { data, error } = await supabase.auth.getSession();
+    if (!error && data?.session?.user) await beginForSession(data.session, false);
+  }
+  void initializeTracking().catch(error => console.warn("Activity tracker could not start:", error?.message || error));
 })();
