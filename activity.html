@@ -58,6 +58,7 @@ label{display:block;color:#cbd5e1;font-size:14px}input,select{width:100%;padding
   <section class="panel">
     <p class="muted">الإضافات والخصومات موضحة بسبب العملية ووقتها، مع اسم من قام بتسجيلها عندما يكون متاحًا.</p>
     <div id="pointsHistory" class="feed"><div class="empty">اختار حسابًا لعرض سجل النقاط.</div></div>
+    <button id="loadOlderPoints" type="button" style="display:none;margin-top:12px">تحميل عمليات نقاط أقدم</button>
   </section>
 </main>
 <script type="module">
@@ -67,6 +68,8 @@ const $=id=>document.getElementById(id);
 let user=null,accounts=[],groups=new Map(),selectedId="",busy=false;
 const EVENT_PAGE_SIZE=250;
 let eventRows=[],eventOffset=0,eventHasMore=false,eventAccountId="",eventLoading=false;
+const POINT_PAGE_SIZE=100;
+let pointRows=[],pointOffset=0,pointHasMore=false,pointAccountId="",pointLoading=false;
 const eventNames={
  SITE_OPEN:"فتح الموقع",TAB_OPEN:"فتح تاب",PAGE_OPEN:"فتح صفحة",PAGE_NAVIGATE:"انتقل إلى صفحة",
  TAB_VISIBLE:"أظهر التاب",TAB_HIDDEN:"أخفى التاب / انتقل إلى تاب آخر",TAB_FOCUS:"عاد إلى التاب",TAB_BLUR:"خرج من التاب",
@@ -165,23 +168,58 @@ async function loadOlderEvents(){
  }catch(error){showStatus("تعذر تحميل الأحداث الأقدم: "+(error?.message||error),true)}
  finally{eventLoading=false;renderEvents(eventRows)}
 }
-async function renderPoints(userId){
+function renderPointsRows(){
  const box=$("pointsHistory");box.replaceChildren();
- const {data,error}=await supabase.from("point_transactions").select("amount,reason,awarded_by,created_at").eq("member_id",userId).order("created_at",{ascending:false}).limit(100);
- if(error){setEmpty(box,"تعذر تحميل سجل النقاط: "+error.message);return 0}
- if(!data?.length){setEmpty(box,"لا توجد عمليات نقاط مسجلة لهذا الحساب.");return 0}
- const awarded=[...new Set(data.map(x=>x.awarded_by).filter(Boolean))],names=new Map();
- if(awarded.length){const {data:people}=await supabase.from("profiles").select("id,full_name").in("id",awarded);(people||[]).forEach(p=>names.set(p.id,p.full_name||"حساب"));}
- let sum=0;
- data.forEach(x=>{
-  sum+=Number(x.amount)||0;
-  const card=node("div","entry");
-  const amount=node("strong",Number(x.amount)>=0?"positive":"negative",(Number(x.amount)>0?"+":"")+x.amount+" نقطة");
-  card.append(amount,node("small","",(x.reason||"بدون سبب")+" • "+time(x.created_at)));
-  if(x.awarded_by)card.append(node("small","", "بواسطة: "+(names.get(x.awarded_by)||"حساب الخدمة")));
-  box.append(card);
- });
- return data.length;
+ if(!pointRows.length)setEmpty(box,"لا توجد عمليات نقاط مسجلة لهذا الحساب.");
+ const awarded=[...new Set(pointRows.map(x=>x.awarded_by).filter(Boolean))],names=new Map();
+ const draw=async()=>{
+  if(awarded.length){
+   const {data:people}=await supabase.from("profiles").select("id,full_name").in("id",awarded);
+   (people||[]).forEach(p=>names.set(p.id,p.full_name||"حساب"));
+  }
+  pointRows.forEach(x=>{
+   const card=node("div","entry");
+   const amount=node("strong",Number(x.amount)>=0?"positive":"negative",(Number(x.amount)>0?"+":"")+x.amount+" نقطة");
+   card.append(amount,node("small","",(x.reason||"بدون سبب")+" • "+time(x.created_at)));
+   if(x.awarded_by)card.append(node("small","","بواسطة: "+(names.get(x.awarded_by)||"حساب الخدمة")));
+   box.append(card);
+  });
+  $("loadOlderPoints").style.display=pointHasMore?"inline-block":"none";
+  $("loadOlderPoints").disabled=pointLoading;
+ };
+ if(pointRows.length)void draw();
+ else $("loadOlderPoints").style.display="none";
+}
+async function renderPoints(userId){
+ const changed=pointAccountId!==userId;
+ if(changed){pointAccountId=userId;pointRows=[];pointOffset=0;pointHasMore=false;}
+ const {data,error}=await supabase.from("point_transactions")
+  .select("id,amount,reason,awarded_by,created_at").eq("member_id",userId)
+  .order("created_at",{ascending:false}).order("id",{ascending:false}).range(0,POINT_PAGE_SIZE-1);
+ if(error){setEmpty($("pointsHistory"),"تعذر تحميل سجل النقاط: "+error.message);return 0;}
+ const latest=data||[],older=pointRows.slice(POINT_PAGE_SIZE),known=new Set(latest.map(x=>x.id));
+ pointRows=[...latest,...older.filter(x=>!known.has(x.id))];
+ pointOffset=pointRows.length;
+ if(changed)pointHasMore=latest.length===POINT_PAGE_SIZE;
+ renderPointsRows();
+ return pointRows.length;
+}
+async function loadOlderPoints(){
+ if(pointLoading||!pointHasMore||!selectedId)return;
+ pointLoading=true;renderPointsRows();
+ try{
+  const {data,error}=await supabase.from("point_transactions")
+   .select("id,amount,reason,awarded_by,created_at").eq("member_id",selectedId)
+   .order("created_at",{ascending:false}).order("id",{ascending:false})
+   .range(pointOffset,pointOffset+POINT_PAGE_SIZE-1);
+  if(error)throw error;
+  const rows=data||[],known=new Set(pointRows.map(x=>x.id));
+  pointRows.push(...rows.filter(x=>!known.has(x.id)));
+  pointOffset=pointRows.length;pointHasMore=rows.length===POINT_PAGE_SIZE;
+  renderPointsRows();
+  $("pointsMeta").textContent=pointRows.length+" عملية تم تحميلها";
+ }catch(error){showStatus("تعذر تحميل عمليات النقاط الأقدم: "+(error?.message||error),true)}
+ finally{pointLoading=false;renderPointsRows()}
 }
 async function loadSelected(){
  if(busy||!selectedId)return;busy=true;
@@ -240,6 +278,7 @@ $("account").addEventListener("change",()=>{selectedId=$("account").value;void l
 $("search").addEventListener("input",renderAccounts);
 $("refresh").addEventListener("click",()=>void loadSelected());
 $("loadOlderEvents").addEventListener("click",()=>void loadOlderEvents());
+$("loadOlderPoints").addEventListener("click",()=>void loadOlderPoints());
 $("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut({scope:"local"});location.replace("./index.html?logged_out=1")});
 await init();
 setInterval(()=>{if(selectedId&&!document.hidden)void loadSelected()},15000);
