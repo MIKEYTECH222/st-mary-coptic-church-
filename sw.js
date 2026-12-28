@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shababna-app-v138";
+const CACHE_NAME = "shababna-app-v139";
 
 const APP_FILES = [
   "./",
@@ -106,6 +106,7 @@ const APP_FILES = [
   "./activity-tracker.js?v=2",
   "./activity-tracker.js?v=3",
   "./activity-tracker.js?v=4",
+  "./activity-tracker.js?v=5",
   "./activity-tracker.js",
   "./theme.css",
   "./style.css",
