@@ -291,7 +291,8 @@ async function init(){
   return;
  }
 
- document.getElementById("superAdminSeasonalCard").hidden=user.id!==SUPER_ADMIN_ID;\n document.getElementById("superAdminFamiliesCard").hidden=user.id!==SUPER_ADMIN_ID;
+ document.getElementById("superAdminSeasonalCard").hidden=user.id!==SUPER_ADMIN_ID;
+ document.getElementById("superAdminFamiliesCard").hidden=user.id!==SUPER_ADMIN_ID;
  document.getElementById("superAdminActivityCard").hidden=user.id!==SUPER_ADMIN_ID;
 
  const{data:p,error}=await supabase
