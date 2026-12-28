@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سجل نقاطي | كنيسة العذراء مريم والبابا كيرلس السادس</title>
+<link rel="stylesheet" href="./theme.css?v=28">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px max(18px,calc((100% - 900px)/2));background:#11182a;border-bottom:1px solid #30394d}
+main{max-width:900px;margin:26px auto;padding:0 15px 35px}.panel,.stat{background:#171f31;border:1px solid #30394d;border-radius:15px;padding:19px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat span{color:#aebbd3}.stat strong{display:block;font-size:25px;margin-top:8px}
+p{color:#b9c5dc;line-height:1.8}a,button{padding:10px 15px;border:0;border-radius:9px;background:#405b9b;color:#fff;text-decoration:none;cursor:pointer;font:inherit}
+.entry{padding:13px;border-bottom:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}.entry:last-child{border-bottom:0}
+.amount{font-size:19px;font-weight:bold}.positive{color:#7de2ad}.negative{color:#ff9eaa}.muted{font-size:12px;color:#9eacc5}
+#status{min-height:24px;color:#ffd36a}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{padding:13px}main{margin-top:16px}}
+</style>
+</head>
+<body>
+<header><strong>⭐ سجل نقاطي</strong><nav><a id="back" href="./dashboard.html">العودة</a></nav></header>
+<main>
+<section class="panel">
+<h1 id="name">جاري تحميل الحساب...</h1>
+<p>هنا تقدر تراجع كل عملية إضافة أو خصم نقاط على حسابك، وسبب العملية وتاريخ تسجيلها.</p>
+</section>
+<section class="grid">
+<div class="stat"><span>رصيدك الحالي</span><strong id="balance">—</strong></div>
+<div class="stat"><span>إجمالي النقاط المضافة</span><strong id="earned">—</strong></div>
+<div class="stat"><span>إجمالي النقاط المخصومة</span><strong id="deducted">—</strong></div>
+</section>
+<section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h2>كل العمليات</h2><button id="refresh" type="button">تحديث السجل</button>
+</div>
+<div id="history"><p>جاري تحميل سجل النقاط...</p></div>
+<p id="status" role="status"></p>
+</section>
+</main>
+<script type="module">
+import {supabase} from "./supabase.js";
+const $=id=>document.getElementById(id);
+const fmtDate=value=>value?new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"—";
+let userId=null;
+function empty(text){$("history").replaceChildren();const p=document.createElement("p");p.textContent=text;p.style.color="#aebbd3";$("history").append(p)}
+async function load(){
+ $("refresh").disabled=true;$("status").textContent="جاري تحديث السجل...";
+ try{
+  const {data:{user},error:authError}=await supabase.auth.getUser();
+  if(authError||!user){location.replace("./account.html");return}
+  userId=user.id;
+  const {data:profile,error:profileError}=await supabase.from("profiles").select("full_name,role,approval_status,points").eq("id",user.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(!profile||profile.approval_status!=="approved"){location.replace("./account.html");return}
+  $("name").textContent="سجل نقاط "+(profile.full_name||"حسابي");
+  $("back").href=profile.role==="admin"?"./admin.html":profile.role==="servant"?"./servant.html":"./dashboard.html";
+  $("balance").textContent=(profile.points??0)+" نقطة";
+  const {data,error}=await supabase.from("point_transactions").select("amount,reason,created_at").eq("member_id",user.id).order("created_at",{ascending:false}).limit(500);
+  if(error)throw error;
+  const rows=data||[];
+  const earned=rows.filter(x=>Number(x.amount)>0).reduce((sum,x)=>sum+Number(x.amount),0);
+  const deducted=rows.filter(x=>Number(x.amount)<0).reduce((sum,x)=>sum+Math.abs(Number(x.amount)),0);
+  $("earned").textContent=earned+" نقطة";$("deducted").textContent=deducted+" نقطة";
+  const box=$("history");box.replaceChildren();
+  if(!rows.length){empty("لسه مفيش عمليات نقاط مسجلة على حسابك.");}
+  else rows.forEach(item=>{
+   const row=document.createElement("div");row.className="entry";
+   const left=document.createElement("div");
+   const amount=document.createElement("strong");amount.className="amount "+(Number(item.amount)>=0?"positive":"negative");
+   amount.textContent=(Number(item.amount)>0?"+":"")+item.amount+" نقطة";
+   const reason=document.createElement("div");reason.textContent=item.reason||"بدون سبب";reason.style.marginTop="5px";
+   const date=document.createElement("div");date.className="muted";date.textContent=fmtDate(item.created_at);
+   left.append(amount,reason,date);row.append(left);box.append(row);
+  });
+  $("status").textContent="تم تحميل "+rows.length+" عملية من سجل النقاط.";
+ }catch(error){$("status").textContent="تعذر تحميل السجل: "+(error?.message||error);$("status").style.color="#ff9eaa"}
+ finally{$("refresh").disabled=false}
+}
+$("refresh").addEventListener("click",load);
+await load();
+</script>
+<script src="./install.js"></script>
+<script src="./theme.js?v=54"></script>
+<script type="module" src="./activity-tracker.js?v=4"></script>
+<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.28.2</footer>
+</body>
+</html>
