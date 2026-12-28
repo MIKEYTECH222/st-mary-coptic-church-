@@ -573,7 +573,7 @@ html body button[class*="delete"]:disabled{
 // Ensure activity tracking is active on every page that loads the shared theme engine.
 if (!window.__shababnaActivityTrackerRequested) {
  window.__shababnaActivityTrackerRequested = true;
- import('./activity-tracker.js?v=3').catch(error => console.warn('Activity tracking unavailable:', error?.message || error));
+ import('./activity-tracker.js?v=4').catch(error => console.warn('Activity tracking unavailable:', error?.message || error));
 }
 
 // Live notifications across the app for the signed-in recipient.
