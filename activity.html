@@ -92,10 +92,12 @@ function renderAccounts(){
 function setEmpty(box,text){box.replaceChildren(node("div","empty",text))}
 function formatDuration(seconds){const n=Math.max(0,Number(seconds)||0);return Math.floor(n/60)+" د "+(n%60)+" ث"}
 function presenceStatus(rows){
- const current=rows.filter(r=>!r.ended_at&&Date.now()-new Date(r.last_seen_at).getTime()<75000);
+ const current=rows.filter(r=>!r.ended_at&&Date.now()-new Date(r.last_seen_at).getTime()<120000);
+ const focused=current.filter(r=>r.is_visible&&r.is_focused);
  const visible=current.filter(r=>r.is_visible);
- if(visible.length)return{title:"🟢 نشط الآن",detail:visible.length+" تاب ظاهر حاليًا",kind:"online"};
- if(current.length)return{title:"🟡 الموقع مفتوح",detail:current.length+" تاب في الخلفية أو غير ظاهر",kind:"background"};
+ if(focused.length)return{title:"🟢 نشط الآن",detail:focused.length+" تاب مفتوح ومركّز عليه حاليًا",kind:"online"};
+ if(visible.length)return{title:"🟡 التاب ظاهر",detail:visible.length+" تاب ظاهر لكن نافذة المتصفح ليست مركّزًا عليها",kind:"background"};
+ if(current.length)return{title:"🟡 الموقع مفتوح بالخلفية",detail:current.length+" تاب في الخلفية",kind:"background"};
  return{title:"⚪ غير نشط الآن",detail:rows.length?"آخر نشاط: "+ago(rows[0].last_seen_at):"لم تُرصد جلسة بعد",kind:"offline"};
 }
 function renderPresence(rows){
@@ -106,7 +108,7 @@ function renderPresence(rows){
   const live=!r.ended_at&&Date.now()-new Date(r.last_seen_at).getTime()<75000;
   const card=node("div","entry");
   const heading=node("div","row");
-  heading.append(node("strong","",r.page_path||"صفحة غير معروفة"),node("span","pill",live?(r.is_visible?"نشط وظاهر":"مفتوح بالخلفية"):"جلسة منتهية/قديمة"));
+  heading.append(node("strong","",r.page_path||"صفحة غير معروفة"),node("span","pill",live?(r.is_visible?(r.is_focused?"مركّز عليه الآن":"ظاهر دون تركيز"):"مفتوح بالخلفية"):"جلسة منتهية/قديمة"));
   const small=node("small","", "آخر نبضة: "+time(r.last_seen_at)+" ("+ago(r.last_seen_at)+") • بداية الجلسة: "+time(r.started_at)+(r.ended_at?" • نهاية الجلسة: "+time(r.ended_at):""));
   card.append(heading,small);box.append(card);
  });
@@ -165,7 +167,7 @@ async function loadSelected(){
   const account=accounts.find(a=>a.id===id);if(!account)return;
   const [{data:events,error:ee},{data:presence,error:pe}]=await Promise.all([
    supabase.from("user_activity_events").select("id,event_type,event_label,page_path,entity_type,entity_id,metadata,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(250),
-   supabase.from("user_activity_presence").select("session_id,page_path,is_visible,last_seen_at,started_at,ended_at,updated_at").eq("user_id",id).order("last_seen_at",{ascending:false}).limit(20)
+   supabase.from("user_activity_presence").select("session_id,page_path,is_visible,is_focused,last_seen_at,started_at,ended_at,updated_at").eq("user_id",id).order("last_seen_at",{ascending:false}).limit(20)
   ]);
   if(ee)throw ee;if(pe)throw pe;
   if(id!==selectedId)return;
