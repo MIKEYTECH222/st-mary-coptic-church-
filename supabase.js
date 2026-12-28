@@ -144,10 +144,51 @@ async function getAccountType(user) {
   }
 }
 
-// Activity logging has been disabled at the user's request.
-// Keep this export because other pages import it before logout or form actions.
-export async function logUserEvent() {
-  return { skipped: true, disabled: true };
+// Record important explicit application actions (login/logout and legacy form actions).
+// The global activity tracker handles page, tab, focus, and navigation events.
+export async function logUserEvent(action, details = {}) {
+  try {
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !session?.user?.id) return { skipped: true };
+    const rawAction = String(action || "UI_ACTION").toUpperCase().slice(0, 64);
+    const eventType = ["LOGIN", "LOGOUT", "SIGNUP"].includes(rawAction) ? rawAction : "UI_ACTION";
+    const metadata = {};
+    if (details && typeof details === "object" && !Array.isArray(details)) {
+      for (const [key, value] of Object.entries(details)) {
+        if (/password|token|secret|answer|reflection|notes?|content|text|body|email|phone|address/i.test(key)) continue;
+        if (["string", "number", "boolean"].includes(typeof value) || value === null) {
+          metadata[key] = typeof value === "string" ? value.slice(0, 160) : value;
+        }
+      }
+    }
+    let sessionId = "";
+    try {
+      sessionId = sessionStorage.getItem("shababna-activity-tab-session-v1") || "";
+    } catch (_) {}
+    const { error } = await supabase.from("user_activity_events").insert({
+      user_id: session.user.id,
+      actor_id: session.user.id,
+      session_id: sessionId || null,
+      event_type: eventType,
+      event_label: eventType === "UI_ACTION" ? "إجراء داخل الموقع: " + rawAction : (
+        eventType === "LOGOUT" ? "تسجيل الخروج" :
+        eventType === "SIGNUP" ? "إنشاء حساب" : "تسجيل الدخول"
+      ),
+      page_path: (location.pathname.split("/").pop() || "index.html").slice(0, 250),
+      metadata: { legacy_action: rawAction, ...metadata }
+    });
+    if (error) return { error };
+    if (eventType === "LOGOUT" && sessionId) {
+      await supabase.from("user_activity_presence").update({
+        is_visible: false, ended_at: new Date().toISOString(),
+        last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString()
+      }).eq("user_id", session.user.id).eq("session_id", sessionId);
+    }
+    return { success: true };
+  } catch (error) {
+    console.warn("Could not log user activity:", error?.message || error);
+    return { error };
+  }
 }
 
-export const pageViewLogged = Promise.resolve({ skipped: true, disabled: true });
+export const pageViewLogged = Promise.resolve({ enabled: true });
