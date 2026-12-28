@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متابعة نشاط الحسابات | كنيسة العذراء مريم والبابا كيرلس السادس</title>
+<link rel="stylesheet" href="./theme.css?v=28">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080b16;color:#f4f6ff;font-family:Arial,Tahoma,sans-serif}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px max(18px,calc((100% - 1180px)/2));background:#090f1eeF;border-bottom:1px solid #ffffff20;backdrop-filter:blur(16px)}
+header nav{display:flex;gap:8px;flex-wrap:wrap}a,button{border:1px solid #ffffff20;border-radius:10px;padding:10px 14px;background:#344d83;color:#fff;text-decoration:none;cursor:pointer;font:inherit}
+main{max-width:1180px;margin:24px auto;padding:0 16px 36px}.intro,.panel,.stat{background:#141d31;border:1px solid #ffffff1c;border-radius:17px;padding:18px;margin-bottom:15px}
+h1{font-size:25px;margin:0 0 8px}.muted{color:#aebbd3;line-height:1.8}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat strong{display:block;font-size:24px;margin-top:8px}.controls{display:grid;grid-template-columns:minmax(220px,1fr) minmax(220px,2fr) auto;gap:10px;align-items:end}
+label{display:block;color:#cbd5e1;font-size:14px}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #46536d;background:#0c1424;color:white;margin-top:7px;font:inherit}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:20px;background:#263653;color:#dbeafe;font-size:13px}
+.badge.online{background:#123d31;color:#9bf0c5}.badge.background{background:#4a391c;color:#fbd38d}.badge.offline{background:#303746;color:#cbd5e1}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.feed{display:grid;gap:9px}.entry{padding:12px;border:1px solid #ffffff18;border-radius:12px;background:#101a2d}.entry strong{display:block;margin-bottom:4px}.entry small{display:block;color:#9eacc5;line-height:1.7}.positive{color:#7de2ad}.negative{color:#ff9eaa}
+.empty{padding:20px;text-align:center;color:#aebbd3;border:1px dashed #ffffff26;border-radius:12px}
+.section-title{margin:20px 0 12px}.pill{font-size:12px;color:#c7d2fe;background:#25365a;border-radius:20px;padding:4px 9px}
+@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr 1fr}.controls button{grid-column:1/-1}}
+@media(max-width:540px){header{padding:12px}.grid,.controls{grid-template-columns:1fr}.controls button{grid-column:auto}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <strong>📊 متابعة نشاط الحسابات</strong>
+  <nav><a href="./admin.html">لوحة الإدارة</a><button id="refresh">تحديث الآن</button><button id="logout">تسجيل الخروج</button></nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>سجل حركة الحسابات</h1>
+    <p class="muted">اختار أي حساب لمتابعة الصفحات التي فتحها، التابات، التنقلات، النشاطات، مؤقت القراءة، النوتة، الامتحانات، وعمليات النقاط. حالة الاتصال تتحدث تلقائيًا كل 15 ثانية.</p>
+    <p class="muted">خصوصية المستخدمين: لا يتم تسجيل كلمات المرور أو النصوص المكتوبة داخل النوتة أو محتوى إجابات الامتحان؛ نسجل نوع الحدث ووقته والصفحة والبيانات التشغيلية اللازمة للمتابعة.</p>
+  </section>
+  <section class="panel">
+    <div class="controls">
+      <label>ابحث عن حساب<input id="search" placeholder="اكتب اسم الحساب"></label>
+      <label>اختار الحساب<select id="account"><option value="">جاري تحميل الحسابات...</option></select></label>
+      <div id="access" class="badge">جاري التحقق...</div>
+    </div>
+    <p id="status" class="muted">جاري تحميل بيانات المتابعة...</p>
+  </section>
+  <section class="grid">
+    <div class="stat"><span class="muted">حالة الحساب</span><strong id="accountStatus">—</strong><p id="statusDetail" class="muted">—</p></div>
+    <div class="stat"><span class="muted">النقاط الحالية</span><strong id="balance">—</strong><p id="pointsMeta" class="muted">—</p></div>
+    <div class="stat"><span class="muted">الأحداث المسجلة</span><strong id="eventCount">—</strong><p id="lastSeen" class="muted">—</p></div>
+  </section>
+  <h2 class="section-title">🟢 التابات والجلسات المفتوحة</h2>
+  <section class="panel"><div id="presence" class="feed"><div class="empty">اختار حسابًا لعرض الجلسات.</div></div></section>
+  <h2 class="section-title">🧭 سجل النشاط بالتوقيت</h2>
+  <section class="panel">
+    <div class="row"><p class="muted">يظهر أحدث 250 حدثًا للحساب المحدد.</p><span id="updatedAt" class="pill">—</span></div>
+    <div id="events" class="feed"><div class="empty">اختار حسابًا لعرض السجل.</div></div>
+  </section>
+  <h2 class="section-title">⭐ سجل النقاط</h2>
+  <section class="panel">
+    <p class="muted">الإضافات والخصومات موضحة بسبب العملية ووقتها، مع اسم من قام بتسجيلها عندما يكون متاحًا.</p>
+    <div id="pointsHistory" class="feed"><div class="empty">اختار حسابًا لعرض سجل النقاط.</div></div>
+  </section>
+</main>
+<script type="module">
+import { supabase, logUserEvent } from "./supabase.js";
+const OWNER_ID="d21bc153-bb7f-4683-85a6-ee623b304be4";
+const $=id=>document.getElementById(id);
+let user=null,accounts=[],groups=new Map(),selectedId="",busy=false;
+const eventNames={
+ SITE_OPEN:"فتح الموقع",TAB_OPEN:"فتح تاب",PAGE_OPEN:"فتح صفحة",PAGE_NAVIGATE:"انتقل إلى صفحة",
+ TAB_VISIBLE:"أظهر التاب",TAB_HIDDEN:"أخفى التاب / انتقل إلى تاب آخر",TAB_FOCUS:"عاد إلى التاب",TAB_BLUR:"خرج من التاب",
+ PAGE_LEAVE:"غادر الصفحة",TAB_END:"انتهت جلسة التاب",SITE_CLOSE:"إغلاق الموقع أو التاب / تحديث الصفحة",
+ LOGIN:"تسجيل الدخول",LOGOUT:"تسجيل الخروج",SIGNUP:"إنشاء حساب",LINK_OPEN:"فتح رابط خارجي",
+ BUTTON_CLICK:"ضغط زر",FORM_SUBMIT:"إرسال نموذج",UI_ACTION:"إجراء داخل الموقع",
+ EXAM_STARTED:"بدأ حل امتحان",EXAM_SUBMITTED:"سلّم الامتحان",
+ JOURNAL_SAVED:"حفظ النوتة الروحية",JOURNAL_PROFILE_SAVED:"حفظ إعدادات النوتة",
+ TIMER_STARTED:"بدأ المؤقت",TIMER_FINISHED:"أنهى المؤقت",TIMER_PENDING_REVIEW:"أنهى المؤقت مبكرًا",
+ POINTS_ADDED:"إضافة نقاط",POINTS_DEDUCTED:"خصم نقاط"
+};
+const roleName={admin:"أدمن",servant:"خادم",member:"مخدوم"};
+const time=value=>value?new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"—";
+const ago=value=>{if(!value)return"—";const sec=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));if(sec<60)return"منذ "+sec+" ثانية";if(sec<3600)return"منذ "+Math.floor(sec/60)+" دقيقة";if(sec<86400)return"منذ "+Math.floor(sec/3600)+" ساعة";return"منذ "+Math.floor(sec/86400)+" يوم"};
+function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el}
+function showStatus(message,error=false){$("status").textContent=message;$("status").style.color=error?"#ff9eaa":""}
+function renderAccounts(){
+ const term=$("search").value.trim().toLowerCase(),select=$("account"),previous=selectedId;
+ select.replaceChildren(new Option("اختار الحساب",""));
+ accounts.filter(a=>(a.full_name||"بدون اسم").toLowerCase().includes(term)).forEach(a=>{
+  const label=(a.full_name||"بدون اسم")+" — "+(roleName[a.role]||a.role)+" — "+(groups.get(a.group_id)||"بدون مجموعة");
+  select.add(new Option(label,a.id));
+ });
+ if(accounts.some(a=>a.id===previous&&((a.full_name||"").toLowerCase().includes(term))))select.value=previous;
+}
+function setEmpty(box,text){box.replaceChildren(node("div","empty",text))}
+function formatDuration(seconds){const n=Math.max(0,Number(seconds)||0);return Math.floor(n/60)+" د "+(n%60)+" ث"}
+function presenceStatus(rows){
+ const current=rows.filter(r=>!r.ended_at&&Date.now()-new Date(r.last_seen_at).getTime()<75000);
+ const visible=current.filter(r=>r.is_visible);
+ if(visible.length)return{title:"🟢 نشط الآن",detail:visible.length+" تاب ظاهر حاليًا",kind:"online"};
+ if(current.length)return{title:"🟡 الموقع مفتوح",detail:current.length+" تاب في الخلفية أو غير ظاهر",kind:"background"};
+ return{title:"⚪ غير نشط الآن",detail:rows.length?"آخر نشاط: "+ago(rows[0].last_seen_at):"لم تُرصد جلسة بعد",kind:"offline"};
+}
+function renderPresence(rows){
+ const box=$("presence");box.replaceChildren();
+ if(!rows.length){setEmpty(box,"لا توجد جلسات محفوظة لهذا الحساب حتى الآن.");return}
+ const current=presenceStatus(rows);const badge=node("span","badge "+current.kind,current.title+" • "+current.detail);box.append(badge);
+ rows.slice(0,12).forEach(r=>{
+  const live=!r.ended_at&&Date.now()-new Date(r.last_seen_at).getTime()<75000;
+  const card=node("div","entry");
+  const heading=node("div","row");
+  heading.append(node("strong","",r.page_path||"صفحة غير معروفة"),node("span","pill",live?(r.is_visible?"نشط وظاهر":"مفتوح بالخلفية"):"جلسة منتهية/قديمة"));
+  const small=node("small","", "آخر نبضة: "+time(r.last_seen_at)+" ("+ago(r.last_seen_at)+") • بداية الجلسة: "+time(r.started_at)+(r.ended_at?" • نهاية الجلسة: "+time(r.ended_at):""));
+  card.append(heading,small);box.append(card);
+ });
+}
+function eventDetails(e){
+ const m=e.metadata||{};const bits=[];
+ if(m.target_page)bits.push("الوجهة: "+m.target_page);
+ if(m.from_page)bits.push("من: "+m.from_page);
+ if(m.reason)bits.push("السبب: "+m.reason);
+ if(Number.isFinite(Number(m.amount)))bits.push("النقاط: "+(Number(m.amount)>0?"+":"")+m.amount);
+ if(m.quiz_title)bits.push("الامتحان: "+m.quiz_title);
+ if(m.score!==undefined&&m.max_score!==undefined)bits.push("النتيجة: "+m.score+" / "+m.max_score);
+ if(m.points_awarded!==undefined)bits.push("نقاط الامتحان: "+m.points_awarded);
+ if(m.elapsed_seconds!==undefined)bits.push("المدة: "+formatDuration(m.elapsed_seconds));
+ if(m.element_id)bits.push("معرّف العنصر: "+m.element_id);
+ if(m.legacy_action)bits.push("نوع الإجراء: "+m.legacy_action);
+ return bits.join(" • ");
+}
+function renderEvents(rows){
+ const box=$("events");box.replaceChildren();
+ if(!rows.length){setEmpty(box,"لا توجد أحداث مسجلة لهذا الحساب حتى الآن.");return}
+ rows.forEach(e=>{
+  const card=node("article","entry");
+  const title=e.event_label||eventNames[e.event_type]||e.event_type;
+  const head=node("div","row");head.append(node("strong","",title),node("span","pill",eventNames[e.event_type]||e.event_type));
+  card.append(head);
+  const line=node("small","",time(e.created_at)+" • الصفحة: "+(e.page_path||"—"));
+  card.append(line);
+  const details=eventDetails(e);if(details)card.append(node("small","",details));
+  box.append(card);
+ });
+}
+async function renderPoints(userId){
+ const box=$("pointsHistory");box.replaceChildren();
+ const {data,error}=await supabase.from("point_transactions").select("amount,reason,awarded_by,created_at").eq("member_id",userId).order("created_at",{ascending:false}).limit(100);
+ if(error){setEmpty(box,"تعذر تحميل سجل النقاط: "+error.message);return 0}
+ if(!data?.length){setEmpty(box,"لا توجد عمليات نقاط مسجلة لهذا الحساب.");return 0}
+ const awarded=[...new Set(data.map(x=>x.awarded_by).filter(Boolean))],names=new Map();
+ if(awarded.length){const {data:people}=await supabase.from("profiles").select("id,full_name").in("id",awarded);(people||[]).forEach(p=>names.set(p.id,p.full_name||"حساب"));}
+ let sum=0;
+ data.forEach(x=>{
+  sum+=Number(x.amount)||0;
+  const card=node("div","entry");
+  const amount=node("strong",Number(x.amount)>=0?"positive":"negative",(Number(x.amount)>0?"+":"")+x.amount+" نقطة");
+  card.append(amount,node("small","",(x.reason||"بدون سبب")+" • "+time(x.created_at)));
+  if(x.awarded_by)card.append(node("small","", "بواسطة: "+(names.get(x.awarded_by)||"حساب الخدمة")));
+  box.append(card);
+ });
+ return data.length;
+}
+async function loadSelected(){
+ if(busy||!selectedId)return;busy=true;
+ showStatus("جاري تحديث سجل الحساب...");
+ try{
+  const id=selectedId;
+  const account=accounts.find(a=>a.id===id);if(!account)return;
+  const [{data:events,error:ee},{data:presence,error:pe}]=await Promise.all([
+   supabase.from("user_activity_events").select("id,event_type,event_label,page_path,entity_type,entity_id,metadata,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(250),
+   supabase.from("user_activity_presence").select("session_id,page_path,is_visible,last_seen_at,started_at,ended_at,updated_at").eq("user_id",id).order("last_seen_at",{ascending:false}).limit(20)
+  ]);
+  if(ee)throw ee;if(pe)throw pe;
+  if(id!==selectedId)return;
+  const ev=events||[],pr=presence||[],state=presenceStatus(pr);
+  $("accountStatus").textContent=state.title;
+  $("statusDetail").textContent=state.detail+" • الدور: "+(roleName[account.role]||account.role)+" • الحالة: "+(account.approval_status||"—");
+  $("balance").textContent=(account.points??0)+" نقطة";
+  $("eventCount").textContent=ev.length;
+  $("lastSeen").textContent=ev.length?"آخر حدث: "+ago(ev[0].created_at):"لا يوجد سجل بعد";
+  const pointsCount=await renderPoints(id);
+  $("pointsMeta").textContent=pointsCount+" عملية في آخر 100 عملية";
+  renderPresence(pr);renderEvents(ev);
+  $("updatedAt").textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG");
+  showStatus("تم تحديث بيانات الحساب: "+(account.full_name||"بدون اسم"));
+ }catch(error){showStatus("تعذر تحميل السجل: "+(error?.message||error),true)}
+ finally{busy=false}
+}
+async function init(){
+ const {data:{user:u},error:authError}=await supabase.auth.getUser();
+ if(authError||!u){location.replace("./account.html");return}
+ user=u;
+ const {data:me,error:meError}=await supabase.from("profiles").select("role,approval_status").eq("id",u.id).maybeSingle();
+ if(meError||!me||u.id!==OWNER_ID||me.role!=="admin"||me.approval_status!=="approved"){
+  $("access").textContent="غير مصرح";showStatus("صفحة المتابعة متاحة للحساب الأساسي فقط.",true);location.replace("./admin.html");return;
+ }
+ $("access").textContent="صلاحية الحساب الأساسي";
+ const [{data:profiles,error:profileError},{data:gs,error:groupError}]=await Promise.all([
+  supabase.from("profiles").select("id,full_name,role,approval_status,points,group_id").order("full_name"),
+  supabase.from("ministry_groups").select("id,name")
+ ]);
+ if(profileError)throw profileError;if(groupError)throw groupError;
+ accounts=profiles||[];(gs||[]).forEach(g=>groups.set(g.id,g.name));
+ renderAccounts();
+ if(accounts.length){selectedId=accounts[0].id;$("account").value=selectedId;await loadSelected();}
+ else showStatus("لا توجد حسابات في قاعدة البيانات.");
+}
+$("account").addEventListener("change",()=>{selectedId=$("account").value;void loadSelected()});
+$("search").addEventListener("input",renderAccounts);
+$("refresh").addEventListener("click",()=>void loadSelected());
+$("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut({scope:"local"});location.replace("./index.html?logged_out=1")});
+await init();
+setInterval(()=>{if(selectedId&&!document.hidden)void loadSelected()},15000);
+</script>
+<script src="./install.js"></script>
+<script src="./theme.js?v=54"></script>
+<script type="module" src="./activity-tracker.js?v=4"></script>
+<footer style="text-align:center;color:#8792aa;font-size:12px;padding:14px 0">خدمة الشباب • إصدار الموقع 2026.12.28.2</footer>
+</body>
+</html>
