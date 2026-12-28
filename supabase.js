@@ -180,7 +180,7 @@ export async function logUserEvent(action, details = {}) {
     if (error) return { error };
     if (eventType === "LOGOUT" && sessionId) {
       await supabase.from("user_activity_presence").update({
-        is_visible: false, ended_at: new Date().toISOString(),
+        is_visible: false, is_focused: false, ended_at: new Date().toISOString(),
         last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString()
       }).eq("user_id", session.user.id).eq("session_id", sessionId);
     }
