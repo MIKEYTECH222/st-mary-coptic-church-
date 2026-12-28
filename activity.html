@@ -50,8 +50,9 @@ label{display:block;color:#cbd5e1;font-size:14px}input,select{width:100%;padding
   <section class="panel"><div id="presence" class="feed"><div class="empty">اختار حسابًا لعرض الجلسات.</div></div></section>
   <h2 class="section-title">🧭 سجل النشاط بالتوقيت</h2>
   <section class="panel">
-    <div class="row"><p class="muted">يظهر أحدث 250 حدثًا للحساب المحدد.</p><span id="updatedAt" class="pill">—</span></div>
+    <div class="row"><p class="muted">السجل الكامل محفوظ؛ يتم تحميل 250 حدثًا في كل دفعة.</p><span id="updatedAt" class="pill">—</span></div>
     <div id="events" class="feed"><div class="empty">اختار حسابًا لعرض السجل.</div></div>
+    <button id="loadOlderEvents" type="button" style="display:none;margin-top:12px">تحميل أحداث أقدم</button>
   </section>
   <h2 class="section-title">⭐ سجل النقاط</h2>
   <section class="panel">
@@ -64,6 +65,8 @@ import { supabase, logUserEvent } from "./supabase.js";
 const OWNER_ID="d21bc153-bb7f-4683-85a6-ee623b304be4";
 const $=id=>document.getElementById(id);
 let user=null,accounts=[],groups=new Map(),selectedId="",busy=false;
+const EVENT_PAGE_SIZE=250;
+let eventRows=[],eventOffset=0,eventHasMore=false,eventAccountId="",eventLoading=false;
 const eventNames={
  SITE_OPEN:"فتح الموقع",TAB_OPEN:"فتح تاب",PAGE_OPEN:"فتح صفحة",PAGE_NAVIGATE:"انتقل إلى صفحة",
  TAB_VISIBLE:"أظهر التاب",TAB_HIDDEN:"أخفى التاب / انتقل إلى تاب آخر",TAB_FOCUS:"عاد إلى التاب",TAB_BLUR:"خرج من التاب",
@@ -129,8 +132,8 @@ function eventDetails(e){
 }
 function renderEvents(rows){
  const box=$("events");box.replaceChildren();
- if(!rows.length){setEmpty(box,"لا توجد أحداث مسجلة لهذا الحساب حتى الآن.");return}
- rows.forEach(e=>{
+ if(!rows.length)setEmpty(box,"لا توجد أحداث مسجلة لهذا الحساب حتى الآن.");
+ else rows.forEach(e=>{
   const card=node("article","entry");
   const title=e.event_label||eventNames[e.event_type]||e.event_type;
   const head=node("div","row");head.append(node("strong","",title),node("span","pill",eventNames[e.event_type]||e.event_type));
@@ -140,6 +143,27 @@ function renderEvents(rows){
   const details=eventDetails(e);if(details)card.append(node("small","",details));
   box.append(card);
  });
+ $("loadOlderEvents").style.display=eventHasMore?"inline-block":"none";
+ $("loadOlderEvents").disabled=eventLoading;
+}
+async function loadOlderEvents(){
+ if(eventLoading||!eventHasMore||!selectedId)return;
+ eventLoading=true;renderEvents(eventRows);
+ try{
+  const {data,error}=await supabase.from("user_activity_events")
+   .select("id,event_type,event_label,page_path,entity_type,entity_id,metadata,created_at")
+   .eq("user_id",selectedId).order("created_at",{ascending:false}).order("id",{ascending:false})
+   .range(eventOffset,eventOffset+EVENT_PAGE_SIZE-1);
+  if(error)throw error;
+  const rows=data||[];
+  const known=new Set(eventRows.map(x=>x.id));
+  eventRows.push(...rows.filter(x=>!known.has(x.id)));
+  eventOffset=eventRows.length;
+  eventHasMore=rows.length===EVENT_PAGE_SIZE;
+  renderEvents(eventRows);
+  $("eventCount").textContent=eventRows.length;
+ }catch(error){showStatus("تعذر تحميل الأحداث الأقدم: "+(error?.message||error),true)}
+ finally{eventLoading=false;renderEvents(eventRows)}
 }
 async function renderPoints(userId){
  const box=$("pointsHistory");box.replaceChildren();
@@ -166,12 +190,20 @@ async function loadSelected(){
   const id=selectedId;
   const account=accounts.find(a=>a.id===id);if(!account)return;
   const [{data:events,error:ee},{data:presence,error:pe}]=await Promise.all([
-   supabase.from("user_activity_events").select("id,event_type,event_label,page_path,entity_type,entity_id,metadata,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(250),
+   supabase.from("user_activity_events").select("id,event_type,event_label,page_path,entity_type,entity_id,metadata,created_at").eq("user_id",id).order("created_at",{ascending:false}).order("id",{ascending:false}).range(0,EVENT_PAGE_SIZE-1),
    supabase.from("user_activity_presence").select("session_id,page_path,is_visible,is_focused,last_seen_at,started_at,ended_at,updated_at").eq("user_id",id).order("last_seen_at",{ascending:false}).limit(20)
   ]);
   if(ee)throw ee;if(pe)throw pe;
   if(id!==selectedId)return;
-  const ev=events||[],pr=presence||[],state=presenceStatus(pr);
+  const latest=events||[];
+  if(eventAccountId!==id){
+   eventAccountId=id;eventRows=[];eventOffset=0;eventHasMore=latest.length===EVENT_PAGE_SIZE;
+  }
+  const olderRows=eventRows.slice(EVENT_PAGE_SIZE);
+  const knownIds=new Set(latest.map(x=>x.id));
+  eventRows=[...latest,...olderRows.filter(x=>!knownIds.has(x.id))];
+  eventOffset=eventRows.length;
+  const ev=eventRows,pr=presence||[],state=presenceStatus(pr);
   $("accountStatus").textContent=state.title;
   $("statusDetail").textContent=state.detail+" • الدور: "+(roleName[account.role]||account.role)+" • الحالة: "+(account.approval_status||"—");
   $("balance").textContent=(account.points??0)+" نقطة";
@@ -207,6 +239,7 @@ async function init(){
 $("account").addEventListener("change",()=>{selectedId=$("account").value;void loadSelected()});
 $("search").addEventListener("input",renderAccounts);
 $("refresh").addEventListener("click",()=>void loadSelected());
+$("loadOlderEvents").addEventListener("click",()=>void loadOlderEvents());
 $("logout").addEventListener("click",async()=>{await logUserEvent("LOGOUT");await supabase.auth.signOut({scope:"local"});location.replace("./index.html?logged_out=1")});
 await init();
 setInterval(()=>{if(selectedId&&!document.hidden)void loadSelected()},15000);
