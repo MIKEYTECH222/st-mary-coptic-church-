@@ -121,6 +121,7 @@ import { supabase } from "./supabase.js";
       session_id: sessionId,
       page_path: pagePath(),
       is_visible: !ended && document.visibilityState === "visible",
+      is_focused: !ended && document.hasFocus(),
       last_seen_at: timestamp,
       started_at: sessionStartedAt,
       ended_at: ended ? timestamp : null,
@@ -158,7 +159,7 @@ import { supabase } from "./supabase.js";
       "user_activity_presence?user_id=eq." + encodeURIComponent(currentUser.id) +
       "&session_id=eq." + encodeURIComponent(sessionId),
       "PATCH",
-      { is_visible: false, ended_at: now(), last_seen_at: now(), updated_at: now() }
+      { is_visible: false, is_focused: false, ended_at: now(), last_seen_at: now(), updated_at: now() }
     );
   }
 
