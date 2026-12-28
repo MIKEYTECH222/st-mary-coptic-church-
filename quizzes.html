@@ -720,6 +720,7 @@ async function startQuiz(id){
     `ministry_quiz_${currentUser.id}_${activeQuiz.id}_v${activeQuiz.attempt_version??1}`;
 
   const restored=loadProgress(activeQuiz.questions);
+  window.shababnaTrack?.("EXAM_STARTED","بدأ حل امتحان: "+(activeQuiz.title||"امتحان"),{quiz_id:activeQuiz.id,resumed:!!restored},{type:"quiz",id:activeQuiz.id});
 
   if(!restored){
     questionOrder=shuffle(
